@@ -114,6 +114,24 @@ body::before{
 .slot.revealed .slot-front::before{animation:shine 1.05s .4s ease;}
 @keyframes shine{to{transform:translateX(230%);}}
 
+/* ── 봉인 모드: 슬롯에 착지한 카드는 강한 blur + 어두운 오버레이 + 골드 자물쇠 + 번호만 공개 ── */
+.seal-wrap{position:absolute;inset:0;display:block;overflow:hidden;border-radius:11px;}
+.seal-blur{position:absolute;inset:-14%;display:block;background-size:cover;background-position:center;
+  filter:blur(24px) saturate(.85) brightness(.82);transform:scale(1.12);}
+.seal-shade{position:absolute;inset:0;display:block;
+  background:
+    radial-gradient(85% 58% at 50% 36%, rgba(234,179,8,.18) 0%, transparent 62%),
+    linear-gradient(180deg, rgba(8,13,28,.18) 0%, rgba(8,13,28,.5) 52%, rgba(6,10,22,.95) 100%);}
+.seal-content{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:6px 4px;text-align:center;}
+.seal-lock{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;
+  background:radial-gradient(circle at 35% 30%, rgba(253,230,138,.42), rgba(234,179,8,.16) 62%, rgba(10,17,36,.45) 100%);
+  border:1px solid rgba(253,230,138,.72);box-shadow:0 0 16px rgba(234,179,8,.5), inset 0 0 8px rgba(253,230,138,.35);}
+.seal-lock svg{width:17px;height:17px;color:var(--gold-l);filter:drop-shadow(0 0 4px rgba(253,230,138,.7));}
+.seal-no{font-size:clamp(13px,4.1vw,16px);font-weight:900;letter-spacing:.2px;color:var(--gold-l);line-height:1.1;font-variant-numeric:tabular-nums;
+  text-shadow:0 0 12px rgba(253,230,138,.6), 0 1px 4px rgba(0,0,0,.9);}
+.seal-state{font-size:8.5px;font-weight:800;letter-spacing:-.1px;color:#FFF8E1;background:rgba(10,17,36,.74);border:1px solid rgba(253,230,138,.44);
+  border-radius:999px;padding:2.5px 6px;white-space:nowrap;line-height:1.25;}
+
 .status{margin:8px auto 0;text-align:center;font-size:12.5px;color:#B6C2D6;line-height:1.5;min-height:19px;letter-spacing:-.1px;word-break:keep-all;}
 .status b{color:var(--gold-l);font-weight:800;}
 .status .cnt{display:inline-block;margin-left:3px;color:var(--gold-l);font-weight:800;font-variant-numeric:tabular-nums;}
@@ -219,6 +237,16 @@ body::before{
 .sc-name{font-family:"AppleMyungjo","Nanum Myeongjo","Noto Serif KR",serif;font-size:11.5px;font-weight:700;color:#FFF8E1;white-space:nowrap;letter-spacing:-.2px;}
 .sc-ori{font-size:9px;font-weight:800;padding:1.5px 6px;border-radius:999px;background:rgba(253,230,138,.92);color:#3f2d04;white-space:nowrap;line-height:1.3;}
 .sc-ori.rev{background:rgba(244,63,94,.92);color:#fff;}
+.sc-art.sealed{position:relative;display:block;}
+.sc-art.sealed .sc-blur{position:absolute;left:-14%;top:-14%;width:128%;height:128%;max-width:none;object-fit:cover;display:block;
+  filter:blur(24px) saturate(.85) brightness(.82);}
+.sc-art.sealed .sc-shade{position:absolute;inset:0;display:block;
+  background:radial-gradient(80% 55% at 50% 42%, rgba(234,179,8,.18), transparent 64%), linear-gradient(180deg, rgba(8,13,28,.16), rgba(6,10,22,.72));}
+.sc-art.sealed .sc-lock{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:rgba(10,17,36,.72);border:1px solid rgba(253,230,138,.72);box-shadow:0 0 12px rgba(234,179,8,.5);}
+.sc-art.sealed .sc-lock svg{width:13px;height:13px;color:var(--gold-l);}
+.sc-name.sealed{color:var(--gold-l);}
+.sc-ori.sealed{background:rgba(10,17,36,.85);color:var(--gold-l);border:1px solid rgba(253,230,138,.55);}
 #sheetText{width:100%;border-radius:12px;border:1px solid rgba(234,179,8,.4);background:rgba(10,17,36,.9);color:var(--cream);font:inherit;font-size:12.5px;line-height:1.52;padding:10px 12px;resize:none;display:block;outline:none;-webkit-user-select:text;user-select:text;overflow:hidden;}
 #sheetText:focus{border-color:var(--gold-l);box-shadow:0 0 0 3px rgba(234,179,8,.2);}
 .acct-btn{display:flex;align-items:center;gap:9px;width:100%;margin-top:8px;padding:8px 10px;border-radius:13px;border:1px solid rgba(234,179,8,.4);
@@ -237,6 +265,8 @@ body::before{
 .btn-gold:active{transform:scale(.98);}
 .btn-ghost{display:block;width:100%;margin-top:6px;border-radius:14px;padding:12px;font:inherit;font-size:13.5px;font-weight:700;color:#CBD5E1;background:transparent;border:1px solid rgba(248,250,252,.18);cursor:pointer;}
 .btn-ghost:active{background:rgba(248,250,252,.06);}
+.dm-note{font-size:11px;color:#CBD5E1;text-align:center;margin:8px 0 0;line-height:1.5;word-break:keep-all;letter-spacing:-.1px;}
+.dm-note b{color:var(--gold-l);font-weight:800;}
 .sheet-foot{font-size:11px;color:#7C8AA5;text-align:center;margin:8px 0 0;line-height:1.6;}
 .sheet-foot b{color:var(--gold-l);}
 
@@ -402,7 +432,8 @@ body::before{
       </span>
       <span class="acct-copy" aria-hidden="true">복사</span>
     </button>
-    <a class="btn-gold" id="igLink" href="https://ig.me/m/dalbit1900" target="_blank" rel="noopener noreferrer">📩 @dalbit1900 인스타 DM 열기</a>
+    <a class="btn-gold" id="igLink" href="https://www.instagram.com/dalbit1900/">📩 인스타 앱에서 @dalbit1900 열기</a>
+    <p class="dm-note" id="dmNote">이미 인스타 DM에서 오셨다면, <b>창을 닫고 DM에 바로 붙여넣기</b> 하세요!</p>
     <button class="btn-ghost" type="button" id="sheetClose">닫기</button>
     <p class="sheet-foot">DM이 안 열리면 인스타에서 <b>@dalbit1900</b> 을 검색해 주세요.<br>1회 1,500원 / 3회권 3,000원 (+1회 무료 = 총 4회) 🎁</p>
   </div>
@@ -418,7 +449,11 @@ body::before{
 const DECK = [{"n":1,"ko":"바보","en":"The Fool","num":"0","suit":"major"},{"n":2,"ko":"마법사","en":"The Magician","num":"I","suit":"major"},{"n":3,"ko":"여교황","en":"The High Priestess","num":"II","suit":"major"},{"n":4,"ko":"여황제","en":"The Empress","num":"III","suit":"major"},{"n":5,"ko":"황제","en":"The Emperor","num":"IV","suit":"major"},{"n":6,"ko":"교황","en":"The Hierophant","num":"V","suit":"major"},{"n":7,"ko":"연인","en":"The Lovers","num":"VI","suit":"major"},{"n":8,"ko":"전차","en":"The Chariot","num":"VII","suit":"major"},{"n":9,"ko":"힘","en":"Strength","num":"VIII","suit":"major"},{"n":10,"ko":"은둔자","en":"The Hermit","num":"IX","suit":"major"},{"n":11,"ko":"운명의 수레바퀴","en":"Wheel of Fortune","num":"X","suit":"major"},{"n":12,"ko":"정의","en":"Justice","num":"XI","suit":"major"},{"n":13,"ko":"매달린 사람","en":"The Hanged Man","num":"XII","suit":"major"},{"n":14,"ko":"죽음","en":"Death","num":"XIII","suit":"major"},{"n":15,"ko":"절제","en":"Temperance","num":"XIV","suit":"major"},{"n":16,"ko":"악마","en":"The Devil","num":"XV","suit":"major"},{"n":17,"ko":"탑","en":"The Tower","num":"XVI","suit":"major"},{"n":18,"ko":"별","en":"The Star","num":"XVII","suit":"major"},{"n":19,"ko":"달","en":"The Moon","num":"XVIII","suit":"major"},{"n":20,"ko":"태양","en":"The Sun","num":"XIX","suit":"major"},{"n":21,"ko":"심판","en":"Judgement","num":"XX","suit":"major"},{"n":22,"ko":"세계","en":"The World","num":"XXI","suit":"major"},{"n":23,"ko":"완드 에이스","en":"Ace of Wands","num":"","suit":"wands"},{"n":24,"ko":"완드 2","en":"2 of Wands","num":"","suit":"wands"},{"n":25,"ko":"완드 3","en":"3 of Wands","num":"","suit":"wands"},{"n":26,"ko":"완드 4","en":"4 of Wands","num":"","suit":"wands"},{"n":27,"ko":"완드 5","en":"5 of Wands","num":"","suit":"wands"},{"n":28,"ko":"완드 6","en":"6 of Wands","num":"","suit":"wands"},{"n":29,"ko":"완드 7","en":"7 of Wands","num":"","suit":"wands"},{"n":30,"ko":"완드 8","en":"8 of Wands","num":"","suit":"wands"},{"n":31,"ko":"완드 9","en":"9 of Wands","num":"","suit":"wands"},{"n":32,"ko":"완드 10","en":"10 of Wands","num":"","suit":"wands"},{"n":33,"ko":"완드 페이지","en":"Page of Wands","num":"","suit":"wands"},{"n":34,"ko":"완드 나이트","en":"Knight of Wands","num":"","suit":"wands"},{"n":35,"ko":"완드 퀸","en":"Queen of Wands","num":"","suit":"wands"},{"n":36,"ko":"완드 킹","en":"King of Wands","num":"","suit":"wands"},{"n":37,"ko":"컵 에이스","en":"Ace of Cups","num":"","suit":"cups"},{"n":38,"ko":"컵 2","en":"2 of Cups","num":"","suit":"cups"},{"n":39,"ko":"컵 3","en":"3 of Cups","num":"","suit":"cups"},{"n":40,"ko":"컵 4","en":"4 of Cups","num":"","suit":"cups"},{"n":41,"ko":"컵 5","en":"5 of Cups","num":"","suit":"cups"},{"n":42,"ko":"컵 6","en":"6 of Cups","num":"","suit":"cups"},{"n":43,"ko":"컵 7","en":"7 of Cups","num":"","suit":"cups"},{"n":44,"ko":"컵 8","en":"8 of Cups","num":"","suit":"cups"},{"n":45,"ko":"컵 9","en":"9 of Cups","num":"","suit":"cups"},{"n":46,"ko":"컵 10","en":"10 of Cups","num":"","suit":"cups"},{"n":47,"ko":"컵 페이지","en":"Page of Cups","num":"","suit":"cups"},{"n":48,"ko":"컵 나이트","en":"Knight of Cups","num":"","suit":"cups"},{"n":49,"ko":"컵 퀸","en":"Queen of Cups","num":"","suit":"cups"},{"n":50,"ko":"컵 킹","en":"King of Cups","num":"","suit":"cups"},{"n":51,"ko":"소드 에이스","en":"Ace of Swords","num":"","suit":"swords"},{"n":52,"ko":"소드 2","en":"2 of Swords","num":"","suit":"swords"},{"n":53,"ko":"소드 3","en":"3 of Swords","num":"","suit":"swords"},{"n":54,"ko":"소드 4","en":"4 of Swords","num":"","suit":"swords"},{"n":55,"ko":"소드 5","en":"5 of Swords","num":"","suit":"swords"},{"n":56,"ko":"소드 6","en":"6 of Swords","num":"","suit":"swords"},{"n":57,"ko":"소드 7","en":"7 of Swords","num":"","suit":"swords"},{"n":58,"ko":"소드 8","en":"8 of Swords","num":"","suit":"swords"},{"n":59,"ko":"소드 9","en":"9 of Swords","num":"","suit":"swords"},{"n":60,"ko":"소드 10","en":"10 of Swords","num":"","suit":"swords"},{"n":61,"ko":"소드 페이지","en":"Page of Swords","num":"","suit":"swords"},{"n":62,"ko":"소드 나이트","en":"Knight of Swords","num":"","suit":"swords"},{"n":63,"ko":"소드 퀸","en":"Queen of Swords","num":"","suit":"swords"},{"n":64,"ko":"소드 킹","en":"King of Swords","num":"","suit":"swords"},{"n":65,"ko":"펜타클 에이스","en":"Ace of Pentacles","num":"","suit":"pentacles"},{"n":66,"ko":"펜타클 2","en":"2 of Pentacles","num":"","suit":"pentacles"},{"n":67,"ko":"펜타클 3","en":"3 of Pentacles","num":"","suit":"pentacles"},{"n":68,"ko":"펜타클 4","en":"4 of Pentacles","num":"","suit":"pentacles"},{"n":69,"ko":"펜타클 5","en":"5 of Pentacles","num":"","suit":"pentacles"},{"n":70,"ko":"펜타클 6","en":"6 of Pentacles","num":"","suit":"pentacles"},{"n":71,"ko":"펜타클 7","en":"7 of Pentacles","num":"","suit":"pentacles"},{"n":72,"ko":"펜타클 8","en":"8 of Pentacles","num":"","suit":"pentacles"},{"n":73,"ko":"펜타클 9","en":"9 of Pentacles","num":"","suit":"pentacles"},{"n":74,"ko":"펜타클 10","en":"10 of Pentacles","num":"","suit":"pentacles"},{"n":75,"ko":"펜타클 페이지","en":"Page of Pentacles","num":"","suit":"pentacles"},{"n":76,"ko":"펜타클 나이트","en":"Knight of Pentacles","num":"","suit":"pentacles"},{"n":77,"ko":"펜타클 퀸","en":"Queen of Pentacles","num":"","suit":"pentacles"},{"n":78,"ko":"펜타클 킹","en":"King of Pentacles","num":"","suit":"pentacles"}];
 
 const POS = ['과거','현재','앞으로'];
-const IG_URL = 'https://ig.me/m/dalbit1900';
+const IG_USER = 'dalbit1900';
+const IG_APP_URL = 'instagram://user?username=' + IG_USER;          // 인스타 앱 직행 (웹 로그인 없음)
+const IG_WEB_URL = 'https://www.instagram.com/' + IG_USER + '/';   // 앱 미설치 시 폴백
+const IG_APP_FALLBACK_MS = 1500;
+const IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const ACCT_NUM = '1001-9152-6392';
 const REVERSE_RATE = 0.3; // 타로뽑기.py 와 동일: 30% 역방향
 const REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -456,6 +491,7 @@ let picking = false;
 let gen = 0; // 리셋할 때마다 증가 — 진행 중이던 비행/콜백 무효화
 let tiltRaf = null;
 let toastTimer = null;
+let igFallbackTimer = null;
 
 function cardSrc(n){ return 'cards/' + (n < 10 ? '0' : '') + n + '.webp'; }
 
@@ -586,14 +622,21 @@ function spreadDeck(){
   }, total + stagger + 80);
 }
 
-// ── 카드 앞면 (라이더-웨이트 원화) ──
-function renderFront(el, card, rev){
+// ── 봉인 모드: 슬롯에 착지한 카드는 그림·이름·방향을 숨기고 번호만 공개 ──
+const LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10.5V7.8a5 5 0 0 1 10 0v2.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="4.5" y="10.5" width="15" height="10" rx="2.6" fill="currentColor"/><circle cx="12" cy="15" r="1.5" fill="#0F172A"/><path d="M12 15.8v2.2" stroke="#0F172A" stroke-width="1.6" stroke-linecap="round"/></svg>';
+
+// 카드 앞면 대신: 강하게 흐려진 실루엣(blur 24px) + 어두운 오버레이 + 골드 자물쇠 + 번호만
+function renderSealedFront(el, n){
   el.innerHTML =
-    '<img class="sf-art" src="' + cardSrc(card.n) + '" alt="' + card.ko + ' 타로 카드" draggable="false">' +
-    '<span class="sf-shade"></span>' +
-    '<span class="sf-num">No.' + card.n + '</span>' +
-    '<span class="sf-suit"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-' + card.suit + '"/></svg></span>' +
-    '<span class="sf-cap"><span class="sf-name">' + card.ko + '</span><span class="sf-ori">' + (rev ? '↺ 역방향' : '정방향') + '</span></span>';
+    '<span class="seal-wrap">' +
+      '<span class="seal-blur" style="background-image:url(' + cardSrc(n) + ')"></span>' +
+      '<span class="seal-shade"></span>' +
+      '<span class="seal-content">' +
+        '<span class="seal-lock">' + LOCK_SVG + '</span>' +
+        '<span class="seal-no">No.' + n + '</span>' +
+        '<span class="seal-state">봉인됨 · DM에서 공개</span>' +
+      '</span>' +
+    '</span>';
 }
 
 // ── 카드 뽑기: 살짝 솟음 → 슬롯으로 날아가 3D 뒤집기 ──
@@ -619,9 +662,9 @@ function pickCard(btn){
     if(myGen !== gen) return;
     btn.classList.add('picked');
     slot.classList.add('filled');
-    renderFront(slot.querySelector('.slot-front'), card, rev);
-    slot.classList.toggle('rev', rev);
-    slot.setAttribute('aria-label', POS[idx] + ' 자리: No.' + n + ' ' + card.ko + (rev ? ' 역방향' : ' 정방향'));
+    slot.classList.remove('rev');
+    renderSealedFront(slot.querySelector('.slot-front'), n);
+    slot.setAttribute('aria-label', POS[idx] + ' 자리: No.' + n + ' 봉인됨');
     updateUI();
     picking = false;
     requestAnimationFrame(function(){
@@ -750,13 +793,17 @@ function buildText(){
 }
 
 function renderSheetCards(){
+  // 봉인 모드: 미니 카드 3장도 흐린 실루엣 + 자물쇠 + 번호만 표시 (이름·방향 비노출)
   sheetCards.innerHTML = picks.map(function(p, i){
-    const c = DECK[p.n-1];
     return '<div class="sc-card">' +
       '<span class="sc-pos">' + POS[i] + '</span>' +
-      '<span class="sc-art' + (p.rev ? ' rev' : '') + '"><img src="' + cardSrc(p.n) + '" alt="' + c.ko + ' 타로 카드" draggable="false"></span>' +
-      '<span class="sc-name">' + c.ko + '</span>' +
-      '<span class="sc-ori' + (p.rev ? ' rev' : '') + '">' + (p.rev ? '↺ 역방향' : '정방향') + '</span>' +
+      '<span class="sc-art sealed">' +
+        '<img class="sc-blur" src="' + cardSrc(p.n) + '" alt="봉인된 타로 카드" draggable="false">' +
+        '<span class="sc-shade"></span>' +
+        '<span class="sc-lock">' + LOCK_SVG + '</span>' +
+      '</span>' +
+      '<span class="sc-name sealed">No.' + p.n + '</span>' +
+      '<span class="sc-ori sealed">🔒 봉인됨</span>' +
       '</div>';
   }).join('');
 }
@@ -802,7 +849,7 @@ function openSheet(text, copied){
   }
   scrim.classList.add('show');
   scrim.setAttribute('aria-hidden', 'false');
-  igLink.href = IG_URL;
+  igLink.href = IS_MOBILE ? IG_APP_URL : IG_WEB_URL;
   document.body.style.overflow = 'hidden';
   if(!copied){
     setTimeout(function(){
@@ -885,8 +932,23 @@ scrim.addEventListener('click', function(e){ if(e.target === scrim) closeSheet()
 document.addEventListener('keydown', function(e){
   if(e.key === 'Escape' && scrim.classList.contains('show')) closeSheet();
 });
-igLink.addEventListener('click', function(){
-  showToast('인스타 앱에서 DM으로 연결돼요');
+igLink.addEventListener('click', function(e){
+  if(!IS_MOBILE) return; // 데스크톱은 일반 링크로 이동
+  e.preventDefault();
+  clearTimeout(igFallbackTimer);
+  let leftPage = false;
+  const onVisibility = function(){ if(document.hidden){ leftPage = true; clearTimeout(igFallbackTimer); document.removeEventListener('visibilitychange', onVisibility); } };
+  document.addEventListener('visibilitychange', onVisibility);
+  window.addEventListener('pagehide', function(){ leftPage = true; clearTimeout(igFallbackTimer); }, { once: true });
+  // 1) 인스타 앱 바로 실행 시도 (웹 로그인 화면 없음)
+  window.location.href = IG_APP_URL;
+  showToast('📩 인스타 앱으로 이동 중…', 1500);
+  // 2) 앱이 안 깔려 1.5초 안에 앱 전환(백그라운드)이 없으면 웹 프로필로 폴백
+  igFallbackTimer = setTimeout(function(){
+    document.removeEventListener('visibilitychange', onVisibility);
+    if(leftPage || document.hidden) return;
+    window.location.href = IG_WEB_URL;
+  }, IG_APP_FALLBACK_MS);
 });
 acctCopy.addEventListener('click', async function(){
   const ok = await copyText(ACCT_NUM);
