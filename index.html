@@ -8,9 +8,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
 <title>🌙 달빛사주방 · 타로 3카드 뽑기</title>
-<meta name="description" content="🌙 달빛사주방 타로 3카드 뽑기 — 끌리는 카드 3장을 터치하고, 뽑은 번호를 인스타 DM @dalbit1900 으로 보내주세요. 1,000원 오픈 특가 · 3회 이용 시 1회 무료">
+<meta name="description" content="🌙 달빛사주방 타로 3카드 뽑기 — 끌리는 카드 3장을 터치하고, 뽑은 번호를 인스타 DM @dalbit1900 으로 보내주세요. 1회 1,500원 / 3회권 3,000원 (+1회 무료 = 총 4회)">
 <meta property="og:title" content="🌙 달빛사주방 · 타로 3카드 뽑기">
-<meta property="og:description" content="끌리는 카드 3장을 터치해 뽑고, 번호를 복사해 인스타 DM으로 보내주세요. 1,000원 오픈 특가 · 3회 이용 시 1회 무료">
+<meta property="og:description" content="끌리는 카드 3장을 터치해 뽑고, 번호를 복사해 인스타 DM으로 보내주세요. 1회 1,500원 / 3회권 3,000원 (+1회 무료 = 총 4회)">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Cpath d='M34 13 A20 20 0 1 0 51 46 A16 16 0 1 1 34 13 Z' fill='%23FDE68A'/%3E%3C/svg%3E">
 <style>
@@ -58,7 +58,7 @@ body::before{
 .hero .sub-logo::before,.hero .sub-logo::after{content:"";width:18px;height:1px;background:linear-gradient(90deg,transparent,rgba(234,179,8,.7));}
 .hero .sub-logo::after{background:linear-gradient(90deg,rgba(234,179,8,.7),transparent);}
 .badges{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px;}
-.badge{font-size:12px;font-weight:700;padding:6px 11px;border-radius:999px;border:1px solid rgba(234,179,8,.5);background:rgba(234,179,8,.13);color:var(--gold-l);letter-spacing:-.1px;white-space:nowrap;}
+.badge{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid rgba(234,179,8,.5);background:rgba(234,179,8,.13);color:var(--gold-l);letter-spacing:-.1px;white-space:nowrap;}
 .badge.free{background:rgba(248,250,252,.06);border-color:rgba(248,250,252,.24);color:var(--cream);}
 .lead{margin:11px auto 0;font-size:12.5px;color:#B6C2D6;line-height:1.6;word-break:keep-all;}
 .steps{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 6px;margin:10px auto 0;font-size:11px;color:var(--muted);letter-spacing:-.1px;}
@@ -245,8 +245,8 @@ body::before{
   <h1>달빛사주방</h1>
   <div class="sub-logo">타로 3카드 뽑기</div>
   <div class="badges">
-    <span class="badge">💸 1,000원 오픈 특가</span>
-    <span class="badge free">🎁 3회 이용 시 1회 무료</span>
+    <span class="badge">💸 1회 1,500원</span>
+    <span class="badge free">🎁 3회권 3,000원 (+1회 무료 = 총 4회)</span>
   </div>
   <p class="lead">손끝이 끌리는 카드 3장을 골라주세요.<br>뽑은 번호를 인스타 DM으로 보내면 사주·타로 리포트를 보내드려요.</p>
   <div class="steps" aria-hidden="true">
@@ -336,7 +336,7 @@ body::before{
     <textarea id="sheetText" rows="6" readonly spellcheck="false" aria-label="복사된 신청 양식"></textarea>
     <a class="btn-gold" id="igLink" href="https://ig.me/m/dalbit1900" target="_blank" rel="noopener noreferrer">📩 @dalbit1900 인스타 DM 열기</a>
     <button class="btn-ghost" type="button" id="sheetClose">닫기</button>
-    <p class="sheet-foot">DM이 안 열리면 인스타에서 <b>@dalbit1900</b> 을 검색해 주세요.<br>3회 이용 시 1회 무료 🎁</p>
+    <p class="sheet-foot">DM이 안 열리면 인스타에서 <b>@dalbit1900</b> 을 검색해 주세요.<br>1회 1,500원 / 3회권 3,000원 (+1회 무료 = 총 4회) 🎁</p>
   </div>
 </div>
 
@@ -541,7 +541,7 @@ function resetDeck(opts){
 // ── 신청 양식 ──
 function buildText(){
   const nums = picks.map(function(p){ return p.n; }).join(', ');
-  return '🌙 달빛사주방 타로 신청\n선택 번호: ' + nums + '\n① 생년월일·시간: \n② 양/음력: \n③ 성별: \n④ 고민: ';
+  return '🌙 달빛사주방 타로 신청\n선택 번호: ' + nums + '\n① 생년월일·시간: \n② 양/음력: \n③ 성별: \n④ 고민: \n이용 금액: 1회 1,500원 / 3회권 3,000원 (+1회 무료 = 총 4회)';
 }
 
 function fallbackCopy(text){
