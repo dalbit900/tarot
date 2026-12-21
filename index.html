@@ -165,7 +165,8 @@ body::before{
 .fcard.picking .card-back{border-color:var(--gold-l);}
 .fcard.launched,.fcard.picked{pointer-events:none;}
 .fcard.launched .fcard-inner{opacity:0;}
-.fcard.picked .fcard-inner{opacity:0;}
+.fcard.picked .fcard-inner{opacity:.16;filter:saturate(.15);transform:none;transition:opacity .35s ease, transform .35s ease;}
+.fcard.picked::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:var(--gold-l);text-shadow:0 0 10px rgba(0,0,0,.9);}
 .fan-scroller.dealing .fcard{pointer-events:none;}
 .fan-hint{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 0;font-size:10.5px;color:#8b9ab4;letter-spacing:.2px;}
 .fan-hint .arr{display:inline-block;color:var(--gold);animation:nudgeL 1.8s ease-in-out infinite;font-size:12px;}
@@ -843,8 +844,9 @@ copyBtn.addEventListener('click', async function(){
   if(picks.length < 3) return;
   const text = buildText();
   const ok = await copyText(text);
+  clearTimeout(toastTimer);
+  toastEl.classList.remove('show');
   openSheet(text, ok);
-  if(ok) showToast('복사 완료! 인스타 DM에 붙여넣어 주세요');
 });
 
 resetBtn.addEventListener('click', function(){
