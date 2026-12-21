@@ -207,32 +207,45 @@ body::before{
   box-shadow:0 -12px 44px rgba(0,0,0,.62), inset 0 1px 0 rgba(253,230,138,.3);transform:translateY(26px);transition:transform .32s cubic-bezier(.2,.8,.25,1);}
 .scrim.show .sheet{transform:none;}
 .sheet-handle{width:40px;height:4px;border-radius:999px;background:rgba(248,250,252,.28);margin:0 auto 10px;}
-.sheet h2{font-size:18px;margin:0 0 6px;color:var(--gold-l);text-align:center;letter-spacing:-.2px;}
-.sheet-sub{font-size:12.5px;color:#CBD5E1;text-align:center;margin:0 0 10px;line-height:1.65;word-break:keep-all;}
+.sheet h2{font-size:18px;margin:0 0 4px;color:var(--gold-l);text-align:center;letter-spacing:-.2px;}
+.sheet-sub{font-size:12.5px;color:#CBD5E1;text-align:center;margin:0 0 8px;line-height:1.65;word-break:keep-all;}
 .sheet-sub b{color:var(--gold-l);}
-.sheet-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 12px;}
+.sheet-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 8px;}
 .sc-card{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;}
 .sc-pos{font-size:10px;font-weight:700;color:#94A3B8;letter-spacing:.6px;}
-.sc-art{display:block;width:100%;max-width:96px;aspect-ratio:340/583;border-radius:8px;overflow:hidden;border:1px solid rgba(234,179,8,.62);box-shadow:0 5px 14px rgba(0,0,0,.5);background:#0b1327;}
+.sc-art{display:block;width:100%;max-width:74px;aspect-ratio:340/583;border-radius:8px;overflow:hidden;border:1px solid rgba(234,179,8,.62);box-shadow:0 5px 14px rgba(0,0,0,.5);background:#0b1327;}
 .sc-art img{width:100%;height:100%;object-fit:cover;display:block;}
 .sc-art.rev img{transform:rotate(180deg);}
 .sc-name{font-family:"AppleMyungjo","Nanum Myeongjo","Noto Serif KR",serif;font-size:11.5px;font-weight:700;color:#FFF8E1;white-space:nowrap;letter-spacing:-.2px;}
 .sc-ori{font-size:9px;font-weight:800;padding:1.5px 6px;border-radius:999px;background:rgba(253,230,138,.92);color:#3f2d04;white-space:nowrap;line-height:1.3;}
 .sc-ori.rev{background:rgba(244,63,94,.92);color:#fff;}
-#sheetText{width:100%;border-radius:12px;border:1px solid rgba(234,179,8,.4);background:rgba(10,17,36,.9);color:var(--cream);font:inherit;font-size:13px;line-height:1.7;padding:12px 13px;resize:none;display:block;outline:none;-webkit-user-select:text;user-select:text;overflow:hidden;}
+#sheetText{width:100%;border-radius:12px;border:1px solid rgba(234,179,8,.4);background:rgba(10,17,36,.9);color:var(--cream);font:inherit;font-size:12.5px;line-height:1.52;padding:10px 12px;resize:none;display:block;outline:none;-webkit-user-select:text;user-select:text;overflow:hidden;}
 #sheetText:focus{border-color:var(--gold-l);box-shadow:0 0 0 3px rgba(234,179,8,.2);}
-.btn-gold{display:block;width:100%;text-align:center;text-decoration:none;margin-top:12px;border-radius:14px;padding:15px 12px;font-size:15px;font-weight:800;color:#0F172A;letter-spacing:-.2px;
+.acct-btn{display:flex;align-items:center;gap:9px;width:100%;margin-top:8px;padding:8px 10px;border-radius:13px;border:1px solid rgba(234,179,8,.4);
+  background:linear-gradient(135deg,rgba(234,179,8,.12),rgba(234,179,8,.05));color:inherit;font:inherit;text-align:left;cursor:pointer;
+  transition:background .2s,border-color .2s,transform .1s;}
+.acct-btn:active{transform:scale(.985);background:rgba(234,179,8,.2);border-color:rgba(253,230,138,.7);}
+.acct-ico{flex:none;width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;
+  background:rgba(234,179,8,.18);border:1px solid rgba(253,230,138,.45);}
+.acct-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.acct-label{font-size:10px;font-weight:700;color:var(--gold-l);letter-spacing:.2px;}
+.acct-num{font-size:12px;font-weight:800;color:var(--cream);letter-spacing:-.2px;line-height:1.3;font-variant-numeric:tabular-nums;word-break:keep-all;}
+.acct-copy{flex:none;font-size:10.5px;font-weight:800;color:#0F172A;white-space:nowrap;border-radius:999px;padding:5px 9px;
+  background:linear-gradient(135deg,#FDE68A,#EAB308);box-shadow:0 2px 8px rgba(234,179,8,.3);}
+.btn-gold{display:block;width:100%;text-align:center;text-decoration:none;margin-top:9px;border-radius:14px;padding:15px 12px;font-size:15px;font-weight:800;color:#0F172A;letter-spacing:-.2px;
   background:linear-gradient(135deg,#FDE68A,#EAB308 55%,#D49F0A);box-shadow:0 6px 22px rgba(234,179,8,.38), inset 0 1px 0 rgba(255,255,255,.55);}
 .btn-gold:active{transform:scale(.98);}
-.btn-ghost{display:block;width:100%;margin-top:8px;border-radius:14px;padding:12px;font:inherit;font-size:13.5px;font-weight:700;color:#CBD5E1;background:transparent;border:1px solid rgba(248,250,252,.18);cursor:pointer;}
+.btn-ghost{display:block;width:100%;margin-top:6px;border-radius:14px;padding:12px;font:inherit;font-size:13.5px;font-weight:700;color:#CBD5E1;background:transparent;border:1px solid rgba(248,250,252,.18);cursor:pointer;}
 .btn-ghost:active{background:rgba(248,250,252,.06);}
-.sheet-foot{font-size:11px;color:#7C8AA5;text-align:center;margin:10px 0 0;line-height:1.6;}
+.sheet-foot{font-size:11px;color:#7C8AA5;text-align:center;margin:8px 0 0;line-height:1.6;}
 .sheet-foot b{color:var(--gold-l);}
 
 .toast{position:fixed;left:50%;bottom:calc(126px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:120;
-  background:rgba(253,230,138,.97);color:#0F172A;font-size:12.5px;font-weight:800;padding:9px 16px;border-radius:999px;
-  box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap;}
+  width:max-content;max-width:calc(100vw - 28px);background:rgba(253,230,138,.97);color:#0F172A;font-size:12.5px;font-weight:800;padding:9px 16px;border-radius:20px;
+  line-height:1.45;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;}
 .toast.show{opacity:1;transform:translate(-50%,0);}
+.scrim.show ~ .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-10px);}
+.scrim.show ~ .toast.show{transform:translate(-50%,0);}
 
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}
@@ -381,6 +394,14 @@ body::before{
     <h2 id="sheetTitle">📋 신청 양식이 복사됐어요!</h2>
     <p class="sheet-sub" id="sheetSub">인스타 DM에 붙여넣고 <b>①~④</b>만 채워서 보내주세요.</p>
     <textarea id="sheetText" rows="8" readonly spellcheck="false" aria-label="복사된 신청 양식"></textarea>
+    <button class="acct-btn" type="button" id="acctCopy" aria-label="토스뱅크 1001-9152-6392 (예금주 김*혁) 계좌번호 복사">
+      <span class="acct-ico" aria-hidden="true">🏦</span>
+      <span class="acct-txt">
+        <span class="acct-label">입금 계좌 · 탭해서 복사</span>
+        <span class="acct-num">토스뱅크 1001-9152-6392 (예금주 김*혁)</span>
+      </span>
+      <span class="acct-copy" aria-hidden="true">복사</span>
+    </button>
     <a class="btn-gold" id="igLink" href="https://ig.me/m/dalbit1900" target="_blank" rel="noopener noreferrer">📩 @dalbit1900 인스타 DM 열기</a>
     <button class="btn-ghost" type="button" id="sheetClose">닫기</button>
     <p class="sheet-foot">DM이 안 열리면 인스타에서 <b>@dalbit1900</b> 을 검색해 주세요.<br>1회 1,500원 / 3회권 3,000원 (+1회 무료 = 총 4회) 🎁</p>
@@ -398,6 +419,7 @@ const DECK = [{"n":1,"ko":"바보","en":"The Fool","num":"0","suit":"major"},{"n
 
 const POS = ['과거','현재','앞으로'];
 const IG_URL = 'https://ig.me/m/dalbit1900';
+const ACCT_NUM = '1001-9152-6392';
 const REVERSE_RATE = 0.3; // 타로뽑기.py 와 동일: 30% 역방향
 const REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -417,6 +439,7 @@ const sheetSub = document.getElementById('sheetSub');
 const sheetText = document.getElementById('sheetText');
 const sheetCards = document.getElementById('sheetCards');
 const sheetClose = document.getElementById('sheetClose');
+const acctCopy = document.getElementById('acctCopy');
 const igLink = document.getElementById('igLink');
 const toastEl = document.getElementById('toast');
 const fanScroller = document.getElementById('fanScroller');
@@ -795,11 +818,11 @@ function closeSheet(){
   sheetText.blur();
 }
 
-function showToast(msg){
+function showToast(msg, ms){
   toastEl.textContent = msg;
   toastEl.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1900);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, ms || 1900);
 }
 
 // ── 부채 스크롤: 기울기 갱신 + 데스크톱 마우스 드래그 스크롤 ──
@@ -864,6 +887,14 @@ document.addEventListener('keydown', function(e){
 });
 igLink.addEventListener('click', function(){
   showToast('인스타 앱에서 DM으로 연결돼요');
+});
+acctCopy.addEventListener('click', async function(){
+  const ok = await copyText(ACCT_NUM);
+  if(ok){
+    showToast('계좌번호 복사됨! 1,500원 또는 3,000원 입금 후 캡처를 DM에 보내주세요', 2600);
+  } else {
+    showToast('계좌번호: ' + ACCT_NUM + ' — 길게 눌러 복사해 주세요', 2600);
+  }
 });
 
 // ── 시작 ──
