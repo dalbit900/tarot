@@ -333,7 +333,7 @@ body::before{
     <div class="sheet-handle" aria-hidden="true"></div>
     <h2 id="sheetTitle">📋 신청 양식이 복사됐어요!</h2>
     <p class="sheet-sub" id="sheetSub">인스타 DM에 붙여넣고 <b>①~④</b>만 채워서 보내주세요.</p>
-    <textarea id="sheetText" rows="7" readonly spellcheck="false" aria-label="복사된 신청 양식"></textarea>
+    <textarea id="sheetText" rows="8" readonly spellcheck="false" aria-label="복사된 신청 양식"></textarea>
     <a class="btn-gold" id="igLink" href="https://ig.me/m/dalbit1900" target="_blank" rel="noopener noreferrer">📩 @dalbit1900 인스타 DM 열기</a>
     <button class="btn-ghost" type="button" id="sheetClose">닫기</button>
     <p class="sheet-foot">DM이 안 열리면 인스타에서 <b>@dalbit1900</b> 을 검색해 주세요.<br>1회 1,500원 / 3회권 3,000원 (+1회 무료 = 총 4회) 🎁</p>
@@ -541,7 +541,7 @@ function resetDeck(opts){
 // ── 신청 양식 ──
 function buildText(){
   const nums = picks.map(function(p){ return p.n; }).join(', ');
-  return '🌙 달빛사주방 타로 신청\n선택 번호: ' + nums + '\n① 생년월일·시간: \n② 양/음력: \n③ 성별: \n④ 고민: \n이용 금액: 1회 1,500원 / 3회권 3,000원 (+1회 무료 = 총 4회)';
+  return '🌙 달빛사주방 타로 신청\n선택 번호: ' + nums + '\n① 생년월일·시간: \n② 양/음력: \n③ 성별: \n④ 고민: \n이용 금액: 1회 1,500원 / 3회권 3,000원\n(+1회 무료 = 총 4회)';
 }
 
 function fallbackCopy(text){
