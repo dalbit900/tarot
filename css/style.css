@@ -1146,3 +1146,14 @@ input[type=date].field::-webkit-calendar-picker-indicator,input[type=time].field
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}
   .ember{display:none;}
 }
+
+
+/* ═══════════════════ v7 · 무료 오픈 체험 배지 · 무료 모드 UI ═══════════════════ */
+.free-badge{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:8px auto 0;padding:6px 13px;max-width:100%;width:fit-content;border-radius:999px;
+  border:1px solid rgba(245,199,107,.55);background:linear-gradient(180deg,rgba(245,199,107,.16),rgba(245,199,107,.05));
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.18),0 0 16px rgba(245,199,107,.10);color:#F7E3B0;font-family:var(--f-serif);font-size:12px;font-weight:700;letter-spacing:.01em;line-height:1.35;text-align:center;}
+.free-badge .fb-gift{font-size:13px;line-height:1;}
+.free-badge .fb-rem{flex-basis:100%;font-family:var(--f-sans);font-size:10.5px;font-weight:600;color:#D9B97A;opacity:.92;}
+.free-badge[hidden],.free-badge .fb-rem[hidden]{display:none;}
+body.free-mode #productCard,body.free-mode .pay-dot,body.free-mode .pay-sep{display:none !important;}
+#flOpen[hidden]{display:none !important;}

@@ -1,7 +1,15 @@
-# 🌙 달빛사주방 — 실시간 웹 올인원 (v6 · 사주·타로 오프닝 스토리 + 직접 고민 입력 + 실사 도령 AI 영상·보이스·컷신)
+# 🌙 달빛사주방 — 실시간 웹 올인원 (v7 · 무료 오픈 체험 모드 + v6 오프닝 스토리·직접 고민 입력·실사 도령 영상·보이스·컷신)
 
 > 이 폴더는 `dalbit900/tarot` GitHub Pages로 올리는 프런트엔드입니다.
 > 백엔드와 배포 안내는 `downloads/dalbit-saju/apps-script/` 에만 두세요. (이 저장소에 올리지 않습니다)
+
+## v7 · 무료 오픈 체험 모드 (1일 1회 · 정식 오픈 전)
+- 앱이 로드되면 `GET ?action=ping`으로 서버의 무료 모드를 확인합니다(`freeMode`, `freeDailyLimit`, `freeTodayCount`, `freeRemaining`). **`freeMode: true`일 때만** 아래 무료 UI가 켜지고, `false`(유료 복귀)면 기존 결제·캡처 화면이 100% 그대로 동작합니다.
+- 웰컴 상단 **금박 배지**: `🎁 정식 오픈 전 · 1일 1회 무료 체험 중` + ping이 준 남은 자리를 조용히 표시(`오늘 남은 무료 자리 N · 선착순` / 자리 마감 시 `오늘 무료 자리 마감 · 내일 자정에 다시 열려요`).
+- **익명 기기 ID** `localStorage('dalbit_device_id_v1')` (`dev-` + 24 hex) — 서버에 `deviceId`로 함께 전송해 같은 기기의 1일 1회 중복을 차단합니다.
+- **무료 동선**: 오프닝 → 웰컴 → 1단계(타로 3장) → 2단계(상품 선택 숨김 · 버튼 **`🎁 무료로 사주·타로 풀이 열기 →`**) → **3단계(결제·캡처) 생략** → 4단계 도령 컷신(`read → seal`, 입금 확인 장면 건너뛰기) → 즉시 결과 리포트.
+- `free_limit_user` 응답 → **「오늘의 무료 풀이를 이미 받으셨어요!」** + `오늘 받은 풀이 바로 보기 →` 버튼(기존 결과 `openResultById(orderId)` 조회) / `free_limit_daily` 응답 → **「오늘 무료 풀이 자리가 모두 찼어요. 내일 자정에 다시 열립니다!」**.
+- 제출 payload에 `deviceId`가 추가되고, 무료 모드에서는 `product: 0`·`image` 생략으로 전송합니다.
 
 ## 흐름
 -1. **첫 진입 사주·타로 소개 오프닝 (`#introStory`)** — 기존 `assets/scholar/scholar-welcome.mp4`를 다크 비네팅 배경으로 재활용한 3장면(사주(四柱) → 타로(Tarot) → 달빛사주방, 각 2.6초, Song Myung 금빛 자막) + `assets/voice/intro.mp3`(약 10.5초, `ko-kr-assistant-5` 64kbps mono 24kHz) · 우측 하단 「건너뛰기 ›」 · 하단 「🔊 음성으로 듣기」(`dalbit_voice_v1` 존중, 자동재생 차단 시 첫 탭 재생) · `localStorage('dalbit_intro_seen_v1')`로 재방문 스킵(웰컴의 작은 「↻ 이야기 다시 보기」로 재시청) · `?orderId=` / `?phone=` URL이면 완전 생략.
@@ -41,6 +49,7 @@
 | `dalbit_orders_v1` | 데모 모드 결과 (기존 유지) |
 | `dalbit_voice_v1` | 보이스 켜짐/음소거 (`1`/`0`, 기본 켜짐) |
 | `dalbit_intro_seen_v1` | v6 첫 진입 오프닝 시청/건너뛰기 완료 (`1`이면 재방문 시 생략) |
+| `dalbit_device_id_v1` | v7 익명 기기 ID (`dev-…`, 1일 1회 무료 중복 차단용) |
 
 - **다시 보기 모달 탭 2개**: `주문번호로 찾기` (기존) / `휴대폰 번호로 찾기` (`?action=lookupByPhone&phone=010xxxxxxxx` + 이 기기에 저장된 내역 병합 표시 — 서버 배포 전에도 로컬 내역으로 즉시 동작).
 - 개인정보(전화번호)는 결과 다시 보기 용도로만 사용됩니다.

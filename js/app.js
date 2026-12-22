@@ -38,6 +38,9 @@
   var LS_PHONE = 'dalbit_phone_v1';
   var LS_VOICE = 'dalbit_voice_v1';
   var LS_INTRO_SEEN = 'dalbit_intro_seen_v1';
+  var LS_DEVICE = 'dalbit_device_id_v1';
+  /* v7 · 무료 오픈 전환 — 서버 ping(action=ping) 응답으로 결정. 기본 false(유료 UI 유지) */
+  var FREE_CONFIG = { mode: false, dailyLimit: 50, todayCount: 0, remaining: null, loaded: false };
   var RECENT_MAX = 10;
   var INTRO_SCENE_MS = 2600;
   var CUSTOM_CONCERN_REPLY = '말씀하신 이야기, 세 장의 카드로 함께 비춰 보겠습니다.';
@@ -107,6 +110,69 @@
 
   function cardSrc(n) { return 'cards/' + (n < 10 ? '0' : '') + n + '.webp'; }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     v7 · 무료 오픈 체험 — ping 조회 · 익명 기기 ID(localStorage) · 무료 배지
+     ══════════════════════════════════════════════════════════════════════ */
+  function newDeviceId() {
+    var s = '';
+    try {
+      var a = new Uint8Array(12);
+      (window.crypto || window.msCrypto).getRandomValues(a);
+      for (var i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2);
+    } catch (e) {
+      s = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    }
+    return 'dev-' + s;
+  }
+  function getDeviceId() {
+    var id = '';
+    try { id = localStorage.getItem(LS_DEVICE) || ''; } catch (e) { /* ignore */ }
+    if (!id || !/^[A-Za-z0-9_-]{8,64}$/.test(id)) {
+      id = newDeviceId();
+      try { localStorage.setItem(LS_DEVICE, id); } catch (e2) { /* ignore */ }
+    }
+    return id;
+  }
+  function applyFreeModeUI() {
+    var on = !!FREE_CONFIG.mode;
+    try { document.body.classList.toggle('free-mode', on); } catch (e) {}
+    var badge = $('freeBadge');
+    if (badge) {
+      badge.hidden = !on;
+      var rem = $('freeBadgeRem');
+      if (rem) {
+        if (on && FREE_CONFIG.remaining !== null) {
+          if (FREE_CONFIG.remaining <= 0) rem.textContent = '오늘 무료 자리 마감 · 내일 자정에 다시 열려요';
+          else rem.textContent = '오늘 남은 무료 자리 ' + FREE_CONFIG.remaining + ' · 선착순';
+          rem.hidden = false;
+        } else { rem.hidden = true; }
+      }
+    }
+    var to3 = $('toStep3');
+    if (to3) to3.textContent = on ? '🎁 무료로 사주·타로 풀이 열기 →' : '다음 · 입금 안내 보기 →';
+    var t2 = document.querySelector('#page2 .topbar-title');
+    if (t2) t2.textContent = on ? '2 / 3' : '2 / 4';
+    var t4 = document.querySelector('#page4 .topbar-title');
+    if (t4) t4.textContent = on ? '3 / 3' : '4 / 4';
+  }
+  function refreshFreeConfig() {
+    if (DEMO_MODE || !API) { applyFreeModeUI(); return Promise.resolve(FREE_CONFIG); }
+    var url = API + (API.indexOf('?') >= 0 ? '&' : '?') + 'action=ping&_=' + Date.now();
+    return fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' }).then(function (res) { return res.text(); }).then(function (txt) {
+      var d = null;
+      try { d = JSON.parse(txt); } catch (e) { /* ignore */ }
+      if (d && d.status === 'ok' && typeof d.freeMode === 'boolean') {
+        FREE_CONFIG.mode = d.freeMode === true;
+        FREE_CONFIG.dailyLimit = Number(d.freeDailyLimit) > 0 ? Number(d.freeDailyLimit) : 50;
+        FREE_CONFIG.todayCount = Number(d.freeTodayCount) || 0;
+        FREE_CONFIG.remaining = (typeof d.freeRemaining === 'number') ? d.freeRemaining : null;
+        FREE_CONFIG.loaded = true;
+      }
+      applyFreeModeUI();
+      return FREE_CONFIG;
+    }).catch(function () { applyFreeModeUI(); return FREE_CONFIG; });
+  }
 
   /* ── 꼬마도령 보이스 (GitHub Pages 정적 MP3 · 운영 중 API 비용 0원) ──
      · 기본 켜짐(localStorage 'dalbit_voice_v1') · 자동재생 정책상 첫 사용자 터치/🔊 탭에서 시작
@@ -403,6 +469,7 @@
   /* ────────── 화면 전환 ────────── */
   function goStep(n, opts) {
     opts = opts || {};
+    if (FREE_CONFIG.mode && n === 3) n = 2; /* v7 무료 모드: 결제·캡처 단계 생략 */
     state.step = n;
     hideCutscene();
     pages.forEach(function (p) { p.classList.toggle('active', Number(p.dataset.step) === n); });
@@ -414,7 +481,7 @@
     window.scrollTo(0, 0);
   }
   function showState(which) {
-    ['loading', 'pending', 'error', 'result'].forEach(function (k) {
+    ['loading', 'pending', 'freelimit', 'error', 'result'].forEach(function (k) {
       var el = $('state' + k.charAt(0).toUpperCase() + k.slice(1));
       var on = (k === which);
       el.style.display = on ? '' : 'none';
@@ -1367,6 +1434,9 @@
     '마지막 매듭을 짓고, 곧 문을 열어 드릴게요…'
   ];
   var ORACLE_INTERVAL = 3600;
+  /* v7 무료 모드: 입금 확인 장면(deposit) 없이 read → seal 컷신으로 */
+  var ORACLE_LINES_FREE = ['청사초롱 밝혀 세 장의 카드와 사주의 결을 펼칩니다…'].concat(ORACLE_LINES.slice(1));
+  function oracleLines() { return FREE_CONFIG.mode ? ORACLE_LINES_FREE : ORACLE_LINES; }
   var oracleTimer = null, oracleSwapTimer = null, oracleIdx = 0;
 
   function paintOracleDots(i) {
@@ -1378,7 +1448,10 @@
   function paintOracleScene(i) {
     var stage = $('oracleStage');
     if (!stage) return;
-    var scene = i === 0 ? 'deposit' : (i >= ORACLE_LINES.length - 1 ? 'seal' : 'read');
+    var lines = oracleLines();
+    var scene;
+    if (FREE_CONFIG.mode) scene = (i >= lines.length - 1) ? 'seal' : 'read';
+    else scene = i === 0 ? 'deposit' : (i >= lines.length - 1 ? 'seal' : 'read');
     stage.setAttribute('data-scene', scene);
     if (scene !== oracleSceneSeen) {
       oracleSceneSeen = scene;
@@ -1388,13 +1461,14 @@
   function showOracleLine(i, instant) {
     var el = $('oracleLine');
     if (!el) return;
-    var idx = ((i % ORACLE_LINES.length) + ORACLE_LINES.length) % ORACLE_LINES.length;
+    var lines = oracleLines();
+    var idx = ((i % lines.length) + lines.length) % lines.length;
     oracleIdx = idx;
     clearTimeout(oracleSwapTimer);
-    if (instant || REDUCE) { el.textContent = ORACLE_LINES[idx]; el.classList.remove('fade'); paintOracleDots(idx); paintOracleScene(idx); return; }
+    if (instant || REDUCE) { el.textContent = lines[idx]; el.classList.remove('fade'); paintOracleDots(idx); paintOracleScene(idx); return; }
     el.classList.add('fade');
     oracleSwapTimer = setTimeout(function () {
-      el.textContent = ORACLE_LINES[oracleIdx];
+      el.textContent = lines[oracleIdx];
       paintOracleDots(oracleIdx);
       paintOracleScene(oracleIdx);
       el.classList.remove('fade');
@@ -1461,9 +1535,32 @@
     });
   }
 
+  /* v7 · 기존 결과 바로 보기 (무료 1일 1회 안내에서 호출) */
+  function openResultById(orderId) {
+    if (!orderId) return;
+    var id = normalizeOrderId(orderId) || orderId;
+    openLookup(id, 'order');
+    lookupInput.value = id;
+    doLookup();
+  }
+
+  /* v7 · 무료 체험 한도 안내 (free_limit_user / free_limit_daily) */
+  function showFreeLimit(kind, res) {
+    var isUser = kind === 'user';
+    state.pendingOrderId = isUser && res && res.orderId ? String(res.orderId) : null;
+    $('flKicker').textContent = isUser ? '오늘의 무료 풀이 완료' : '오늘의 무료 자리 마감';
+    $('flTitle').textContent = isUser ? '오늘의 무료 풀이를 이미 받으셨어요!' : '오늘 무료 풀이 자리가 모두 찼어요';
+    $('flText').innerHTML = esc((res && res.message) || (isUser ? '오늘의 무료 풀이를 이미 받으셨어요! 내일 다시 들러 주세요 🌙' : '오늘 무료 풀이 자리가 모두 찼어요. 내일 자정에 다시 열립니다 🌙')) +
+      (isUser && state.pendingOrderId ? '<br>오늘 받은 풀이는 아래 버튼으로 바로 다시 볼 수 있어요.' : '');
+    $('flOpen').hidden = !(isUser && state.pendingOrderId);
+    showState('freelimit');
+    window.scrollTo(0, 0);
+  }
+
   function submitOrder() {
     if (state.busy) return;
-    if (!state.info || !state.saju || !state.capture) { toast('입금 캡처를 먼저 올려주세요'); return; }
+    var freeOn = !!FREE_CONFIG.mode;
+    if (!state.info || !state.saju || (!freeOn && !state.capture)) { toast(freeOn ? '입력하신 정보를 다시 확인해 주세요' : '입금 캡처를 먼저 올려주세요'); return; }
     state.busy = true;
     state.pendingOrderId = null;
     showState('loading');
@@ -1482,6 +1579,7 @@
     var phoneDigits = digitsOnly(state.info.phone || '');
     var payload = {
       action: 'submit',
+      deviceId: getDeviceId(),
       picks: state.picks.map(function (p) { return p.n; }),
       cards: state.picks.map(function (p) { return { n: p.n, rev: !!p.rev }; }),
       info: {
@@ -1496,10 +1594,10 @@
         phone: phoneDigits
       },
       phone: phoneDigits,
-      product: Number(state.info.product),
-      saju: sajuPayload(state.saju),
-      image: state.capture.dataUrl
+      product: freeOn ? 0 : Number(state.info.product),
+      saju: sajuPayload(state.saju)
     };
+    if (state.capture && state.capture.dataUrl) payload.image = state.capture.dataUrl;
 
     apiPost(payload).then(function (res) {
       state.busy = false;
@@ -1509,10 +1607,18 @@
           try { renderResult({ orderId: res.orderId, cards: res.cards, saju: res.saju || state.saju, report: res.report, demo: false }); }
           catch (e) { showError('결과를 표시하는 중 문제가 생겼어요: ' + e.message); }
         }, 380);
+      } else if (res && res.reason === 'free_limit_user') {
+        setTimeout(function () { showFreeLimit('user', res); }, 380);
+      } else if (res && res.reason === 'free_limit_daily') {
+        setTimeout(function () { showFreeLimit('daily', res); }, 380);
       } else if (res && res.status === 'pending_review') {
-        setTimeout(function () { showPending(res.orderId, res.reason, res.detail); }, 380);
+        if (freeOn) {
+          setTimeout(function () { showError('풀이를 만드는 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.'); }, 380);
+        } else {
+          setTimeout(function () { showPending(res.orderId, res.reason, res.detail); }, 380);
+        }
       } else {
-        showError(ERROR_TEXT[res && res.reason] || '서버 응답이 올바르지 않아요. 잠시 후 다시 시도해 주세요.');
+        showError((res && res.message) || ERROR_TEXT[res && res.reason] || '서버 응답이 올바르지 않아요. 잠시 후 다시 시도해 주세요.');
       }
     }).catch(function () {
       state.busy = false;
@@ -1711,7 +1817,7 @@
     } catch (e) { /* 저장 실패해도 결과 표시는 계속 */ }
     clearProgress();
     var backBtn = $('backToStep3from4');
-    if (backBtn) backBtn.textContent = (state.info && state.picks.length === 3) ? '← 입금' : '← 홈';
+    if (backBtn) backBtn.textContent = FREE_CONFIG.mode ? ((state.info && state.picks.length === 3) ? '← 정보' : '← 홈') : ((state.info && state.picks.length === 3) ? '← 입금' : '← 홈');
     window.scrollTo(0, 0);
   }
 
@@ -2248,8 +2354,12 @@
     });
   }
   $('toStep3').addEventListener('click', function () {
-    if (validateInfo()) goStep(3);
+    if (!validateInfo()) return;
+    if (FREE_CONFIG.mode) submitOrder(); /* v7 무료 모드: 3단계(결제·캡처) 생략 → 곧바로 도령 풀이 */
+    else goStep(3);
   });
+  $('flOpen').addEventListener('click', function () { if (state.pendingOrderId) openResultById(state.pendingOrderId); });
+  $('flBack').addEventListener('click', function () { restartAll(); });
   $('backToStep2').addEventListener('click', function () { goStep(2); });
 
   /* 3단계 */
@@ -2275,8 +2385,13 @@
   });
   submitBtn.addEventListener('click', function () { submitOrder(); });
   $('backToStep3from4').addEventListener('click', function () {
-    if (state.busy) { toast('입금 확인 중이에요. 잠시만 기다려 주세요'); return; }
+    if (state.busy) { toast(FREE_CONFIG.mode ? '풀이를 준비 중이에요. 잠시만 기다려 주세요' : '입금 확인 중이에요. 잠시만 기다려 주세요'); return; }
     stopLoadingSim();
+    if (FREE_CONFIG.mode) {
+      if (state.info && state.saju && state.picks.length === 3) goStep(2);
+      else restartAll();
+      return;
+    }
     if (state.info && state.saju && state.picks.length === 3) goStep(3);
     else restartAll();
   });
@@ -2370,6 +2485,7 @@
   updateUI();
   spreadDeck();
   setProduct('1500');
+  refreshFreeConfig(); /* v7 · 무료 오픈 모드 ping 확인 → 배지·버튼·단계 표시 갱신 */
 
   /* 기억해 둔 휴대폰 번호 복원 · 최근 본 풀이 배너 · 이어하기 확인 · v6 첫 진입 오프닝 */
   if (savedPhone() && phoneEl) phoneEl.value = formatPhone(savedPhone());
@@ -2440,6 +2556,11 @@
     FORTUNE_REPLY: FORTUNE_REPLY,
     submitCustomConcern: submitCustomConcern,
     mapCustomTopic: customBaseTopic,
+    freeConfig: FREE_CONFIG,
+    refreshFreeConfig: refreshFreeConfig,
+    getDeviceId: getDeviceId,
+    openResultById: openResultById,
+    showFreeLimit: showFreeLimit,
     intro: {
       show: showIntro,
       replay: replayIntro,

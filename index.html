@@ -112,6 +112,11 @@
       <button type="button" class="intro-replay" id="introReplayBtn" aria-label="사주·타로 소개 이야기 다시 보기">↻ 이야기 다시 보기</button>
     </header>
 
+    <!-- v7 · 무료 오픈 체험 금박 배지 (ping 응답 freeMode=true 일 때만 표시) -->
+    <div class="free-badge" id="freeBadge" hidden role="status" aria-live="polite">
+      <span class="fb-gift" aria-hidden="true">🎁</span><span class="fb-main">정식 오픈 전 · 1일 1회 무료 체험 중</span><span class="fb-rem" id="freeBadgeRem" hidden></span>
+    </div>
+
     <!-- 꼬마도령 + 말풍선 -->
     <div class="doryeong-stage">
       <span class="petal p1" aria-hidden="true"></span>
@@ -306,7 +311,7 @@
     <div class="step-dots" aria-hidden="true">
       <span class="sd done"><i>✓</i>타로</span><span class="sep">›</span>
       <span class="sd on"><i>二</i>정보</span><span class="sep">›</span>
-      <span class="sd"><i>三</i>입금</span><span class="sep">›</span>
+      <span class="sd pay-dot"><i>三</i>입금</span><span class="sep pay-sep">›</span>
       <span class="sd"><i>四</i>풀이</span>
     </div>
     <span class="topbar-title">2 / 4</span>
@@ -387,7 +392,7 @@
         </div>
       </div>
 
-      <div class="form-card">
+      <div class="form-card" id="productCard">
         <div class="fc-title"><span class="ico seal">券</span>이용 상품 <span class="req">필수</span></div>
         <div class="prod-grid" role="radiogroup" aria-label="상품 선택">
           <label class="prod-card on" id="prod1500">
@@ -510,7 +515,7 @@
     <div class="step-dots" aria-hidden="true">
       <span class="sd done"><i>✓</i>타로</span><span class="sep">›</span>
       <span class="sd done"><i>✓</i>정보</span><span class="sep">›</span>
-      <span class="sd done"><i>✓</i>입금</span><span class="sep">›</span>
+      <span class="sd done pay-dot"><i>✓</i>입금</span><span class="sep pay-sep">›</span>
       <span class="sd on"><i>四</i>풀이</span>
     </div>
     <span class="topbar-title">4 / 4</span>
@@ -583,6 +588,20 @@
         <div class="sb-actions">
           <button type="button" class="btn-gold" id="pendLookup">다시 확인하기</button>
           <button type="button" class="btn-ghost" id="pendRestart">처음부터 다시 신청하기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- v7 · 무료 체험 1일 1회 / 일일 한도 안내 -->
+    <div id="stateFreelimit" style="display:none;">
+      <div class="state-box">
+        <div class="doryeong-mini" aria-hidden="true"><img class="doryeong-mini-img" src="assets/scholar/scholar-welcome.webp" alt=""></div>
+        <div class="sb-kicker" id="flKicker">오늘의 무료 풀이 완료</div>
+        <h2 id="flTitle">오늘의 무료 풀이를 이미 받으셨어요!</h2>
+        <p id="flText">오늘의 무료 풀이를 이미 받으셨어요! 내일 다시 들러 주세요 🌙</p>
+        <div class="sb-actions">
+          <button type="button" class="btn-gold" id="flOpen">오늘 받은 풀이 바로 보기 →</button>
+          <button type="button" class="btn-ghost" id="flBack">처음으로 돌아가기</button>
         </div>
       </div>
     </div>
