@@ -48,20 +48,221 @@
 <div id="hanji" aria-hidden="true"></div>
 <div id="skyAura" aria-hidden="true"></div>
 
-<!-- ═══════════════════ 1단계 · 타로 3장 뽑기 ═══════════════════ -->
-<section class="page active" id="page1" data-step="1">
+<!-- ═══════════════════ 0단계 · 꼬마도령 웰컴 인트로 ═══════════════════ -->
+<section class="page active" id="stepWelcome" data-step="0" aria-label="달빛사주방 웰컴">
 
   <!-- 최근 본 풀이 바로 이어보기 배너 -->
   <div class="recent-wrap">
     <button type="button" class="recent-banner" id="recentResumeBtn" hidden aria-label="최근 본 풀이 바로 이어보기">
       <span class="rb-glow" aria-hidden="true"></span>
       <span class="rb-txt">
-        <span class="rb-kicker">✨ 최근 본 풀이 바로 이어보기</span>
-        <span class="rb-sub">지난번에 보신 풀이가 여기 그대로 남아 있어요</span>
+        <span class="rb-kicker">✨ 최근 본 풀이 이어보기</span>
+        <span class="rb-sub">그날의 이야기가 그대로 남아 있어요</span>
       </span>
       <span class="rb-id" id="recentOrderId">DB-0000</span>
       <span class="rb-arr" aria-hidden="true">›</span>
     </button>
+  </div>
+
+  <div class="welcome-wrap">
+    <header class="welcome-brand">
+      <div class="wb-kicker" aria-hidden="true">月 下 辭 說 房</div>
+      <h1 class="wb-title">달빛사주방</h1>
+      <div class="wb-sub">타로 三枝 × 四柱 命理</div>
+    </header>
+
+    <!-- 꼬마도령 + 말풍선 -->
+    <div class="doryeong-stage">
+      <span class="petal p1" aria-hidden="true"></span>
+      <span class="petal p2" aria-hidden="true"></span>
+      <span class="petal p3" aria-hidden="true"></span>
+      <span class="petal p4" aria-hidden="true"></span>
+      <span class="petal p5" aria-hidden="true"></span>
+      <span class="spark s1" aria-hidden="true">✦</span>
+      <span class="spark s2" aria-hidden="true">✦</span>
+      <span class="spark s3" aria-hidden="true">✧</span>
+      <span class="spark s4" aria-hidden="true">✦</span>
+      <span class="spark s5" aria-hidden="true">✧</span>
+
+      <div class="speech-bubble" id="welcomeSpeech" aria-label="어서 오세요, 달빛사주방입니다. 오늘은 어떤 마음을 비춰 볼까요?">
+        <p class="speech-line l1" id="speechLine1" aria-hidden="true"></p>
+        <p class="speech-line l2" id="speechLine2" aria-hidden="true"></p>
+        <span class="speech-tail" aria-hidden="true"></span>
+      </div>
+
+      <svg class="doryeong-svg" id="doryeongSvg" viewBox="0 0 240 280" role="img" aria-label="복건을 쓴 젊은 도령이 접부채를 들고 청사초롱을 밝히며 반갑게 맞아요">
+        <defs>
+          <radialGradient id="dwHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffe9b0" stop-opacity=".46"/>
+            <stop offset="50%" stop-color="#e8c56e" stop-opacity=".14"/>
+            <stop offset="100%" stop-color="#e8c56e" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="dwRobe" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#263866"/><stop offset="55%" stop-color="#141f3e"/><stop offset="100%" stop-color="#090f20"/>
+          </linearGradient>
+          <linearGradient id="dwSleeve" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#2d4074"/><stop offset="100%" stop-color="#121c39"/>
+          </linearGradient>
+          <linearGradient id="dwCap" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1f2c4f"/><stop offset="100%" stop-color="#0a101f"/>
+          </linearGradient>
+          <linearGradient id="dwSkin" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f8e8d4"/><stop offset="100%" stop-color="#ecd0ad"/>
+          </linearGradient>
+          <linearGradient id="dwRibbon" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7b486e"/><stop offset="100%" stop-color="#43223f"/>
+          </linearGradient>
+          <linearGradient id="dwJade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#b7dccd"/><stop offset="100%" stop-color="#639a86"/>
+          </linearGradient>
+          <linearGradient id="dwLantern" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3a6f9e"/><stop offset="55%" stop-color="#22507c"/><stop offset="100%" stop-color="#143351"/>
+          </linearGradient>
+          <radialGradient id="dwGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fff3d0" stop-opacity=".9"/><stop offset="45%" stop-color="#f3cf86" stop-opacity=".45"/><stop offset="100%" stop-color="#e8c56e" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="dwGold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f4dda4"/><stop offset="50%" stop-color="#dfb76b"/><stop offset="100%" stop-color="#a87f3a"/>
+          </linearGradient>
+          <linearGradient id="dwFan" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f3ead6"/><stop offset="100%" stop-color="#d9c9a8"/>
+          </linearGradient>
+        </defs>
+        <circle class="dh-halo" cx="120" cy="140" r="112" fill="url(#dwHalo)"/>
+        <ellipse cx="120" cy="266" rx="70" ry="6.5" fill="#000" opacity=".42"/>
+        <g class="doryeong-body">
+          <path d="M85 106 C82 116 76 132 72 154 C68 178 64 214 60 250 C86 258 154 258 180 250 C176 214 172 178 168 154 C164 132 158 116 155 106 C144 100 96 100 85 106 Z" fill="url(#dwRobe)" stroke="#e8c56e" stroke-width=".9" stroke-opacity=".75"/>
+          <path d="M62 244 C88 252 152 252 178 244" fill="none" stroke="#e8c56e" stroke-width="1.5" stroke-linecap="round" opacity=".78"/>
+          <path d="M64 250 C89 257 151 257 176 250" fill="none" stroke="#e8c56e" stroke-width=".6" stroke-linecap="round" opacity=".35"/>
+          <path d="M120 124 C120 170 119.5 215 119.5 254" stroke="#060b17" stroke-width="1.2" opacity=".5"/>
+          <path d="M121.5 124 C121.5 170 121.5 215 121.5 254" stroke="#e8c56e" stroke-width=".5" opacity=".32"/>
+          <g fill="none" stroke="#e8c56e" stroke-width=".8" opacity=".42" stroke-linecap="round">
+            <path d="M78 226 C82 221 88 221 92 226 M92 234 C96 229 102 229 106 234"/>
+            <path d="M162 226 C158 221 152 221 148 226 M148 234 C144 229 138 229 134 234"/>
+          </g>
+          <g fill="#e8c56e" opacity=".5">
+            <path d="M84 202 l1.1 2.9 2.9 1.1 -2.9 1.1 -1.1 2.9 -1.1 -2.9 -2.9 -1.1 2.9 -1.1 z"/>
+            <path d="M154 212 l.9 2.4 2.4 .9 -2.4 .9 -.9 2.4 -.9 -2.4 -2.4 -.9 2.4 -.9 z"/>
+          </g>
+          <path d="M113 82 L113 104 C116 108 124 108 127 104 L127 82 Z" fill="#e7cba9"/>
+          <path d="M107 102 L120 122 L133 102" fill="none" stroke="#f4ecdc" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M104.5 102 L120 125 L135.5 102" fill="none" stroke="#e8c56e" stroke-width=".6" opacity=".55"/>
+          <path d="M104 102 C102 114 106 126 114 134" fill="none" stroke="#2a3a66" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M136 102 C138 114 134 126 126 134" fill="none" stroke="#2a3a66" stroke-width="4.2" stroke-linecap="round"/>
+          <g class="dh-ribbon">
+            <path d="M120 136 C113 130 106 132 107.5 138 C109 143 115.5 140 120 137 Z" fill="url(#dwRibbon)" stroke="#e8c56e" stroke-width=".45"/>
+            <path d="M120 136 C127 130 134 132 132.5 138 C131 143 124.5 140 120 137 Z" fill="url(#dwRibbon)" stroke="#e8c56e" stroke-width=".45"/>
+            <path d="M118 140 C116 152 114 164 115.5 176" stroke="url(#dwRibbon)" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M122 140 C124 150 126.5 162 125 173" stroke="url(#dwRibbon)" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <circle cx="120" cy="137" r="2.9" fill="url(#dwGold)" stroke="#43223f" stroke-width=".6"/>
+          </g>
+          <g class="dh-norigae">
+            <path d="M120 140 C120 146 120 150 120 153" stroke="#dfb76b" stroke-width=".9" fill="none"/>
+            <ellipse cx="120" cy="157" rx="3.4" ry="4.2" fill="url(#dwJade)" stroke="#e8c56e" stroke-width=".55"/>
+            <path d="M117.5 164 C116.5 172 116 178 116 183 M120 162 C120 172 120 180 120 186 M122.5 164 C123.5 172 124 178 124 183" stroke="#8fbfae" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".9"/>
+          </g>
+          <g class="dh-fan-arm">
+            <path d="M90 110 C80 118 72 136 74 152 C76 164 86 172 96 168 C102 160 106 152 110 148 L106 140 C100 143 94 138 92 128 C91 120 92 114 94 111 Z" fill="url(#dwSleeve)" stroke="#e8c56e" stroke-width=".9" stroke-opacity=".75"/>
+            <path d="M110 148 L106 140" stroke="#e8c56e" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>
+            <ellipse cx="108" cy="146" rx="4.5" ry="5.3" transform="rotate(35 108 146)" fill="url(#dwSkin)" stroke="#c8a07d" stroke-width=".5"/>
+          </g>
+          <g class="dh-fan">
+            <path d="M106.5 149.5 L109.5 152.5 L142 116 L140 112 Z" fill="url(#dwFan)" stroke="#c9a25f" stroke-width=".6"/>
+            <path d="M110 148 L141 114" stroke="#b78f52" stroke-width=".45" opacity=".8"/>
+            <circle cx="140.5" cy="112.5" r="1.4" fill="#dfb76b"/>
+            <path d="M107 152 C106 158 106 164 107 169" stroke="#8fbfae" stroke-width=".9" fill="none"/>
+            <circle cx="107" cy="171" r="1.8" fill="url(#dwJade)" stroke="#e8c56e" stroke-width=".4"/>
+          </g>
+          <g class="dh-lantern-arm">
+            <path d="M150 108 C160 116 168 132 174 152 C176 164 170 172 160 170 C154 162 148 148 142 136 C140 126 142 118 146 112 Z" fill="url(#dwSleeve)" stroke="#e8c56e" stroke-width=".9" stroke-opacity=".75"/>
+            <path d="M174 152 C176 158 174 164 168 168" fill="none" stroke="#e8c56e" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>
+            <ellipse cx="177" cy="168" rx="4.6" ry="5.2" transform="rotate(20 177 168)" fill="url(#dwSkin)" stroke="#c8a07d" stroke-width=".5"/>
+          </g>
+          <g class="dh-lantern">
+            <path d="M178 172 C178 176 178 178 178 180" stroke="#dfb76b" stroke-width="1.1" fill="none"/>
+            <circle class="dh-lantern-glow" cx="179" cy="204" r="30" fill="url(#dwGlow)"/>
+            <path d="M167 180 H191 L189 184 H169 Z" fill="url(#dwGold)" stroke="#7a5a25" stroke-width=".45"/>
+            <path d="M168.5 184 C163.5 189 163.5 214 168.5 220 L189.5 220 C194.5 214 194.5 189 189.5 184 Z" fill="url(#dwLantern)" stroke="#e8c56e" stroke-width=".9"/>
+            <path d="M173.5 185.5 C171.5 192 171.5 211 173.5 218.5 M179 185 V219 M184.5 185.5 C186.5 192 186.5 211 184.5 218.5" stroke="#9cc3df" stroke-width=".5" opacity=".5" fill="none"/>
+            <ellipse class="dh-lantern-flame" cx="179" cy="201.5" rx="4.6" ry="6" fill="#ffeab0" opacity=".82"/>
+            <path d="M166.5 190 H191.5 M165.5 213.5 H192.5" stroke="#e8c56e" stroke-width="1.1" opacity=".7"/>
+            <path d="M169.5 220 H188.5 L186.5 224 H171.5 Z" fill="url(#dwGold)" stroke="#7a5a25" stroke-width=".45"/>
+            <g class="dh-tassel">
+              <path d="M179 224 V232" stroke="#dfb76b" stroke-width="1.1"/>
+              <path d="M179 228 C176.5 232 175.5 238 176.5 244 M179 228 C179 234 179 240 179 246 M179 228 C181.5 232 182.5 238 181.5 244" stroke="#a8473f" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+            </g>
+          </g>
+          <g class="dh-head">
+            <path d="M100 60 C97 74 98 86 103 92 C101 80 102 68 105 60 Z" fill="#16131f"/>
+            <path d="M140 60 C143 74 142 86 137 92 C139 80 138 68 135 60 Z" fill="#16131f"/>
+            <ellipse cx="100.5" cy="70" rx="3" ry="5.2" fill="url(#dwSkin)" stroke="#c8a07d" stroke-width=".45"/>
+            <ellipse cx="139.5" cy="70" rx="3" ry="5.2" fill="url(#dwSkin)" stroke="#c8a07d" stroke-width=".45"/>
+            <path d="M101.5 66 C101.5 52 109 43 120 43 C131 43 138.5 52 138.5 66 C138.5 80 131 89.5 120 89.5 C109 89.5 101.5 80 101.5 66 Z" fill="url(#dwSkin)" stroke="#d9b591" stroke-width=".35" stroke-opacity=".55"/>
+            <path d="M102 60 C105 49 135 49 138 60 C135.5 54.5 131 53 127.5 57.5 C124 52.5 116 52.5 112.5 57.5 C109 53 104.5 54.5 102 60 Z" fill="#16131f"/>
+            <path d="M102 60 C101 68 101 75 103 81" stroke="#16131f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <path d="M138 60 C139 68 139 75 137 81" stroke="#16131f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <path d="M100.5 55.5 C100.5 36 108.5 24 120 24 C131.5 24 139.5 36 139.5 55.5 C130 51.5 110 51.5 100.5 55.5 Z" fill="url(#dwCap)" stroke="url(#dwGold)" stroke-width="1"/>
+            <path d="M100.5 55.5 C110 51.5 130 51.5 139.5 55.5" fill="none" stroke="#e8c56e" stroke-width="1.7" stroke-linecap="round"/>
+            <path d="M102 50.5 C110.5 46.5 129.5 46.5 138 50.5" fill="none" stroke="#e8c56e" stroke-width=".5" opacity=".45"/>
+            <path d="M113.5 27.5 C116.5 24.5 123.5 24.5 126.5 27.5" fill="none" stroke="#e8c56e" stroke-width=".7" opacity=".5" stroke-linecap="round"/>
+            <path d="M121.6 34.4 A4.4 4.4 0 1 0 124.8 41.3 A3.65 3.65 0 0 1 121.6 34.4 Z" fill="#e8c56e"/>
+            <circle cx="124.2" cy="35.3" r=".7" fill="#e8c56e"/>
+            <path d="M139 53 C144 60 145.5 70 145 78" stroke="#dfb76b" stroke-width=".9" fill="none" stroke-linecap="round"/>
+            <ellipse cx="145" cy="81" rx="2.3" ry="2.8" fill="url(#dwJade)" stroke="#e8c56e" stroke-width=".4"/>
+            <path d="M145 84 C143.5 88 143 92 143.5 95 M145 84 C145 88 145 92 145 96 M145 84 C146.5 88 147 92 146.5 95" stroke="#8fbfae" stroke-width=".9" fill="none" stroke-linecap="round"/>
+            <path d="M108 62.5 C110.5 61.2 113.5 61.2 115.5 62.4" stroke="#2a2536" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+            <path d="M124.5 62.4 C126.5 61.2 129.5 61.2 132 62.5" stroke="#2a2536" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+            <g class="dh-eyes">
+              <path d="M109 67 C110.6 65.4 113.4 65.4 115 67" stroke="#3b3046" stroke-width=".55" fill="none" stroke-linecap="round"/>
+              <path d="M125 67 C126.6 65.4 129.4 65.4 131 67" stroke="#3b3046" stroke-width=".55" fill="none" stroke-linecap="round"/>
+              <ellipse cx="112" cy="69" rx="2.2" ry="2.9" fill="#1a1626"/>
+              <ellipse cx="128" cy="69" rx="2.2" ry="2.9" fill="#1a1626"/>
+              <circle cx="111.3" cy="68" r=".7" fill="#fff" opacity=".88"/>
+              <circle cx="127.3" cy="68" r=".7" fill="#fff" opacity=".88"/>
+            </g>
+            <ellipse class="dh-blush" cx="107" cy="76.5" rx="4.4" ry="1.9" fill="#e39c8a" opacity=".12"/>
+            <ellipse class="dh-blush" cx="133" cy="76.5" rx="4.4" ry="1.9" fill="#e39c8a" opacity=".12"/>
+            <path d="M120 72.6 C120.7 73.5 120.7 74.2 120 74.7" stroke="#c19272" stroke-width=".9" fill="none" stroke-linecap="round"/>
+            <path d="M116.3 78.3 C118 79.9 122 79.9 123.7 78.3" stroke="#9c5d53" stroke-width="1.15" fill="none" stroke-linecap="round"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- 운세 선택 -->
+    <div class="fortune-head">
+      <div class="fh-kicker" aria-hidden="true">問 — 오늘의 이야기</div>
+      <h2 class="fh-title">마음이 가는 이야기를 골라 주세요</h2>
+    </div>
+    <div class="fortune-grid" id="fortuneGrid" role="group" aria-label="운세 선택">
+      <button type="button" class="fortune-btn" data-topic="연애운" aria-pressed="false"><span class="fb-ico" aria-hidden="true">💘</span><span class="fb-txt"><span class="fb-name">연애운</span><span class="fb-sub">설레는 마음의 흐름</span></span><span class="fb-shine" aria-hidden="true"></span></button>
+      <button type="button" class="fortune-btn" data-topic="재물운" aria-pressed="false"><span class="fb-ico" aria-hidden="true">💰</span><span class="fb-txt"><span class="fb-name">재물운</span><span class="fb-sub">돈과 기회의 길</span></span><span class="fb-shine" aria-hidden="true"></span></button>
+      <button type="button" class="fortune-btn" data-topic="진로운" aria-pressed="false"><span class="fb-ico" aria-hidden="true">🧭</span><span class="fb-txt"><span class="fb-name">진로운</span><span class="fb-sub">앞으로의 방향</span></span><span class="fb-shine" aria-hidden="true"></span></button>
+      <button type="button" class="fortune-btn" data-topic="종합운" aria-pressed="false"><span class="fb-ico" aria-hidden="true">🌟</span><span class="fb-txt"><span class="fb-name">종합운</span><span class="fb-sub">전체 흐름 한눈에</span></span><span class="fb-shine" aria-hidden="true"></span></button>
+      <button type="button" class="fortune-btn" data-topic="신년운세" aria-pressed="false"><span class="fb-ico" aria-hidden="true">🌙</span><span class="fb-txt"><span class="fb-name">신년운세</span><span class="fb-sub">새해의 달빛 길</span></span><span class="fb-shine" aria-hidden="true"></span></button>
+      <button type="button" class="fortune-btn" data-topic="재회운" aria-pressed="false"><span class="fb-ico" aria-hidden="true">🔮</span><span class="fb-txt"><span class="fb-name">재회운</span><span class="fb-sub">다시 이어질 인연</span></span><span class="fb-shine" aria-hidden="true"></span></button>
+    </div>
+
+    <!-- 하단 보조 버튼 -->
+    <div class="welcome-lookup">
+      <button type="button" class="welcome-phone-btn" id="welcomePhoneLookup"><span class="wp-ico" aria-hidden="true">📱</span><span>휴대폰 번호로 지난 풀이 보기</span><span class="wp-arr" aria-hidden="true">›</span></button>
+      <button type="button" class="welcome-order-btn" id="welcomeOrderLookup"><span aria-hidden="true">🔎</span> 주문번호로 찾기</button>
+    </div>
+
+    <footer class="site-foot">
+      <b>@dalbit1900</b> · ☾ 달빛사주방<br>
+      <span class="disc">이 페이지는 재미·참고용 운세 콘텐츠이며, 의료·법률·투자 결정의 근거가 되지 않습니다.</span>
+    </footer>
+  </div>
+</section>
+
+<!-- ═══════════════════ 1단계 · 타로 3장 뽑기 ═══════════════════ -->
+<section class="page" id="page1" data-step="1">
+
+  <!-- 선택한 고민 배지 + 운세 다시 고르기 -->
+  <div class="concern-bar" id="step1ConcernBar" hidden>
+    <button type="button" class="topbar-back" id="backToWelcome">← 운세 다시 고르기</button>
+    <span class="concern-badge" id="step1ConcernBadge" aria-live="polite"></span>
   </div>
 
   <header class="hero">
@@ -243,8 +444,9 @@
         </div>
       </div>
 
-      <div class="form-card">
+      <div class="form-card" id="concern">
         <div class="fc-title"><span class="ico seal">問</span>고민 주제 <span class="req">필수</span></div>
+        <div class="concern-picked" id="concernPicked" hidden></div>
         <div class="topic-grid" id="topicGrid" role="group" aria-label="고민 주제 선택">
           <button type="button" class="topic-chip" data-topic="연애운">연애운</button>
           <button type="button" class="topic-chip" data-topic="재물운">재물운</button>
@@ -397,7 +599,7 @@
         <div class="oracle-kicker">달빛사주방 · 審 命</div>
         <h2 class="oracle-title">달빛 아래, 점괘를 펼치는 중</h2>
 
-        <div class="oracle-stage" aria-hidden="true">
+        <div class="oracle-stage" id="oracleStage" data-scene="deposit" aria-hidden="true">
           <div class="oracle-aura"></div>
 
           <!-- 천간·지지 회전 링 -->
@@ -417,139 +619,255 @@
           </svg>
 
           <!-- 금빛 달 · 갓과 도포를 두른 점술가 · 수정구 · 촛불 · 향연기 -->
-          <svg class="oracle-scene" viewBox="0 0 340 340" aria-hidden="true">
-            <defs>
-              <radialGradient id="orbGlow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stop-color="#fffaf0"/>
-                <stop offset="28%" stop-color="#f7d58d"/>
-                <stop offset="62%" stop-color="#c48f3c" stop-opacity=".55"/>
-                <stop offset="100%" stop-color="#c48f3c" stop-opacity="0"/>
-              </radialGradient>
-              <radialGradient id="moonDisc" cx="42%" cy="38%" r="68%">
-                <stop offset="0%" stop-color="#fff4d6"/>
-                <stop offset="55%" stop-color="#f2cf8b"/>
-                <stop offset="100%" stop-color="#c9973f"/>
-              </radialGradient>
-              <linearGradient id="robeGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#242035"/>
-                <stop offset="55%" stop-color="#100f1c"/>
-                <stop offset="100%" stop-color="#07070e"/>
-              </linearGradient>
-              <linearGradient id="candleGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#fff0cf"/>
-                <stop offset="100%" stop-color="#d9ad63"/>
-              </linearGradient>
-              <radialGradient id="flameGrad" cx="50%" cy="65%" r="60%">
-                <stop offset="0%" stop-color="#fffbe8"/>
-                <stop offset="45%" stop-color="#ffd978"/>
-                <stop offset="100%" stop-color="#e8973a" stop-opacity=".15"/>
-              </radialGradient>
-              <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
-                <feGaussianBlur stdDeviation="6" result="b"/>
-                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-              </filter>
-              <filter id="blurSmoke" x="-60%" y="-60%" width="220%" height="220%">
-                <feGaussianBlur stdDeviation="1.3"/>
-              </filter>
-            </defs>
+          <svg class="oracle-scene" id="oracleScene" viewBox="0 0 340 340" aria-hidden="true">
+          <defs>
+            <radialGradient id="dlMoon" cx="42%" cy="36%" r="70%">
+              <stop offset="0%" stop-color="#fff6dd"/><stop offset="55%" stop-color="#f0d190"/><stop offset="100%" stop-color="#b98c46"/>
+            </radialGradient>
+            <radialGradient id="dlHalo" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffe9b0" stop-opacity=".4"/><stop offset="55%" stop-color="#e8c56e" stop-opacity=".12"/><stop offset="100%" stop-color="#e8c56e" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="dlRobe" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#263866"/><stop offset="55%" stop-color="#141f3e"/><stop offset="100%" stop-color="#090f20"/>
+            </linearGradient>
+            <linearGradient id="dlSleeve" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#2d4074"/><stop offset="100%" stop-color="#121c39"/>
+            </linearGradient>
+            <linearGradient id="dlCap" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1f2c4f"/><stop offset="100%" stop-color="#0a101f"/>
+            </linearGradient>
+            <linearGradient id="dlSkin" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f8e8d4"/><stop offset="100%" stop-color="#ecd0ad"/>
+            </linearGradient>
+            <linearGradient id="dlRibbon" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7b486e"/><stop offset="100%" stop-color="#43223f"/>
+            </linearGradient>
+            <linearGradient id="dlJade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#b7dccd"/><stop offset="100%" stop-color="#639a86"/>
+            </linearGradient>
+            <linearGradient id="dlLantern" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3a6f9e"/><stop offset="55%" stop-color="#22507c"/><stop offset="100%" stop-color="#143351"/>
+            </linearGradient>
+            <radialGradient id="dlGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fff3d0" stop-opacity=".9"/><stop offset="45%" stop-color="#f3cf86" stop-opacity=".45"/><stop offset="100%" stop-color="#e8c56e" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="dlGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f4dda4"/><stop offset="50%" stop-color="#dfb76b"/><stop offset="100%" stop-color="#a87f3a"/>
+            </linearGradient>
+            <linearGradient id="dlFan" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f5ecd9"/><stop offset="100%" stop-color="#d6c4a0"/>
+            </linearGradient>
+            <linearGradient id="dlSeal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#b8402f"/><stop offset="100%" stop-color="#8b2a20"/>
+            </linearGradient>
+            <radialGradient id="dlOrb" cx="38%" cy="34%" r="70%">
+              <stop offset="0%" stop-color="#f5f1e2"/><stop offset="45%" stop-color="#cfd6cf"/><stop offset="100%" stop-color="#7f95a0"/>
+            </radialGradient>
+            <radialGradient id="dlSealGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#e8c56e" stop-opacity=".5"/><stop offset="55%" stop-color="#e8c56e" stop-opacity=".14"/><stop offset="100%" stop-color="#e8c56e" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
 
-            <!-- full moon -->
-            <circle class="moon-halo" cx="170" cy="168" r="114"/>
-            <circle cx="170" cy="168" r="100" fill="url(#moonDisc)" opacity=".95"/>
-            <g class="moon-craters" opacity=".2" fill="#8a5f22">
-              <circle cx="138" cy="132" r="11"/><circle cx="196" cy="118" r="7"/><circle cx="212" cy="162" r="13"/>
-              <circle cx="150" cy="200" r="8"/><circle cx="114" cy="172" r="6"/>
+          <!-- 금빛 달 -->
+          <circle class="dh-halo" cx="170" cy="158" r="120" fill="url(#dlHalo)"/>
+          <circle class="moon-halo" cx="170" cy="164" r="108"/>
+          <circle cx="170" cy="164" r="94" fill="url(#dlMoon)" opacity=".9"/>
+          <g class="moon-craters" opacity=".15" fill="#7c551f">
+            <circle cx="124" cy="116" r="10"/><circle cx="207" cy="102" r="7"/><circle cx="226" cy="158" r="12"/>
+            <circle cx="138" cy="216" r="8"/><circle cx="104" cy="176" r="6"/>
+          </g>
+          <circle cx="170" cy="164" r="94" fill="none" stroke="#f3dba4" stroke-opacity=".45" stroke-width=".8" stroke-dasharray="1 5"/>
+          <circle cx="170" cy="164" r="103" fill="none" stroke="#e8c56e" stroke-opacity=".16" stroke-width=".6"/>
+
+          <!-- 도령 -->
+          <g class="dl-char" transform="translate(70 68) scale(0.82)">
+      <ellipse cx="120" cy="264" rx="70" ry="6" fill="#000" opacity=".4"/>
+      <g class="doryeong-body">
+        <path d="M85 106 C82 116 76 132 72 154 C68 178 64 214 60 250 C86 258 154 258 180 250 C176 214 172 178 168 154 C164 132 158 116 155 106 C144 100 96 100 85 106 Z" fill="url(#dlRobe)" stroke="#e8c56e" stroke-width=".9" stroke-opacity=".75"/>
+        <path d="M62 244 C88 252 152 252 178 244" fill="none" stroke="#e8c56e" stroke-width="1.5" stroke-linecap="round" opacity=".78"/>
+        <path d="M64 250 C89 257 151 257 176 250" fill="none" stroke="#e8c56e" stroke-width=".6" stroke-linecap="round" opacity=".35"/>
+        <path d="M120 124 C120 170 119.5 215 119.5 254" stroke="#060b17" stroke-width="1.2" opacity=".5"/>
+        <path d="M121.5 124 C121.5 170 121.5 215 121.5 254" stroke="#e8c56e" stroke-width=".5" opacity=".32"/>
+        <g fill="none" stroke="#e8c56e" stroke-width=".8" opacity=".42" stroke-linecap="round">
+          <path d="M78 226 C82 221 88 221 92 226 M92 234 C96 229 102 229 106 234"/>
+          <path d="M162 226 C158 221 152 221 148 226 M148 234 C144 229 138 229 134 234"/>
+        </g>
+        <path d="M113 82 L113 104 C116 108 124 108 127 104 L127 82 Z" fill="#e7cba9"/>
+        <path d="M107 102 L120 122 L133 102" fill="none" stroke="#f4ecdc" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="M104.5 102 L120 125 L135.5 102" fill="none" stroke="#e8c56e" stroke-width=".6" opacity=".55"/>
+        <path d="M104 102 C102 114 106 126 114 134" fill="none" stroke="#2a3a66" stroke-width="4.2" stroke-linecap="round"/>
+        <path d="M136 102 C138 114 134 126 126 134" fill="none" stroke="#2a3a66" stroke-width="4.2" stroke-linecap="round"/>
+        <g class="dh-ribbon">
+          <path d="M120 136 C113 130 106 132 107.5 138 C109 143 115.5 140 120 137 Z" fill="url(#dlRibbon)" stroke="#e8c56e" stroke-width=".45"/>
+          <path d="M120 136 C127 130 134 132 132.5 138 C131 143 124.5 140 120 137 Z" fill="url(#dlRibbon)" stroke="#e8c56e" stroke-width=".45"/>
+          <path d="M118 140 C116 152 114 164 115.5 176" stroke="url(#dlRibbon)" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M122 140 C124 150 126.5 162 125 173" stroke="url(#dlRibbon)" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="120" cy="137" r="2.9" fill="url(#dlGold)" stroke="#43223f" stroke-width=".6"/>
+        </g>
+        <g class="dh-norigae">
+          <path d="M120 140 C120 146 120 150 120 153" stroke="#dfb76b" stroke-width=".9" fill="none"/>
+          <ellipse cx="120" cy="157" rx="3.4" ry="4.2" fill="url(#dlJade)" stroke="#e8c56e" stroke-width=".55"/>
+          <path d="M117.5 164 C116.5 172 116 178 116 183 M120 162 C120 172 120 180 120 186 M122.5 164 C123.5 172 124 178 124 183" stroke="#8fbfae" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".9"/>
+        </g>
+        <g class="dh-fan-arm">
+          <path d="M90 110 C80 118 72 136 74 152 C76 164 86 172 96 168 C102 160 106 152 110 148 L106 140 C100 143 94 138 92 128 C91 120 92 114 94 111 Z" fill="url(#dlSleeve)" stroke="#e8c56e" stroke-width=".9" stroke-opacity=".75"/>
+          <path d="M110 148 L106 140" stroke="#e8c56e" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>
+          <ellipse cx="108" cy="146" rx="4.5" ry="5.3" transform="rotate(35 108 146)" fill="url(#dlSkin)" stroke="#c8a07d" stroke-width=".5"/>
+        </g>
+        <!-- 1단계: 금빛 돋보기 -->
+        <g class="prop-deposit">
+          <g class="dl-magnifier">
+            <path d="M82 152 L107 146" stroke="#b78f52" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="71" cy="156" r="13" fill="rgba(243,234,214,.24)" stroke="#e8c56e" stroke-width="2.2"/>
+            <circle cx="71" cy="156" r="13" fill="none" stroke="#fff6dc" stroke-width=".6" opacity=".5"/>
+            <path d="M63 149 C66 145 71 144 76 145" fill="none" stroke="#fff6dc" stroke-width="1" opacity=".6" stroke-linecap="round"/>
+          </g>
+        </g>
+        <!-- 2~6단계: 펼친 부채 -->
+        <g class="prop-fan">
+          <g class="dh-fan">
+            <path d="M108 148 L71.6 127 A42 42 0 0 1 129 111.6 Z" fill="url(#dlFan)" stroke="#d5b06a" stroke-width="1"/>
+            <g stroke="#b78f52" stroke-width=".5" opacity=".8">
+              <path d="M108 148 L76 139 M108 148 L80 131 M108 148 L88 124 M108 148 L97 119 M108 148 L107 116 M108 148 L117 115 M108 148 L125 117"/>
             </g>
-            <circle cx="170" cy="168" r="100" fill="none" stroke="#f7dca0" stroke-opacity=".5" stroke-width=".8" stroke-dasharray="1 5"/>
-
-            <!-- seated seer -->
-            <g class="seer">
-              <path d="M116 256 C120 224 136 198 154 188 C162 183 178 183 186 188 C204 198 220 224 224 256 Z" fill="url(#robeGrad)" stroke="#e4b96f" stroke-opacity=".45" stroke-width=".9"/>
-              <path d="M158 188 L170 226 L182 188" fill="none" stroke="#f5c76b" stroke-opacity=".52" stroke-width=".9"/>
-              <path d="M143 210 C148 226 153 238 158 250" fill="none" stroke="#f5c76b" stroke-opacity=".18" stroke-width=".8"/>
-              <path d="M197 210 C192 226 187 238 182 250" fill="none" stroke="#f5c76b" stroke-opacity=".18" stroke-width=".8"/>
-              <circle cx="170" cy="158" r="15" fill="#0d0d18" stroke="#e4b96f" stroke-opacity=".4" stroke-width=".8"/>
-              <!-- gat -->
-              <ellipse cx="170" cy="146" rx="50" ry="8.5" fill="#0b0b15" stroke="#f5c76b" stroke-opacity=".58" stroke-width=".9"/>
-              <path d="M153 146 C154 132 159 124 170 122 C181 124 186 132 187 146 Z" fill="#11111f" stroke="#f5c76b" stroke-opacity=".5" stroke-width=".9"/>
-              <path d="M155 143.5 H185" stroke="#f5c76b" stroke-opacity=".55" stroke-width="1"/>
-              <!-- sleeves & hands -->
-              <path d="M139 212 C142 224 150 232 160 233" fill="none" stroke="#1c1a2c" stroke-width="8" stroke-linecap="round"/>
-              <path d="M201 212 C198 224 190 232 180 233" fill="none" stroke="#1c1a2c" stroke-width="8" stroke-linecap="round"/>
-              <path d="M139 212 C142 224 150 232 160 233" fill="none" stroke="#f5c76b" stroke-opacity=".25" stroke-width="1"/>
-              <path d="M201 212 C198 224 190 232 180 233" fill="none" stroke="#f5c76b" stroke-opacity=".25" stroke-width="1"/>
-              <circle cx="160" cy="233" r="4" fill="#0d0d18" stroke="#f5c76b" stroke-opacity=".45" stroke-width=".7"/>
-              <circle cx="180" cy="233" r="4" fill="#0d0d18" stroke="#f5c76b" stroke-opacity=".45" stroke-width=".7"/>
+            <path d="M86 136 C90 132 95 130 100 130 M92 133 C95 130 98 127 102 126" stroke="#3a3b52" stroke-width=".6" fill="none" opacity=".7" stroke-linecap="round"/>
+            <circle cx="94" cy="131" r="2.2" fill="#8ea9c9" opacity=".55"/>
+            <circle cx="108" cy="148" r="2.4" fill="url(#dlGold)" stroke="#7a5a25" stroke-width=".4"/>
+          </g>
+        </g>
+        <g class="dh-lantern-arm">
+          <path d="M150 108 C160 116 168 132 174 152 C176 164 170 172 160 170 C154 162 148 148 142 136 C140 126 142 118 146 112 Z" fill="url(#dlSleeve)" stroke="#e8c56e" stroke-width=".9" stroke-opacity=".75"/>
+          <path d="M174 152 C176 158 174 164 168 168" fill="none" stroke="#e8c56e" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>
+          <ellipse cx="177" cy="168" rx="4.6" ry="5.2" transform="rotate(20 177 168)" fill="url(#dlSkin)" stroke="#c8a07d" stroke-width=".5"/>
+        </g>
+        <g class="dh-lantern">
+          <path d="M178 172 C178 176 178 178 178 180" stroke="#dfb76b" stroke-width="1.1" fill="none"/>
+          <circle class="dh-lantern-glow" cx="179" cy="204" r="30" fill="url(#dlGlow)"/>
+          <path d="M167 180 H191 L189 184 H169 Z" fill="url(#dlGold)" stroke="#7a5a25" stroke-width=".45"/>
+          <path d="M168.5 184 C163.5 189 163.5 214 168.5 220 L189.5 220 C194.5 214 194.5 189 189.5 184 Z" fill="url(#dlLantern)" stroke="#e8c56e" stroke-width=".9"/>
+          <path d="M173.5 185.5 C171.5 192 171.5 211 173.5 218.5 M179 185 V219 M184.5 185.5 C186.5 192 186.5 211 184.5 218.5" stroke="#9cc3df" stroke-width=".5" opacity=".5" fill="none"/>
+          <ellipse class="dh-lantern-flame" cx="179" cy="201.5" rx="4.6" ry="6" fill="#ffeab0" opacity=".82"/>
+          <path d="M166.5 190 H191.5 M165.5 213.5 H192.5" stroke="#e8c56e" stroke-width="1.1" opacity=".7"/>
+          <path d="M169.5 220 H188.5 L186.5 224 H171.5 Z" fill="url(#dlGold)" stroke="#7a5a25" stroke-width=".45"/>
+          <g class="dh-tassel">
+            <path d="M179 224 V232" stroke="#dfb76b" stroke-width="1.1"/>
+            <path d="M179 228 C176.5 232 175.5 238 176.5 244 M179 228 C179 234 179 240 179 246 M179 228 C181.5 232 182.5 238 181.5 244" stroke="#a8473f" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+          </g>
+        </g>
+        <g class="dh-head">
+          <path d="M100 60 C97 74 98 86 103 92 C101 80 102 68 105 60 Z" fill="#16131f"/>
+          <path d="M140 60 C143 74 142 86 137 92 C139 80 138 68 135 60 Z" fill="#16131f"/>
+          <ellipse cx="100.5" cy="70" rx="3" ry="5.2" fill="url(#dlSkin)" stroke="#c8a07d" stroke-width=".45"/>
+          <ellipse cx="139.5" cy="70" rx="3" ry="5.2" fill="url(#dlSkin)" stroke="#c8a07d" stroke-width=".45"/>
+          <path d="M101.5 66 C101.5 52 109 43 120 43 C131 43 138.5 52 138.5 66 C138.5 80 131 89.5 120 89.5 C109 89.5 101.5 80 101.5 66 Z" fill="url(#dlSkin)" stroke="#d9b591" stroke-width=".35" stroke-opacity=".55"/>
+          <path d="M102 60 C105 49 135 49 138 60 C135.5 54.5 131 53 127.5 57.5 C124 52.5 116 52.5 112.5 57.5 C109 53 104.5 54.5 102 60 Z" fill="#16131f"/>
+          <path d="M102 60 C101 68 101 75 103 81" stroke="#16131f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <path d="M138 60 C139 68 139 75 137 81" stroke="#16131f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <path d="M100.5 55.5 C100.5 36 108.5 24 120 24 C131.5 24 139.5 36 139.5 55.5 C130 51.5 110 51.5 100.5 55.5 Z" fill="url(#dlCap)" stroke="url(#dlGold)" stroke-width="1"/>
+          <path d="M100.5 55.5 C110 51.5 130 51.5 139.5 55.5" fill="none" stroke="#e8c56e" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M102 50.5 C110.5 46.5 129.5 46.5 138 50.5" fill="none" stroke="#e8c56e" stroke-width=".5" opacity=".45"/>
+          <path d="M113.5 27.5 C116.5 24.5 123.5 24.5 126.5 27.5" fill="none" stroke="#e8c56e" stroke-width=".7" opacity=".5" stroke-linecap="round"/>
+          <path d="M121.6 34.4 A4.4 4.4 0 1 0 124.8 41.3 A3.65 3.65 0 0 1 121.6 34.4 Z" fill="#e8c56e"/>
+          <circle cx="124.2" cy="35.3" r=".7" fill="#e8c56e"/>
+          <path d="M139 53 C144 60 145.5 70 145 78" stroke="#dfb76b" stroke-width=".9" fill="none" stroke-linecap="round"/>
+          <ellipse cx="145" cy="81" rx="2.3" ry="2.8" fill="url(#dlJade)" stroke="#e8c56e" stroke-width=".4"/>
+          <path d="M145 84 C143.5 88 143 92 143.5 95 M145 84 C145 88 145 92 145 96 M145 84 C146.5 88 147 92 146.5 95" stroke="#8fbfae" stroke-width=".9" fill="none" stroke-linecap="round"/>
+          <path d="M108 62.5 C110.5 61.2 113.5 61.2 115.5 62.4" stroke="#2a2536" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+          <path d="M124.5 62.4 C126.5 61.2 129.5 61.2 132 62.5" stroke="#2a2536" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+          <g class="dh-eyes">
+            <path d="M109 67 C110.6 65.4 113.4 65.4 115 67" stroke="#3b3046" stroke-width=".55" fill="none" stroke-linecap="round"/>
+            <path d="M125 67 C126.6 65.4 129.4 65.4 131 67" stroke="#3b3046" stroke-width=".55" fill="none" stroke-linecap="round"/>
+            <ellipse cx="112" cy="69" rx="2.2" ry="2.9" fill="#1a1626"/>
+            <ellipse cx="128" cy="69" rx="2.2" ry="2.9" fill="#1a1626"/>
+            <circle cx="111.3" cy="68" r=".7" fill="#fff" opacity=".88"/>
+            <circle cx="127.3" cy="68" r=".7" fill="#fff" opacity=".88"/>
+          </g>
+          <ellipse class="dh-blush" cx="107" cy="76.5" rx="4.4" ry="1.9" fill="#e39c8a" opacity=".12"/>
+          <ellipse class="dh-blush" cx="133" cy="76.5" rx="4.4" ry="1.9" fill="#e39c8a" opacity=".12"/>
+          <path d="M120 72.6 C120.7 73.5 120.7 74.2 120 74.7" stroke="#c19272" stroke-width=".9" fill="none" stroke-linecap="round"/>
+          <path d="M116.3 78.3 C118 79.9 122 79.9 123.7 78.3" stroke="#9c5d53" stroke-width="1.15" fill="none" stroke-linecap="round"/>
+          <!-- 6단계: 눈 반짝 -->
+          <g class="prop-seal">
+            <g class="dl-eye-spark" fill="#fff0c0">
+              <path class="sp sp1" d="M100 61 l.9 2.2 2.2 .9 -2.2 .9 -.9 2.2 -.9 -2.2 -2.2 -.9 2.2 -.9 z"/>
+              <path class="sp sp2" d="M140 63 l.8 1.9 1.9 .8 -1.9 .8 -.8 1.9 -.8 -1.9 -1.9 -.8 1.9 -.8 z"/>
+              <path class="sp sp3" d="M128 56 l.6 1.5 1.5 .6 -1.5 .6 -.6 1.5 -.6 -1.5 -1.5 -.6 1.5 -.6 z"/>
             </g>
+          </g>
+        </g>
+      </g>
+    </g>
 
-            <!-- altar -->
-            <g class="altar">
-              <path d="M96 252 Q170 244 244 252 L238 268 Q170 262 102 268 Z" fill="#15101a" stroke="#d4a14b" stroke-opacity=".55" stroke-width=".9"/>
-              <path d="M104 258 Q170 251 236 258" fill="none" stroke="#f5c76b" stroke-opacity=".28" stroke-width=".8"/>
+          <!-- 1단계: 입금 쪽지 · 금화 -->
+          <g class="prop-deposit">
+            <g class="dl-note">
+              <rect x="18" y="222" width="68" height="48" rx="3" fill="#efe3cb" stroke="#c9a25f" stroke-width=".8" transform="rotate(-7 52 246)"/>
+              <g transform="rotate(-7 52 246)" fill="none" stroke="#8a7a5e" stroke-width=".7" opacity=".6">
+                <path d="M26 234 H70 M26 241 H62 M26 248 H67 M26 255 H52"/>
+              </g>
+              <circle cx="72" cy="259" r="4.4" fill="#a8382f" opacity=".85" transform="rotate(-7 52 246)"/>
+              <circle cx="30" cy="282" r="5" fill="url(#dlGold)" opacity=".9"/>
+              <circle cx="41" cy="288" r="4" fill="url(#dlGold)" opacity=".72"/>
             </g>
+          </g>
 
-            <!-- crystal orb -->
-            <g class="orb">
-              <circle class="orb-glow" cx="170" cy="232" r="30" fill="url(#orbGlow)" opacity=".85"/>
-              <circle cx="170" cy="229" r="18" fill="url(#orbGlow)" stroke="#f7e3b0" stroke-opacity=".55" stroke-width=".8"/>
-              <g class="orb-swirl" fill="none" stroke="#fff8e6" stroke-opacity=".6" stroke-width="1">
-                <path d="M158 226 C162 218 178 218 182 228 C184 236 176 241 168 239"/>
-                <path d="M180 224 C174 233 164 234 160 228" stroke-opacity=".35"/>
+          <!-- 2~5단계: 수정구 · 한지 두루마리 · 떠 있는 타로 3장 -->
+          <g class="prop-read">
+            <g class="dl-scroll">
+              <rect x="264" y="294" width="64" height="15" rx="2.5" fill="#eadfc8" opacity=".9"/>
+              <path d="M272 299 H320 M272 303 H310" stroke="#8a7a5e" stroke-width=".6" opacity=".55"/>
+              <rect x="260" y="291.5" width="5" height="20" rx="2.5" fill="url(#dlGold)"/>
+              <rect x="327" y="291.5" width="5" height="20" rx="2.5" fill="url(#dlGold)"/>
+            </g>
+            <g class="dl-orb">
+              <circle class="orb-glow" cx="46" cy="298" r="28" fill="url(#dlGlow)" opacity=".7"/>
+              <path d="M32 312 Q46 306 60 312 L58 317 H34 Z" fill="#1c2338" stroke="#e8c56e" stroke-opacity=".55" stroke-width=".7"/>
+              <circle cx="46" cy="296" r="13" fill="url(#dlOrb)" stroke="#f3e3bd" stroke-opacity=".6" stroke-width=".7"/>
+              <g class="orb-swirl" fill="none" stroke="#fffaf0" stroke-opacity=".6" stroke-width=".8">
+                <path d="M39 294 C42 288 52 288 55 295 C56 301 50 304 45 302"/>
+                <path d="M53 291 C49 297 43 298 40 294" stroke-opacity=".35"/>
               </g>
             </g>
-
-            <!-- candle -->
-            <g class="candle">
-              <ellipse cx="112" cy="253" rx="12" ry="3.2" fill="#c9973f" opacity=".35"/>
-              <rect x="107" y="231" width="10" height="21" rx="2.5" fill="url(#candleGrad)"/>
-              <path d="M112 231 V224" stroke="#4a3218" stroke-width="1"/>
-              <g class="flame">
-                <circle cx="112" cy="218" r="11" fill="#ffd978" opacity=".22" filter="url(#softGlow)"/>
-                <path d="M112 223 C106 216 109 211 112 206 C115 211 118 216 112 223 Z" fill="url(#flameGrad)"/>
-              </g>
-            </g>
-
-            <!-- incense & smoke -->
-            <g class="incense">
-              <ellipse cx="230" cy="253" rx="11" ry="2.8" fill="#c9973f" opacity=".3"/>
-              <rect x="225" y="240" width="10" height="12" rx="2" fill="#1b1520" stroke="#d4a14b" stroke-opacity=".5" stroke-width=".7"/>
-              <path d="M230 240 C229 232 231 227 230 220" stroke="#8c6a3c" stroke-width="1.1" fill="none"/>
-              <g class="smoke" fill="none" stroke="#f5d9a6" stroke-linecap="round" filter="url(#blurSmoke)">
-                <path class="smoke-1" d="M230 219 C224 208 236 201 230 190 C225 180 236 172 232 160" stroke-width="1.7" stroke-opacity=".55"/>
-                <path class="smoke-2" d="M231 217 C237 208 226 200 232 188 C237 178 228 170 231 158" stroke-width="1.2" stroke-opacity=".4"/>
-              </g>
-            </g>
-
-            <!-- 3 floating tarot cards -->
             <g class="spread-cards">
-              <g transform="translate(100 262) rotate(-17)"><g class="oc oc1">
-                <rect width="24" height="40" rx="3" fill="#141a2e" stroke="#f5c76b" stroke-width="1.2"/>
-                <rect x="2.6" y="2.6" width="18.8" height="34.8" rx="1.6" fill="none" stroke="#f5c76b" stroke-opacity=".5" stroke-width=".6"/>
-                <path d="M13.5 12 A5.6 5.6 0 1 0 16.4 21 A4.8 4.8 0 0 1 13.5 12 Z" fill="#f7d892"/>
-                <circle cx="17.4" cy="14.5" r="1" fill="#f7d892"/>
+              <g transform="translate(40 200) rotate(-13)"><g class="oc oc1">
+                <rect width="26" height="44" rx="3" fill="#141a2e" stroke="#e8c56e" stroke-width="1.1"/>
+                <rect x="2.6" y="2.6" width="20.8" height="38.8" rx="1.7" fill="none" stroke="#e8c56e" stroke-opacity=".45" stroke-width=".55"/>
+                <path d="M14.5 13 A6 6 0 1 0 17.6 22.5 A5.1 5.1 0 0 1 14.5 13 Z" fill="#f3dba4"/>
+                <circle cx="18.6" cy="15.5" r="1" fill="#f3dba4"/>
               </g></g>
-              <g transform="translate(158 268)"><g class="oc oc2">
-                <rect width="24" height="40" rx="3" fill="#141a2e" stroke="#f5c76b" stroke-width="1.2"/>
-                <rect x="2.6" y="2.6" width="18.8" height="34.8" rx="1.6" fill="none" stroke="#f5c76b" stroke-opacity=".5" stroke-width=".6"/>
-                <path d="M13.5 12 A5.6 5.6 0 1 0 16.4 21 A4.8 4.8 0 0 1 13.5 12 Z" fill="#f7d892"/>
-                <circle cx="17.4" cy="14.5" r="1" fill="#f7d892"/>
+              <g transform="translate(158 304) rotate(1)"><g class="oc oc2">
+                <rect width="26" height="44" rx="3" fill="#141a2e" stroke="#e8c56e" stroke-width="1.1"/>
+                <rect x="2.6" y="2.6" width="20.8" height="38.8" rx="1.7" fill="none" stroke="#e8c56e" stroke-opacity=".45" stroke-width=".55"/>
+                <path d="M14.5 13 A6 6 0 1 0 17.6 22.5 A5.1 5.1 0 0 1 14.5 13 Z" fill="#f3dba4"/>
+                <circle cx="18.6" cy="15.5" r="1" fill="#f3dba4"/>
               </g></g>
-              <g transform="translate(216 262) rotate(17)"><g class="oc oc3">
-                <rect width="24" height="40" rx="3" fill="#141a2e" stroke="#f5c76b" stroke-width="1.2"/>
-                <rect x="2.6" y="2.6" width="18.8" height="34.8" rx="1.6" fill="none" stroke="#f5c76b" stroke-opacity=".5" stroke-width=".6"/>
-                <path d="M13.5 12 A5.6 5.6 0 1 0 16.4 21 A4.8 4.8 0 0 1 13.5 12 Z" fill="#f7d892"/>
-                <circle cx="17.4" cy="14.5" r="1" fill="#f7d892"/>
+              <g transform="translate(274 200) rotate(13)"><g class="oc oc3">
+                <rect width="26" height="44" rx="3" fill="#141a2e" stroke="#e8c56e" stroke-width="1.1"/>
+                <rect x="2.6" y="2.6" width="20.8" height="38.8" rx="1.7" fill="none" stroke="#e8c56e" stroke-opacity=".45" stroke-width=".55"/>
+                <path d="M14.5 13 A6 6 0 1 0 17.6 22.5 A5.1 5.1 0 0 1 14.5 13 Z" fill="#f3dba4"/>
+                <circle cx="18.6" cy="15.5" r="1" fill="#f3dba4"/>
               </g></g>
             </g>
+          </g>
 
-            <!-- sparkles -->
-            <g class="sparkles" fill="#fde7b0">
-              <path class="sp sp1" d="M76 96 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6 z"/>
-              <path class="sp sp2" d="M264 128 l1.3 3.6 3.6 1.3 -3.6 1.3 -1.3 3.6 -1.3 -3.6 -3.6 -1.3 3.6 -1.3 z"/>
-              <path class="sp sp3" d="M252 210 l1.1 3 3 1.1 -3 1.1 -1.1 3 -1.1 -3 -3 -1.1 3 -1.1 z"/>
-              <path class="sp sp4" d="M92 208 l1.1 3 3 1.1 -3 1.1 -1.1 3 -1.1 -3 -3 -1.1 3 -1.1 z"/>
+          <!-- 6단계: 붉은 낙관 吉 -->
+          <g class="prop-seal">
+            <circle class="dl-seal-glow" cx="279" cy="264" r="44" fill="url(#dlSealGlow)"/>
+            <g class="dl-stamp" transform="rotate(-6 279 264)">
+              <rect x="257" y="242" width="44" height="44" rx="6" fill="url(#dlSeal)" stroke="#e8c56e" stroke-width="1.1"/>
+              <rect x="261" y="246" width="36" height="36" rx="3.5" fill="none" stroke="#f3ddb0" stroke-opacity=".55" stroke-width=".6"/>
+              <text x="279" y="274.5" text-anchor="middle" font-family="'Song Myung','Noto Serif KR',serif" font-size="24" fill="#f6ecd8">吉</text>
             </g>
-          </svg>
+          </g>
+
+          <!-- 반짝이는 별 -->
+          <g class="sparkles" fill="#fde7b0">
+            <path class="sp sp1" d="M72 92 l1.4 3.8 3.8 1.4 -3.8 1.4 -1.4 3.8 -1.4 -3.8 -3.8 -1.4 3.8 -1.4 z"/>
+            <path class="sp sp2" d="M270 122 l1.1 3.1 3.1 1.1 -3.1 1.1 -1.1 3.1 -1.1 -3.1 -3.1 -1.1 3.1 -1.1 z"/>
+            <path class="sp sp3" d="M258 216 l1 2.7 2.7 1 -2.7 1 -1 2.7 -1 -2.7 -2.7 -1 2.7 -1 z"/>
+            <path class="sp sp4" d="M84 224 l1 2.7 2.7 1 -2.7 1 -1 2.7 -1 -2.7 -2.7 -1 2.7 -1 z"/>
+          </g>
+        </svg>
         </div>
 
         <div class="oracle-narration">
@@ -565,11 +883,49 @@
     <!-- 보류 -->
     <div id="statePending" style="display:none;">
       <div class="state-box">
-        <div class="sb-emblem" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#sealMoon"/></svg></div>
-        <div class="sb-kicker">입금 확인 · 확인 보류</div>
-        <h2>잠시, 달빛이 한 번 더 살피고 있어요</h2>
+        <div class="doryeong-mini" aria-hidden="true"><svg class="doryeong-mini-svg" viewBox="0 0 120 150" aria-hidden="true">
+          <ellipse cx="60" cy="142" rx="38" ry="4.5" fill="#000" opacity=".35"/>
+          <circle class="dm-halo" cx="60" cy="76" r="56" fill="#e8c56e" opacity=".07"/>
+          <path d="M26 138 C28 116 40 100 60 100 C80 100 92 116 94 138 C78 143 42 143 26 138 Z" fill="#1a2748" stroke="#e8c56e" stroke-width=".8" stroke-opacity=".7"/>
+          <path d="M46 104 L60 118 L74 104" fill="none" stroke="#f4ecdc" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M60 120 C55 116 50 118 51 122 C52 125 57 123 60 121 Z M60 120 C65 116 70 118 69 122 C68 125 63 123 60 121 Z" fill="#6d3f63" stroke="#e8c56e" stroke-width=".35"/>
+          <circle cx="60" cy="120.5" r="1.8" fill="#dfb76b"/>
+          <path d="M31 104 C36 112 43 122 49 128 M89 104 C84 112 77 122 71 128" fill="none" stroke="#2d4074" stroke-width="4" stroke-linecap="round"/>
+          <g class="dm-head">
+            <ellipse cx="60" cy="72" rx="19" ry="22" fill="#f2d9bb" stroke="#d6b491" stroke-width=".4"/>
+            <path d="M41 68 C43 52 77 52 79 68 C74 61 67 61 63 66 C58 60 48 62 41 68 Z" fill="#16131f"/>
+            <path d="M40.5 60 C40.5 43 49 32 60 32 C71 32 79.5 43 79.5 60 C71 56 49 56 40.5 60 Z" fill="#121c36" stroke="#e8c56e" stroke-width=".9"/>
+            <path d="M40.5 60 C49 56 71 56 79.5 60" fill="none" stroke="#e8c56e" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M62 41 A3.6 3.6 0 1 0 64.6 46.8 A3 3 0 0 1 62 41 Z" fill="#e8c56e"/>
+            <path d="M46.5 64.5 C49.5 62.6 52.5 62.2 55 63.4" stroke="#2a2536" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            <path d="M73.5 64.5 C70.5 62.6 67.5 62.2 65 63.4" stroke="#2a2536" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="52.5" cy="70" rx="2.2" ry="2.7" fill="#1a1626"/>
+            <ellipse cx="67.5" cy="70" rx="2.2" ry="2.7" fill="#1a1626"/>
+            <circle cx="51.9" cy="69.2" r=".6" fill="#fff" opacity=".8"/>
+            <circle cx="66.9" cy="69.2" r=".6" fill="#fff" opacity=".8"/>
+            <path d="M56 79.5 C57.8 78.2 62.2 78.2 64 79.5" stroke="#9c5d53" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="46.5" cy="76.5" rx="3.6" ry="1.6" fill="#e39c8a" opacity=".12"/>
+            <ellipse cx="73.5" cy="76.5" rx="3.6" ry="1.6" fill="#e39c8a" opacity=".12"/>
+          </g>
+          <ellipse cx="97.5" cy="112" rx="2.6" ry="3" fill="#f2d9bb" stroke="#c8a07d" stroke-width=".4"/>
+          <g class="dm-lantern">
+            <path d="M98 114 C100 110 102 109 104 108" fill="none" stroke="#e8c56e" stroke-width=".8"/>
+            <circle class="dm-glow" cx="104" cy="126" r="15" fill="#e8c56e" opacity=".16"/>
+            <path d="M97 114 H111 L110 117 H98 Z" fill="#dfb76b"/>
+            <path d="M98 117 C95.5 120 95.5 133 98 136.5 L110 136.5 C112.5 133 112.5 120 110 117 Z" fill="#2b5c87" stroke="#e8c56e" stroke-width=".7"/>
+            <ellipse cx="104" cy="127" rx="3.2" ry="4.3" fill="#ffeab0" opacity=".8"/>
+            <path d="M98.5 120 H110.5 M98 133.5 H111" stroke="#e8c56e" stroke-width=".7" opacity=".7"/>
+            <path d="M99 136.5 H109 L107.5 139.5 H100.5 Z" fill="#dfb76b"/>
+            <path d="M104 139.5 V144 M104 142 C102 144 101.5 146 102 148 M104 142 C104 144 104 146 104 148 M104 142 C106 144 106.5 146 106 148" stroke="#a8473f" stroke-width=".8" fill="none" stroke-linecap="round"/>
+          </g>
+          <g class="dm-dots" fill="#e8c56e" opacity=".5">
+            <circle cx="92" cy="60" r="1.2"/><circle cx="97" cy="56" r="1"/><circle cx="101" cy="51" r=".8"/>
+          </g>
+        </svg></div>
+        <div class="sb-kicker">접수 완료 · 입금 확인 중</div>
+        <h2>달빛이 한 번 더 살피고 있어요</h2>
         <div class="sb-order">주문번호 · <span id="pendOrder">DB-0000</span></div>
-        <p id="pendReason">자동 입금 확인이 잠시 보류되어, 담당 점술가가 직접 내역을 살피고 있어요.</p>
+        <p id="pendReason">접수는 잘 되었지만 입금이 아직 자동 확인되지 않았어요. 이미 보내셨다면 다시 입금하지 말고 잠시 기다려 주세요.</p>
         <div class="reason-box" id="pendReasonBox"></div>
         <div class="sb-actions">
           <button type="button" class="btn-gold" id="pendLookup">다시 확인하기</button>
@@ -581,12 +937,50 @@
     <!-- 오류 -->
     <div id="stateError" style="display:none;">
       <div class="state-box">
-        <div class="sb-emblem" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#sealMoon"/></svg></div>
+        <div class="doryeong-mini" aria-hidden="true"><svg class="doryeong-mini-svg" viewBox="0 0 120 150" aria-hidden="true">
+          <ellipse cx="60" cy="142" rx="38" ry="4.5" fill="#000" opacity=".35"/>
+          <circle class="dm-halo" cx="60" cy="76" r="56" fill="#e8c56e" opacity=".07"/>
+          <path d="M26 138 C28 116 40 100 60 100 C80 100 92 116 94 138 C78 143 42 143 26 138 Z" fill="#1a2748" stroke="#e8c56e" stroke-width=".8" stroke-opacity=".7"/>
+          <path d="M46 104 L60 118 L74 104" fill="none" stroke="#f4ecdc" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M60 120 C55 116 50 118 51 122 C52 125 57 123 60 121 Z M60 120 C65 116 70 118 69 122 C68 125 63 123 60 121 Z" fill="#6d3f63" stroke="#e8c56e" stroke-width=".35"/>
+          <circle cx="60" cy="120.5" r="1.8" fill="#dfb76b"/>
+          <path d="M31 104 C36 112 43 122 49 128 M89 104 C84 112 77 122 71 128" fill="none" stroke="#2d4074" stroke-width="4" stroke-linecap="round"/>
+          <g class="dm-head">
+            <ellipse cx="60" cy="72" rx="19" ry="22" fill="#f2d9bb" stroke="#d6b491" stroke-width=".4"/>
+            <path d="M41 68 C43 52 77 52 79 68 C74 61 67 61 63 66 C58 60 48 62 41 68 Z" fill="#16131f"/>
+            <path d="M40.5 60 C40.5 43 49 32 60 32 C71 32 79.5 43 79.5 60 C71 56 49 56 40.5 60 Z" fill="#121c36" stroke="#e8c56e" stroke-width=".9"/>
+            <path d="M40.5 60 C49 56 71 56 79.5 60" fill="none" stroke="#e8c56e" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M62 41 A3.6 3.6 0 1 0 64.6 46.8 A3 3 0 0 1 62 41 Z" fill="#e8c56e"/>
+            <path d="M46.5 64.5 C49.5 62.6 52.5 62.2 55 63.4" stroke="#2a2536" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            <path d="M73.5 64.5 C70.5 62.6 67.5 62.2 65 63.4" stroke="#2a2536" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="52.5" cy="70" rx="2.2" ry="2.7" fill="#1a1626"/>
+            <ellipse cx="67.5" cy="70" rx="2.2" ry="2.7" fill="#1a1626"/>
+            <circle cx="51.9" cy="69.2" r=".6" fill="#fff" opacity=".8"/>
+            <circle cx="66.9" cy="69.2" r=".6" fill="#fff" opacity=".8"/>
+            <path d="M56 79.5 C57.8 78.2 62.2 78.2 64 79.5" stroke="#9c5d53" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="46.5" cy="76.5" rx="3.6" ry="1.6" fill="#e39c8a" opacity=".12"/>
+            <ellipse cx="73.5" cy="76.5" rx="3.6" ry="1.6" fill="#e39c8a" opacity=".12"/>
+          </g>
+          <ellipse cx="97.5" cy="112" rx="2.6" ry="3" fill="#f2d9bb" stroke="#c8a07d" stroke-width=".4"/>
+          <g class="dm-lantern">
+            <path d="M98 114 C100 110 102 109 104 108" fill="none" stroke="#e8c56e" stroke-width=".8"/>
+            <circle class="dm-glow" cx="104" cy="126" r="15" fill="#e8c56e" opacity=".16"/>
+            <path d="M97 114 H111 L110 117 H98 Z" fill="#dfb76b"/>
+            <path d="M98 117 C95.5 120 95.5 133 98 136.5 L110 136.5 C112.5 133 112.5 120 110 117 Z" fill="#2b5c87" stroke="#e8c56e" stroke-width=".7"/>
+            <ellipse cx="104" cy="127" rx="3.2" ry="4.3" fill="#ffeab0" opacity=".8"/>
+            <path d="M98.5 120 H110.5 M98 133.5 H111" stroke="#e8c56e" stroke-width=".7" opacity=".7"/>
+            <path d="M99 136.5 H109 L107.5 139.5 H100.5 Z" fill="#dfb76b"/>
+            <path d="M104 139.5 V144 M104 142 C102 144 101.5 146 102 148 M104 142 C104 144 104 146 104 148 M104 142 C106 144 106.5 146 106 148" stroke="#a8473f" stroke-width=".8" fill="none" stroke-linecap="round"/>
+          </g>
+          <g class="dm-dots" fill="#e8c56e" opacity=".5">
+            <circle cx="92" cy="60" r="1.2"/><circle cx="97" cy="56" r="1"/><circle cx="101" cy="51" r=".8"/>
+          </g>
+        </svg></div>
         <div class="sb-kicker">연결 · 잠시 끊김</div>
-        <h2>전송이 잠시 문 앞에서 멈췄어요</h2>
+        <h2>전하던 이야기가 문 앞에 멈췄어요</h2>
         <p id="errText">서버와 통신하지 못했어요. 잠시 후 다시 시도해 주세요.</p>
         <div class="sb-actions">
-          <button type="button" class="btn-gold" id="errRetry">다시 시도하기</button>
+          <button type="button" class="btn-gold" id="errRetry">다시 전하기</button>
           <button type="button" class="btn-ghost" id="errRestart">처음으로 돌아가기</button>
         </div>
       </div>
@@ -678,11 +1072,11 @@
   <div class="modal resume-modal" role="dialog" aria-modal="true" aria-labelledby="resumeTitle">
     <div class="modal-handle" aria-hidden="true"></div>
     <div class="sb-emblem sm" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#sealMoon"/></svg></div>
-    <h2 id="resumeTitle">지난번에 보시던 곳이 있어요</h2>
+    <h2 id="resumeTitle">읽던 자리가 남아 있어요</h2>
     <p class="modal-sub" id="resumeDetail">이어서 보시겠어요?</p>
     <div class="resume-actions">
-      <button type="button" class="btn-gold" id="resumeContinue">이전 진행 내역 이어서 하기</button>
-      <button type="button" class="btn-ghost" id="resumeDiscard">새로 뽑기</button>
+      <button type="button" class="btn-gold" id="resumeContinue">이어서 보기</button>
+      <button type="button" class="btn-ghost" id="resumeDiscard">처음부터 뽑기</button>
     </div>
   </div>
 </div>

@@ -19,6 +19,18 @@
     '1500': { name: '1회 풀이', price: 1500, label: '1회 풀이 · 1,500원' },
     '3000': { name: '3회권 (+1회 무료)', price: 3000, label: '3회권 · 3,000원 (+1회 무료)' }
   };
+  /* 웰컴 화면 운세 선택 → 2단계 고민 주제 자동 선택 */
+  var FORTUNE_META = {
+    '연애운': { ico: '💘' },
+    '재물운': { ico: '💰' },
+    '진로운': { ico: '🧭' },
+    '종합운': { ico: '🌟' },
+    '신년운세': { ico: '🌙' },
+    '재회운': { ico: '🔮' },
+    '궁합': { ico: '💞' },
+    '합격·직장운': { ico: '🍀' },
+    '오늘의 운세': { ico: '☀️' }
+  };
   var DEMO_ORDER_ID = 'DB-DEMO';
   var LS_KEY = 'dalbit_orders_v1';
   var LS_PROGRESS = 'dalbit_progress_v1';
@@ -66,7 +78,7 @@
 
   /* ── 상태 ── */
   var state = {
-    step: 1,
+    step: 0,
     picks: [],
     info: null,
     saju: null,
@@ -121,7 +133,9 @@
   function goStep(n) {
     state.step = n;
     pages.forEach(function (p) { p.classList.toggle('active', Number(p.dataset.step) === n); });
-    if (n === 2) { renderPickedStrip(2); updatePreview(); }
+    if (n === 0) { renderRecentBanner(); startSpeechTyping(); }
+    if (n === 1) renderConcernUI();
+    if (n === 2) { renderPickedStrip(2); renderConcernUI(); updatePreview(); }
     if (n === 3) renderStep3();
     if (n <= 3) saveProgress();
     window.scrollTo(0, 0);
@@ -178,6 +192,7 @@
     var hasInfo = !!(info.nickname || info.birth || info.gender || info.topic || info.question || info.time);
     if (!picks.length && !hasInfo) return null;
     var step = state.step;
+    if (step < 1) step = 1;
     if (step >= 4) step = 3;
     if (step === 3 && !(picks.length === 3 && info.birth)) step = picks.length === 3 ? 2 : 1;
     if (step === 2 && picks.length < 3) step = 1;
@@ -589,6 +604,87 @@
   var calSolarBtn = $('calSolar'), calLunarBtn = $('calLunar');
   var leapRow = $('leapRow'), leapEl = $('leap'), leapLbl = $('leapLbl');
   var genderSeg = $('genderSeg'), topicGrid = $('topicGrid'), questionEl = $('question');
+  var fortuneGrid = $('fortuneGrid');
+
+  /* 웰컴 화면 — 꼬마도령 말풍선 타이핑 · 운세 선택 */
+  var fortuneBusy = false;
+  var speechTimers = [];
+  function fortuneIco(t) { return (FORTUNE_META[t] && FORTUNE_META[t].ico) || '🔮'; }
+  function renderConcernUI() {
+    var t = formState.topic || '';
+    if (fortuneGrid) {
+      Array.prototype.forEach.call(fortuneGrid.querySelectorAll('.fortune-btn'), function (b) {
+        var on = b.dataset.topic === t;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+    }
+    var bar = $('step1ConcernBar'), badge = $('step1ConcernBadge');
+    if (bar && badge) {
+      if (t) {
+        badge.innerHTML = '<span class="cb-ico" aria-hidden="true">' + fortuneIco(t) + '</span><span class="cb-label">' + esc(t) + '</span>';
+        bar.hidden = false;
+      } else {
+        bar.hidden = true;
+      }
+    }
+    var picked = $('concernPicked');
+    if (picked) {
+      if (t) {
+        picked.innerHTML = '✨ 웰컴에서 고른 고민 · <span aria-hidden="true">' + fortuneIco(t) + '</span> <b>' + esc(t) + '</b>';
+        picked.hidden = false;
+      } else {
+        picked.hidden = true;
+      }
+    }
+  }
+  function chooseFortune(topic, btn) {
+    if (fortuneBusy || !topic) return;
+    fortuneBusy = true;
+    setTopic(topic);
+    renderConcernUI();
+    if (btn) {
+      btn.classList.remove('chosen');
+      void btn.offsetWidth;
+      btn.classList.add('chosen');
+    }
+    setTimeout(function () {
+      if (btn) btn.classList.remove('chosen');
+      fortuneBusy = false;
+      goStep(1);
+    }, 300);
+  }
+  function clearSpeechTimers() {
+    speechTimers.forEach(function (id) { clearTimeout(id); });
+    speechTimers = [];
+  }
+  function typeSpeechLine(el, text, speed, done) {
+    var i = 0;
+    el.textContent = '';
+    el.classList.add('typing');
+    (function tick() {
+      if (i <= text.length) {
+        el.textContent = text.slice(0, i);
+        i++;
+        speechTimers.push(setTimeout(tick, speed));
+      } else {
+        el.classList.remove('typing');
+        if (done) done();
+      }
+    })();
+  }
+  function startSpeechTyping() {
+    clearSpeechTimers();
+    var l1 = $('speechLine1'), l2 = $('speechLine2');
+    if (!l1 || !l2) return;
+    l2.textContent = ''; l2.classList.remove('typing');
+    var t1 = '어서 오세요, 달빛사주방입니다.';
+    var t2 = '오늘은 어떤 마음을 비춰 볼까요?';
+    if (REDUCE) { l1.textContent = t1; l2.textContent = t2; l1.classList.remove('typing'); return; }
+    typeSpeechLine(l1, t1, 21, function () {
+      speechTimers.push(setTimeout(function () { typeSpeechLine(l2, t2, 23); }, 140));
+    });
+  }
   var sajuPreviewEl = $('sajuPreview'), pvDayEl = $('pvDay'), pvGridEl = $('pvGrid'), pvFootEl = $('pvFoot');
   var formState = { calendar: 'solar', gender: '', topic: '', product: '1500' };
 
@@ -616,6 +712,7 @@
     Array.prototype.forEach.call(topicGrid.querySelectorAll('.topic-chip'), function (b) {
       b.classList.toggle('on', b.dataset.topic === t);
     });
+    renderConcernUI();
     schedulePreview();
   }
   function setProduct(v) {
@@ -851,12 +948,12 @@
      ══════════════════════════════════════════════════════════════════════ */
   /* 점술가의 몰입형 로딩 — 천천히 페이드인/아웃하는 내레이션 (약 3.6초 간격) */
   var ORACLE_LINES = [
-    '촛불을 밝히고 보내주신 입금 내역을 조용히 살피고 있어요…',
-    '태어나신 해와 달, 날의 기운을 한지 위에 펼치는 중이에요…',
-    '부족한 오행과 숨은 십성의 흐름을 찬찬히 짚어 보고 있어요…',
-    '뽑으신 3장의 카드가 전하는 속마음을 천천히 읽어 내고 있어요…',
-    '2026~2027년의 길목과 지금 꼭 챙길 조언을 한 줄씩 적어 내리고 있어요…',
-    '마지막 매듭을 정리하는 중이에요. 곧 문을 열어 드릴게요…'
+    '청사초롱 밝혀 입금 쪽지를 살피고 있어요…',
+    '태어난 해와 달, 날을 한지에 펼칩니다…',
+    '오행의 빈자리와 십성의 결을 짚어 봅니다…',
+    '세 장의 카드가 품은 속뜻을 읽고 있어요…',
+    '2026~2027년의 길목에 조언을 적습니다…',
+    '마지막 매듭을 짓고, 곧 문을 열어 드릴게요…'
   ];
   var ORACLE_INTERVAL = 3600;
   var oracleTimer = null, oracleSwapTimer = null, oracleIdx = 0;
@@ -865,17 +962,25 @@
     var dots = document.querySelectorAll('#oracleDots i');
     for (var k = 0; k < dots.length; k++) dots[k].classList.toggle('on', k === i);
   }
+  /* 6단계 내레이션에 맞춰 도령 장면 전환: 1=입금 쪽지 확인 / 2~5=부채·수정구·타로 읽기 / 6=낙관 吉 */
+  function paintOracleScene(i) {
+    var stage = $('oracleStage');
+    if (!stage) return;
+    var scene = i === 0 ? 'deposit' : (i >= ORACLE_LINES.length - 1 ? 'seal' : 'read');
+    stage.setAttribute('data-scene', scene);
+  }
   function showOracleLine(i, instant) {
     var el = $('oracleLine');
     if (!el) return;
     var idx = ((i % ORACLE_LINES.length) + ORACLE_LINES.length) % ORACLE_LINES.length;
     oracleIdx = idx;
     clearTimeout(oracleSwapTimer);
-    if (instant || REDUCE) { el.textContent = ORACLE_LINES[idx]; el.classList.remove('fade'); paintOracleDots(idx); return; }
+    if (instant || REDUCE) { el.textContent = ORACLE_LINES[idx]; el.classList.remove('fade'); paintOracleDots(idx); paintOracleScene(idx); return; }
     el.classList.add('fade');
     oracleSwapTimer = setTimeout(function () {
       el.textContent = ORACLE_LINES[oracleIdx];
       paintOracleDots(oracleIdx);
+      paintOracleScene(oracleIdx);
       el.classList.remove('fade');
     }, 420);
   }
@@ -1001,7 +1106,7 @@
   function showPending(orderId, reason, detail) {
     state.pendingOrderId = orderId || '';
     $('pendOrder').textContent = orderId || 'DB-????';
-    $('pendReason').innerHTML = '접수는 정상적으로 끝났지만, <b>입금 확인이 자동으로 마무리되지 않아 보류</b> 상태로 접수됐어요.<br>담당 점술가가 직접 내역을 살핀 뒤, 주문번호로 이어서 풀이를 열어 드립니다.';
+    $('pendReason').innerHTML = '접수는 잘 되었지만 <b>입금이 아직 자동 확인되지 않았어요.</b> 이미 보내셨다면 다시 입금하지 말고 잠시 기다려 주세요.<br>담당 점술가가 직접 내역을 살핀 뒤, 주문번호로 이어서 풀이를 열어 드립니다.';
     $('pendReasonBox').innerHTML = '<b style="color:#F5C76B;">사유 · ' + esc(REASON_TEXT[reason] || '담당자 확인 필요') + '</b>' +
       (detail ? '<br>세부 · ' + esc(String(detail).slice(0, 200)) : '') +
       '<br>주문번호를 꼭 저장해 두세요. 확인이 끝나면 <b style="color:#F7E3B0;">다시 보기</b>에서 이 주문번호로 결과를 볼 수 있어요.';
@@ -1402,17 +1507,18 @@
     }
   }
 
-  function openLookup(prefill) {
+  function openLookup(prefill, tab) {
     lookupResult.classList.remove('show');
     lookupResult.innerHTML = '';
     lookupMsg.textContent = '';
     lookupInput.value = prefill || '';
     lookupPhoneInput.value = formatPhone((state.info && state.info.phone) || savedPhone() || '');
-    setLookupTab('order', true);
+    var isPhone = tab === 'phone';
+    setLookupTab(isPhone ? 'phone' : 'order', true);
     lookupScrim.classList.add('show');
     lookupScrim.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
-    setTimeout(function () { try { lookupInput.focus(); } catch (e) {} }, 320);
+    setTimeout(function () { try { (isPhone ? lookupPhoneInput : lookupInput).focus(); } catch (e) {} }, 320);
   }
   function closeLookup() {
     lookupScrim.classList.remove('show');
@@ -1638,6 +1744,13 @@
   shuffleBtn.addEventListener('click', function () { resetDeck({ scroll: false, toast: '카드를 다시 섞었어요' }); });
   $('backToStep1').addEventListener('click', function () { goStep(1); });
   $('openLookupFromStep1').addEventListener('click', function () { openLookup(''); });
+  /* 0단계 웰컴 — 운세 선택 · 다시 고르기 · 하단 보조 버튼 */
+  Array.prototype.forEach.call(document.querySelectorAll('#fortuneGrid .fortune-btn'), function (b) {
+    b.addEventListener('click', function () { chooseFortune(b.dataset.topic, b); });
+  });
+  $('backToWelcome').addEventListener('click', function () { goStep(0); });
+  $('welcomePhoneLookup').addEventListener('click', function () { openLookup('', 'phone'); });
+  $('welcomeOrderLookup').addEventListener('click', function () { openLookup('', 'order'); });
   if ($('recentResumeBtn')) $('recentResumeBtn').addEventListener('click', openRecentLatest);
   if ($('resumeContinue')) $('resumeContinue').addEventListener('click', function () {
     hideResumePrompt();
@@ -1647,8 +1760,7 @@
   if ($('resumeDiscard')) $('resumeDiscard').addEventListener('click', function () {
     hideResumePrompt();
     resumeCandidate = null;
-    clearProgress();
-    resetDeck({ scroll: false });
+    restartAll();
     toast('카드를 새로 뽑아볼게요');
   });
 
@@ -1767,8 +1879,9 @@
     genderSeg.closest('.form-card').classList.remove('attention');
     topicGrid.closest('.form-card').classList.remove('attention');
     sajuPreviewEl.classList.remove('show');
+    fortuneBusy = false;
     resetDeck({ scroll: false });
-    goStep(1);
+    goStep(0);
   }
 
   /* ── 클립보드 ── */
@@ -1807,9 +1920,34 @@
 
   /* 기억해 둔 휴대폰 번호 복원 · 최근 본 풀이 배너 · 이어하기 확인 */
   if (savedPhone() && phoneEl) phoneEl.value = formatPhone(savedPhone());
+  renderConcernUI();
+  startSpeechTyping();
   renderRecentBanner();
   resumeCandidate = loadProgress();
-  if (resumeCandidate) showResumePrompt(resumeCandidate);
+  var urlHandled = handleUrlEntry();
+  if (resumeCandidate && !urlHandled) showResumePrompt(resumeCandidate);
+
+  /* URL 로 바로 복귀: ?orderId=DB-XXXX / ?phone=01012345678 → 웰컴을 건너뛰고 바로 조회·결과로 */
+  function handleUrlEntry() {
+    var params;
+    try { params = new URLSearchParams(location.search || ''); } catch (e) { return false; }
+    var oid = params.get('orderId') || params.get('order') || '';
+    var ph = params.get('phone') || '';
+    if (oid) {
+      var id = normalizeOrderId(oid);
+      openLookup(id, 'order');
+      lookupInput.value = id;
+      doLookup();
+      return true;
+    }
+    if (ph) {
+      openLookup('', 'phone');
+      lookupPhoneInput.value = formatPhone(ph);
+      doPhoneLookup();
+      return true;
+    }
+    return false;
+  }
 
   /* 테스트/디버그용 (외부에서 읽지 않음) */
   window.__dalbit = {
@@ -1829,6 +1967,11 @@
     clearProgress: clearProgress,
     openLookup: openLookup,
     setLookupTab: setLookupTab,
-    doPhoneLookup: doPhoneLookup
+    doPhoneLookup: doPhoneLookup,
+    chooseFortune: chooseFortune,
+    renderConcernUI: renderConcernUI,
+    startSpeechTyping: startSpeechTyping,
+    showOracleLine: showOracleLine,
+    paintOracleScene: paintOracleScene
   };
 })();
