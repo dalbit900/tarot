@@ -209,15 +209,22 @@
       <div class="sub-logo">타로 三枝 × 四柱 命理</div>
     </div>
     <div class="badges">
-      <span class="badge">1회 1,500원</span>
-      <span class="badge free">3회권 3,000원 · +1회 무료</span>
+      <span class="badge paid-only">1회 1,500원</span>
+      <span class="badge free paid-only">3회권 3,000원 · +1회 무료</span>
+      <span class="badge free-only">🎁 오픈 무료 이벤트</span>
+      <span class="badge free free-only">1일 1회 무료 · 결제 없음</span>
     </div>
-    <p class="lead">손끝이 끌리는 카드 3장을 고른 뒤 정보와 입금 캡처를 올려주세요.<br>그 자리에서 <b>사주 요약표 카드 + 초정밀 풀이</b>가 바로 열려요.</p>
-    <div class="steps" aria-hidden="true">
+    <p class="lead"><span class="paid-only">손끝이 끌리는 카드 3장을 고른 뒤 정보와 입금 캡처를 올려주세요.</span><span class="free-only">손끝이 끌리는 카드 3장을 고른 뒤 간단한 정보만 적어 주세요.</span><br>그 자리에서 <b>사주 요약표 카드 + 초정밀 풀이</b>가 바로 열려요.</p>
+    <div class="steps paid-only" aria-hidden="true">
       <span><b>一</b> 카드 3장</span><span class="arr">·</span>
       <span><b>二</b> 정보 입력</span><span class="arr">·</span>
       <span><b>三</b> 입금·캡처</span><span class="arr">·</span>
       <span><b>四</b> 실시간 풀이</span>
+    </div>
+    <div class="steps free-only" aria-hidden="true">
+      <span><b>①</b> 카드 3장</span><span class="arr">·</span>
+      <span><b>②</b> 정보 입력</span><span class="arr">·</span>
+      <span><b>③</b> 무료 실시간 풀이</span>
     </div>
     <div class="lookup-entry"><button type="button" class="chip-btn" id="openLookupFromStep1">지난 풀이 다시 보기</button></div>
   </header>
@@ -312,7 +319,8 @@
       <span class="sd done"><i>✓</i>타로</span><span class="sep">›</span>
       <span class="sd on"><i>二</i>정보</span><span class="sep">›</span>
       <span class="sd pay-dot"><i>三</i>입금</span><span class="sep pay-sep">›</span>
-      <span class="sd"><i>四</i>풀이</span>
+      <span class="sd paid-only"><i>四</i>풀이</span>
+      <span class="sd free-only"><i>三</i>무료 풀이</span>
     </div>
     <span class="topbar-title">2 / 4</span>
   </div>
@@ -516,7 +524,8 @@
       <span class="sd done"><i>✓</i>타로</span><span class="sep">›</span>
       <span class="sd done"><i>✓</i>정보</span><span class="sep">›</span>
       <span class="sd done pay-dot"><i>✓</i>입금</span><span class="sep pay-sep">›</span>
-      <span class="sd on"><i>四</i>풀이</span>
+      <span class="sd on paid-only"><i>四</i>풀이</span>
+      <span class="sd on free-only"><i>三</i>무료 풀이</span>
     </div>
     <span class="topbar-title">4 / 4</span>
   </div>

@@ -1770,7 +1770,9 @@
 
     $('demoBanner').classList.toggle('show', !!order.demo);
     if (order.demo) {
-      $('demoBanner').innerHTML = '<b>데모 미리보기</b> — 지금은 실시간 풀이 서버(API_ENDPOINT)가 연결되지 않아 실제 입금 확인 없이 샘플 리포트를 보여드려요. 서버 연결 후에는 이 자리에서 실제 AI 풀이가 열려요.';
+      $('demoBanner').innerHTML = FREE_CONFIG.mode
+        ? '<b>데모 미리보기</b> — 지금은 실시간 풀이 서버(API_ENDPOINT)가 연결되지 않아 샘플 리포트를 보여드려요. 서버 연결 후에는 이 자리에서 실제 AI 풀이가 열려요.'
+        : '<b>데모 미리보기</b> — 지금은 실시간 풀이 서버(API_ENDPOINT)가 연결되지 않아 실제 입금 확인 없이 샘플 리포트를 보여드려요. 서버 연결 후에는 이 자리에서 실제 AI 풀이가 열려요.';
     }
     $('orderIdText').textContent = order.orderId || 'DB-????';
     $('resGreet').textContent = report.greeting || '';

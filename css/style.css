@@ -1156,4 +1156,10 @@ input[type=date].field::-webkit-calendar-picker-indicator,input[type=time].field
 .free-badge .fb-rem{flex-basis:100%;font-family:var(--f-sans);font-size:10.5px;font-weight:600;color:#D9B97A;opacity:.92;}
 .free-badge[hidden],.free-badge .fb-rem[hidden]{display:none;}
 body.free-mode #productCard,body.free-mode .pay-dot,body.free-mode .pay-sep{display:none !important;}
+/* v7.1 · 무료 모드에서만 유료 문구(가격 알약·안내 문장·4단계 표시줄·상단 단계 점)를 무료 문구로 교체 */
+.hero .free-only,.step-dots .free-only{display:none !important;}
+body.free-mode .hero .paid-only,body.free-mode .step-dots .paid-only{display:none !important;}
+body.free-mode .hero .free-only{display:inline !important;}
+body.free-mode .hero .steps.free-only{display:flex !important;}
+body.free-mode .step-dots .free-only{display:inline-flex !important;}
 #flOpen[hidden]{display:none !important;}
