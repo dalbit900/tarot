@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════
    🌙 달빛사주방 — 실시간 웹 올인원 (v2) 앱 로직
    · 1단계 타로 3장 → 2단계 정보 입력 → 3단계 입금·캡처 업로드 → 4단계 실시간 검증·결과
-   · 백엔드: Google Apps Script(Code.gs) + Gemini API — API 키는 프런트에 없음
+   · 백엔드: Google Apps Script 웹 앱 연동 — 인증 정보·키는 프런트에 없음
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -21,6 +21,10 @@
   };
   var DEMO_ORDER_ID = 'DB-DEMO';
   var LS_KEY = 'dalbit_orders_v1';
+  var LS_PROGRESS = 'dalbit_progress_v1';
+  var LS_RECENT = 'dalbit_recent_v1';
+  var LS_PHONE = 'dalbit_phone_v1';
+  var RECENT_MAX = 10;
   var REVERSE_RATE = 0.3; // 타로뽑기.py 와 동일: 30% 역방향
   var REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -57,6 +61,7 @@
   var toInfoBtn = $('toInfoBtn'), shuffleBtn = $('shuffleBtn'), resetBtn = $('resetBtn');
   var fanScroller = $('fanScroller'), fanTrack = $('fanTrack');
   var toastEl = $('toast');
+  var phoneEl = $('phone');
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 
   /* ── 상태 ── */
@@ -74,11 +79,11 @@
   function cardSrc(n) { return 'cards/' + (n < 10 ? '0' : '') + n + '.webp'; }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
-  /* ── 별 배경 ── */
+  /* ── 별 배경 + 금빛 등불·향연기 입자 ── */
   (function makeStars() {
     var layer = $('stars');
     var frag = document.createDocumentFragment();
-    for (var i = 0; i < 72; i++) {
+    for (var i = 0; i < 46; i++) {
       var s = document.createElement('span');
       s.className = 'star';
       var size = Math.random() < 0.82 ? 2 : 3;
@@ -86,12 +91,30 @@
       s.style.top = (Math.random() * 100).toFixed(2) + '%';
       s.style.width = size + 'px';
       s.style.height = size + 'px';
-      s.style.opacity = (0.18 + Math.random() * 0.55).toFixed(2);
+      s.style.opacity = (0.14 + Math.random() * 0.48).toFixed(2);
       s.style.animationDelay = (-Math.random() * 5).toFixed(2) + 's';
-      s.style.animationDuration = (2.4 + Math.random() * 3.4).toFixed(2) + 's';
+      s.style.animationDuration = (2.6 + Math.random() * 3.6).toFixed(2) + 's';
       frag.appendChild(s);
     }
     layer.appendChild(frag);
+
+    var elayer = $('embers');
+    if (elayer) {
+      var efrag = document.createDocumentFragment();
+      for (var j = 0; j < 14; j++) {
+        var e = document.createElement('span');
+        e.className = 'ember';
+        var es = (2 + Math.random() * 2.4).toFixed(1);
+        e.style.left = (Math.random() * 100).toFixed(2) + '%';
+        e.style.width = es + 'px';
+        e.style.height = es + 'px';
+        e.style.setProperty('--dx', ((Math.random() * 70) - 35).toFixed(0) + 'px');
+        e.style.setProperty('--dur', (16 + Math.random() * 14).toFixed(1) + 's');
+        e.style.setProperty('--delay', (-Math.random() * 26).toFixed(1) + 's');
+        efrag.appendChild(e);
+      }
+      elayer.appendChild(efrag);
+    }
   })();
 
   /* ────────── 화면 전환 ────────── */
@@ -100,6 +123,7 @@
     pages.forEach(function (p) { p.classList.toggle('active', Number(p.dataset.step) === n); });
     if (n === 2) { renderPickedStrip(2); updatePreview(); }
     if (n === 3) renderStep3();
+    if (n <= 3) saveProgress();
     window.scrollTo(0, 0);
   }
   function showState(which) {
@@ -112,6 +136,198 @@
     toastEl.classList.add('show');
     clearTimeout(toast._t);
     toast._t = setTimeout(function () { toastEl.classList.remove('show'); }, ms || 2200);
+  }
+
+  /* ══════════════════════════════════════════════════════════════════════
+     localStorage — 진행 상태 자동 저장 · 최근 본 결과(최대 10건) · 전화번호 기억
+     ══════════════════════════════════════════════════════════════════════ */
+  var restoring = false;
+  var resumeCandidate = null;
+
+  function digitsOnly(s) { return String(s === null || s === undefined ? '' : s).replace(/\D+/g, ''); }
+  function formatPhone(raw) {
+    var d = digitsOnly(raw).slice(0, 11);
+    if (d.length <= 3) return d;
+    if (d.length <= 7) return d.slice(0, 3) + '-' + d.slice(3);
+    if (d.length <= 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7, 11);
+  }
+  function maskPhone(raw) {
+    var d = digitsOnly(raw);
+    if (!d) return '';
+    if (d.length >= 11) return d.slice(0, 3) + '-****-' + d.slice(7, 11);
+    if (d.length >= 7) return d.slice(0, 3) + '-***-' + d.slice(6);
+    return formatPhone(d);
+  }
+  function safeGet(key, fallback) {
+    try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+  }
+  function safeSet(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); return true; } catch (e) { return false; }
+  }
+  function safeRemove(key) { try { localStorage.removeItem(key); } catch (e) { /* ignore */ } }
+  function savedPhone() {
+    var v = safeGet(LS_PHONE, '');
+    return typeof v === 'string' ? digitsOnly(v) : '';
+  }
+
+  function collectProgress() {
+    if (typeof readRawInfo !== 'function' || !birthEl) return null;
+    var info = readRawInfo();
+    var picks = state.picks.map(function (p) { return { n: p.n, rev: !!p.rev }; });
+    var hasInfo = !!(info.nickname || info.birth || info.gender || info.topic || info.question || info.time);
+    if (!picks.length && !hasInfo) return null;
+    var step = state.step;
+    if (step >= 4) step = 3;
+    if (step === 3 && !(picks.length === 3 && info.birth)) step = picks.length === 3 ? 2 : 1;
+    if (step === 2 && picks.length < 3) step = 1;
+    return { picks: picks, info: info, step: step, savedAt: Date.now() };
+  }
+  function saveProgress() {
+    if (restoring) return;
+    var p = collectProgress();
+    if (!p) { safeRemove(LS_PROGRESS); return; }
+    safeSet(LS_PROGRESS, p);
+  }
+  function clearProgress() { safeRemove(LS_PROGRESS); }
+  function loadProgress() {
+    var p = safeGet(LS_PROGRESS, null);
+    if (!p || !Array.isArray(p.picks)) return null;
+    var picks = [], seen = {};
+    p.picks.forEach(function (x) {
+      var n = Number(x && x.n);
+      if (n >= 1 && n <= 78 && !seen[n] && picks.length < 3) { seen[n] = true; picks.push({ n: n, rev: !!(x && x.rev) }); }
+    });
+    p.picks = picks;
+    var f = (p.info && typeof p.info === 'object') ? p.info : {};
+    var hasInfo = !!(f.nickname || f.birth || f.gender || f.topic || f.question || f.time);
+    if (!picks.length && !hasInfo) return null;
+    p.info = f;
+    p.step = Number(p.step) === 3 && picks.length === 3 && f.birth ? 3 : (Number(p.step) >= 2 && picks.length === 3 ? 2 : 1);
+    return p;
+  }
+
+  /* 최근 본 결과 (최대 10건) */
+  function loadRecent() {
+    var arr = safeGet(LS_RECENT, []);
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(function (e) { return e && e.orderId && e.order && e.order.report && e.order.saju; });
+  }
+  function saveRecent(arr) {
+    var list = arr.slice(0, RECENT_MAX);
+    var ok = safeSet(LS_RECENT, list);
+    while (!ok && list.length > 1) {
+      list = list.slice(0, Math.max(1, Math.ceil(list.length / 2)));
+      ok = safeSet(LS_RECENT, list);
+    }
+    return ok;
+  }
+  function addRecent(order, phone) {
+    if (!order || !order.orderId || !order.report || !order.saju) return;
+    var arr = loadRecent();
+    var prev = null;
+    arr = arr.filter(function (e) { if (e.orderId === order.orderId) { prev = e; return false; } return true; });
+    var ph = digitsOnly(phone);
+    if (!ph && prev && prev.phone) ph = digitsOnly(prev.phone);
+    if (!ph) ph = savedPhone();
+    arr.unshift({ orderId: order.orderId, ts: Date.now(), phone: ph, order: order });
+    saveRecent(arr);
+    renderRecentBanner();
+  }
+  function renderRecentBanner() {
+    var btn = $('recentResumeBtn');
+    if (!btn) return;
+    var arr = loadRecent();
+    if (!arr.length) { btn.hidden = true; return; }
+    $('recentOrderId').textContent = arr[0].orderId;
+    btn.hidden = false;
+    btn.setAttribute('aria-label', '최근 본 풀이 ' + arr[0].orderId + ' 바로 이어보기');
+  }
+  function openRecentLatest() {
+    var arr = loadRecent();
+    if (!arr.length) return;
+    var o = arr[0].order;
+    renderResult(o);
+    toast('최근 본 풀이 ' + o.orderId + ' 를 다시 열었어요');
+  }
+
+  function showResumePrompt(p) {
+    resumeCandidate = p;
+    var detail = $('resumeDetail');
+    var picks = (p.picks || []).length;
+    var f = p.info || {};
+    var txt;
+    if (picks === 3 && f.birth) txt = '뽑으신 카드 3장과 입력하신 정보가 그대로 남아 있어요.\n이어서 보시겠어요?'.replace('\n', '<br>');
+    else if (picks === 3) txt = '뽑으신 카드 3장이 그대로 남아 있어요.<br>이어서 보시겠어요?';
+    else if (picks > 0) txt = '뽑으신 카드 ' + picks + '장이 그대로 남아 있어요.<br>이어서 보시겠어요?';
+    else txt = '입력하시던 정보가 그대로 남아 있어요.<br>이어서 보시겠어요?';
+    if (detail) detail.innerHTML = txt;
+    var scrim = $('resumeScrim');
+    if (!scrim) return;
+    scrim.classList.add('show');
+    scrim.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function hideResumePrompt() {
+    var scrim = $('resumeScrim');
+    if (!scrim) return;
+    scrim.classList.remove('show');
+    scrim.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+  function applyProgress(p) {
+    if (!p) return;
+    restoring = true;
+    state.picks = (p.picks || []).map(function (x) { return { n: x.n, rev: !!x.rev }; });
+    slots.forEach(function (s, i) {
+      s.classList.remove('filled', 'revealed', 'rev');
+      s.removeAttribute('aria-label');
+      var front = s.querySelector('.slot-front');
+      if (front) front.innerHTML = '';
+      var pk = state.picks[i];
+      if (pk) {
+        s.classList.add('filled');
+        if (pk.rev) s.classList.add('rev');
+        renderFront(front, pk.n);
+        s.setAttribute('aria-label', POS[i] + ' 자리: No.' + pk.n);
+      }
+    });
+    cards.forEach(function (c) {
+      c.classList.remove('picked', 'picking', 'launched');
+      var n = Number(c.dataset.n);
+      for (var i = 0; i < state.picks.length; i++) { if (state.picks[i].n === n) { c.classList.add('picked'); break; } }
+    });
+    updateUI();
+    requestAnimationFrame(function () { state.picks.forEach(function (_, i) { if (slots[i]) slots[i].classList.add('revealed'); }); });
+
+    var f = p.info || {};
+    nicknameEl.value = f.nickname || '';
+    birthEl.value = f.birth || '';
+    phoneEl.value = f.phone ? formatPhone(f.phone) : (savedPhone() ? formatPhone(savedPhone()) : '');
+    setTimeUnknown(!f.time);
+    if (f.time) birthTimeEl.value = f.time;
+    setCalendar(f.calendar === 'lunar' ? 'lunar' : 'solar');
+    if (f.calendar === 'lunar' && f.leap) { leapEl.checked = true; leapLbl.classList.add('on'); }
+    setGender(f.gender || '');
+    setTopic(f.topic || '');
+    var prod = String(f.product) === '3000' ? '3000' : '1500';
+    setProduct(prod);
+    var radio = document.querySelector('input[name="product"][value="' + prod + '"]');
+    if (radio) radio.checked = true;
+    questionEl.value = f.question || '';
+    updatePreview();
+
+    var target = p.step || 1;
+    if (state.picks.length < 3) target = 1;
+    if (target === 3) {
+      var info = readRawInfo();
+      var saju = info.birth ? tryComputeSaju(info) : null;
+      if (saju) { state.info = info; state.saju = saju; } else { target = 2; state.info = null; state.saju = null; }
+    }
+    restoring = false;
+    goStep(target);
+    saveProgress();
+    toast('이전 진행 내역을 이어서 열었어요');
   }
 
   /* ══════════════════════════════════════════════════════════════════════
@@ -243,6 +459,7 @@
       renderFront(slot.querySelector('.slot-front'), n);
       slot.setAttribute('aria-label', POS[idx] + ' 자리: No.' + n);
       updateUI();
+      saveProgress();
       picking = false;
       requestAnimationFrame(function () { requestAnimationFrame(function () { slot.classList.add('revealed'); }); });
       if (state.picks.length === 3) {
@@ -300,7 +517,7 @@
       statusEl.innerHTML = '<b>' + POS[c - 1] + '</b> 카드 확인 완료! 다음 카드를 터치해 주세요 <span class="cnt">' + c + ' / 3</span>';
     } else {
       statusEl.classList.add('done');
-      statusEl.innerHTML = '✨ 3장 모두 뽑았어요! 아래 버튼으로 정보를 입력해 주세요';
+      statusEl.innerHTML = '3장 모두 뽑았어요 · 아래 버튼으로 정보를 입력해 주세요';
     }
     pickedNumsEl.innerHTML = '';
     if (c > 0) {
@@ -322,7 +539,7 @@
     if (c === 3) {
       toInfoBtn.disabled = false;
       toInfoBtn.classList.add('ready');
-      toInfoBtn.textContent = '✨ 이 카드로 정보 입력하러 가기 →';
+      toInfoBtn.textContent = '이 카드로 정보 입력하러 가기 →';
       toInfoBtn.setAttribute('aria-label', '정보 입력하러 가기');
     } else {
       toInfoBtn.disabled = true;
@@ -346,6 +563,7 @@
     order = shuffledOrder();
     buildDeck();
     updateUI();
+    saveProgress();
     if (opts.scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
     spreadDeck();
     if (opts.toast) toast(opts.toast);
@@ -416,7 +634,7 @@
   var previewTimer = null;
   function schedulePreview() {
     clearTimeout(previewTimer);
-    previewTimer = setTimeout(updatePreview, 90);
+    previewTimer = setTimeout(function () { updatePreview(); saveProgress(); }, 90);
   }
 
   function readRawInfo() {
@@ -431,7 +649,8 @@
       gender: formState.gender,
       topic: formState.topic,
       question: (questionEl.value || '').trim(),
-      product: formState.product
+      product: formState.product,
+      phone: phoneEl ? (phoneEl.value || '').trim() : ''
     };
   }
 
@@ -482,6 +701,12 @@
     var info = readRawInfo();
     markInvalid(birthEl, false); flagCard(birthEl, false);
     markInvalid(birthTimeEl, false); flagCard(birthTimeEl, false);
+    markInvalid(phoneEl, false); flagCard(phoneEl, false);
+    var phoneD = digitsOnly(info.phone);
+    if (phoneD && phoneD.length !== 10 && phoneD.length !== 11) {
+      markInvalid(phoneEl, true); flagCard(phoneEl, true);
+      toast('휴대폰 번호를 정확히 입력해 주세요 (010-0000-0000)'); phoneEl.focus(); return null;
+    }
     if (!info.birth) {
       markInvalid(birthEl, true); flagCard(birthEl, true);
       toast('생년월일을 입력해 주세요'); birthEl.focus(); return null;
@@ -515,8 +740,10 @@
     }
     topicGrid.closest('.form-card').classList.remove('attention');
     if (info.question.length > 200) info.question = info.question.slice(0, 200);
+    if (phoneD.length >= 10) safeSet(LS_PHONE, phoneD);
     state.info = info;
     state.saju = saju;
+    saveProgress();
     return info;
   }
 
@@ -535,6 +762,8 @@
     var calTxt = (info.calendar === 'lunar' ? ('음력 ' + info.birth + (info.leap ? ' (윤달)' : '')) : ('양력 ' + info.birth));
     var chips = [];
     if (info.nickname) chips.push('<span class="sum-chip">호칭 <b>@' + esc(info.nickname) + '</b></span>');
+    var renderPhone = digitsOnly(info.phone || '');
+    if (renderPhone.length >= 10) chips.push('<span class="sum-chip">연락처 <b>' + esc(maskPhone(renderPhone)) + '</b></span>');
     chips.push('<span class="sum-chip">' + calTxt + '</span>');
     chips.push('<span class="sum-chip">시간 <b>' + (info.time ? info.time : '모름') + '</b></span>');
     chips.push('<span class="sum-chip">' + (info.gender || '-') + '</span>');
@@ -608,7 +837,7 @@
     if (file.type && file.type.indexOf('image/') !== 0 && !/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name || '')) {
       toast('이미지 파일만 올려주세요'); return;
     }
-    toast('📸 캡처를 압축하고 있어요…', 1200);
+    toast('캡처를 압축하고 있어요…', 1200);
     compressCapture(file).then(function (cap) {
       applyCapture(cap);
       toast('✓ 캡처 준비 완료! 버튼을 눌러 입금 확인을 시작하세요');
@@ -620,27 +849,49 @@
   /* ══════════════════════════════════════════════════════════════════════
      4단계 — 제출 · 로딩 · 결과
      ══════════════════════════════════════════════════════════════════════ */
-  var loadTimers = [];
-  function setLoadStep(idx, mode) {
-    var steps = document.querySelectorAll('.load-step');
-    var s = steps[idx];
-    if (!s) return;
-    s.classList.remove('active', 'done');
-    if (mode) s.classList.add(mode);
-    s.querySelector('.ls-ico').textContent = mode === 'done' ? '✓' : String(idx + 1);
+  /* 점술가의 몰입형 로딩 — 천천히 페이드인/아웃하는 내레이션 (약 3.6초 간격) */
+  var ORACLE_LINES = [
+    '촛불을 밝히고 보내주신 입금 내역을 조용히 살피고 있어요…',
+    '태어나신 해와 달, 날의 기운을 한지 위에 펼치는 중이에요…',
+    '부족한 오행과 숨은 십성의 흐름을 찬찬히 짚어 보고 있어요…',
+    '뽑으신 3장의 카드가 전하는 속마음을 천천히 읽어 내고 있어요…',
+    '2026~2027년의 길목과 지금 꼭 챙길 조언을 한 줄씩 적어 내리고 있어요…',
+    '마지막 매듭을 정리하는 중이에요. 곧 문을 열어 드릴게요…'
+  ];
+  var ORACLE_INTERVAL = 3600;
+  var oracleTimer = null, oracleSwapTimer = null, oracleIdx = 0;
+
+  function paintOracleDots(i) {
+    var dots = document.querySelectorAll('#oracleDots i');
+    for (var k = 0; k < dots.length; k++) dots[k].classList.toggle('on', k === i);
+  }
+  function showOracleLine(i, instant) {
+    var el = $('oracleLine');
+    if (!el) return;
+    var idx = ((i % ORACLE_LINES.length) + ORACLE_LINES.length) % ORACLE_LINES.length;
+    oracleIdx = idx;
+    clearTimeout(oracleSwapTimer);
+    if (instant || REDUCE) { el.textContent = ORACLE_LINES[idx]; el.classList.remove('fade'); paintOracleDots(idx); return; }
+    el.classList.add('fade');
+    oracleSwapTimer = setTimeout(function () {
+      el.textContent = ORACLE_LINES[oracleIdx];
+      paintOracleDots(oracleIdx);
+      el.classList.remove('fade');
+    }, 420);
   }
   function startLoadingSim() {
     stopLoadingSim();
-    document.querySelectorAll('.load-step').forEach(function (s, i) { s.classList.remove('active', 'done'); s.querySelector('.ls-ico').textContent = String(i + 1); });
-    setLoadStep(0, 'active');
-    loadTimers.push(setTimeout(function () { setLoadStep(0, 'done'); setLoadStep(1, 'active'); }, 1700));
-    loadTimers.push(setTimeout(function () { setLoadStep(1, 'done'); setLoadStep(2, 'active'); }, 3300));
+    showOracleLine(0, true);
+    oracleTimer = setInterval(function () {
+      showOracleLine(oracleIdx + 1, false);
+    }, ORACLE_INTERVAL);
   }
-  function stopLoadingSim() { loadTimers.forEach(clearTimeout); loadTimers = []; }
-  function finishLoadingSim() {
-    stopLoadingSim();
-    for (var i = 0; i < 3; i++) setLoadStep(i, 'done');
+  function stopLoadingSim() {
+    if (oracleTimer) clearInterval(oracleTimer);
+    clearTimeout(oracleSwapTimer);
+    oracleTimer = null; oracleSwapTimer = null;
   }
+  function finishLoadingSim() { stopLoadingSim(); }
 
   function cardObjectsFromPicks() {
     return state.picks.map(function (p, i) {
@@ -701,10 +952,11 @@
         state.busy = false;
         finishLoadingSim();
         setTimeout(function () { showDemoResult(); }, 380);
-      }, 3500);
+      }, 6000);
       return;
     }
 
+    var phoneDigits = digitsOnly(state.info.phone || '');
     var payload = {
       action: 'submit',
       picks: state.picks.map(function (p) { return p.n; }),
@@ -717,8 +969,10 @@
         time: state.info.time,
         gender: state.info.gender,
         topic: state.info.topic,
-        question: state.info.question
+        question: state.info.question,
+        phone: phoneDigits
       },
+      phone: phoneDigits,
       product: Number(state.info.product),
       saju: sajuPayload(state.saju),
       image: state.capture.dataUrl
@@ -747,10 +1001,10 @@
   function showPending(orderId, reason, detail) {
     state.pendingOrderId = orderId || '';
     $('pendOrder').textContent = orderId || 'DB-????';
-    $('pendReason').textContent = '주문은 접수됐어요. 아래 사유로 자동 확인이 보류돼 담당자가 직접 확인 중이에요.';
-    $('pendReasonBox').innerHTML = '<b style="color:#FDBA74;">사유 · ' + esc(REASON_TEXT[reason] || '담당자 확인 필요') + '</b>' +
+    $('pendReason').innerHTML = '접수는 정상적으로 끝났지만, <b>입금 확인이 자동으로 마무리되지 않아 보류</b> 상태로 접수됐어요.<br>담당 점술가가 직접 내역을 살핀 뒤, 주문번호로 이어서 풀이를 열어 드립니다.';
+    $('pendReasonBox').innerHTML = '<b style="color:#F5C76B;">사유 · ' + esc(REASON_TEXT[reason] || '담당자 확인 필요') + '</b>' +
       (detail ? '<br>세부 · ' + esc(String(detail).slice(0, 200)) : '') +
-      '<br>주문번호를 꼭 저장해 두세요. 확인이 끝나면 <b style="color:#FDE68A;">🔎 주문번호로 다시 보기</b>에서 결과를 볼 수 있어요.';
+      '<br>주문번호를 꼭 저장해 두세요. 확인이 끝나면 <b style="color:#F7E3B0;">다시 보기</b>에서 이 주문번호로 결과를 볼 수 있어요.';
     showState('pending');
     window.scrollTo(0, 0);
   }
@@ -887,7 +1141,7 @@
 
     $('demoBanner').classList.toggle('show', !!order.demo);
     if (order.demo) {
-      $('demoBanner').innerHTML = '🧪 <b>데모 미리보기</b> — 지금은 실시간 풀이 서버(API_ENDPOINT)가 연결되지 않아 실제 입금 확인 없이 샘플 리포트를 보여드려요. 서버 연결 후에는 이 자리에서 실제 AI 풀이가 열려요.';
+      $('demoBanner').innerHTML = '<b>데모 미리보기</b> — 지금은 실시간 풀이 서버(API_ENDPOINT)가 연결되지 않아 실제 입금 확인 없이 샘플 리포트를 보여드려요. 서버 연결 후에는 이 자리에서 실제 AI 풀이가 열려요.';
     }
     $('orderIdText').textContent = order.orderId || 'DB-????';
     $('resGreet').textContent = report.greeting || '';
@@ -928,6 +1182,13 @@
     renderReport(report, saju, cards);
     showState('result');
     if (state.step !== 4) goStep(4);
+    try {
+      addRecent({ orderId: order.orderId || 'DB-????', cards: cards, saju: saju, report: report, demo: !!order.demo },
+        (state.info && state.info.phone) || savedPhone());
+    } catch (e) { /* 저장 실패해도 결과 표시는 계속 */ }
+    clearProgress();
+    var backBtn = $('backToStep3from4');
+    if (backBtn) backBtn.textContent = (state.info && state.picks.length === 3) ? '← 입금' : '← 홈';
     window.scrollTo(0, 0);
   }
 
@@ -1089,7 +1350,7 @@
       a.click();
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
-      toast('💾 사주 요약표 저장 완료 (' + Math.round(res.size / 1024) + 'KB · 1080×1920)');
+      toast('사주 요약표 저장 완료 (' + Math.round(res.size / 1024) + 'KB · 1080×1920)');
       $('scbNote').textContent = '저장이 안 됐다면 아래 「공유 / 길게 눌러 저장」을 눌러 이미지를 길게 눌러 저장해 주세요.';
     }).catch(function () { toast('이미지 저장에 실패했어요. 잠시 후 다시 시도해 주세요'); });
   }
@@ -1120,14 +1381,34 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
   }
 
-  /* ── 주문번호 조회 ── */
+  /* ── 지난 풀이 다시 보기 (주문번호 / 휴대폰 번호) ── */
   var lookupScrim = $('lookupScrim'), lookupInput = $('lookupInput'), lookupMsg = $('lookupMsg'), lookupResult = $('lookupResult');
+  var lookupPhoneInput = $('lookupPhoneInput');
+  var tabOrderBtn = $('tabOrder'), tabPhoneBtn = $('tabPhone');
+  var paneOrder = $('lookupPaneOrder'), panePhone = $('lookupPanePhone');
+  var lookupTab = 'order';
+
+  function setLookupTab(tab, keepResult) {
+    lookupTab = tab === 'phone' ? 'phone' : 'order';
+    var isPhone = lookupTab === 'phone';
+    tabOrderBtn.classList.toggle('on', !isPhone); tabOrderBtn.setAttribute('aria-selected', String(!isPhone));
+    tabPhoneBtn.classList.toggle('on', isPhone); tabPhoneBtn.setAttribute('aria-selected', String(isPhone));
+    paneOrder.style.display = isPhone ? 'none' : '';
+    panePhone.style.display = isPhone ? '' : 'none';
+    if (!keepResult) {
+      lookupMsg.textContent = '';
+      lookupResult.classList.remove('show');
+      lookupResult.innerHTML = '';
+    }
+  }
 
   function openLookup(prefill) {
     lookupResult.classList.remove('show');
     lookupResult.innerHTML = '';
     lookupMsg.textContent = '';
     lookupInput.value = prefill || '';
+    lookupPhoneInput.value = formatPhone((state.info && state.info.phone) || savedPhone() || '');
+    setLookupTab('order', true);
     lookupScrim.classList.add('show');
     lookupScrim.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
@@ -1138,6 +1419,7 @@
     lookupScrim.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
     lookupInput.blur();
+    if (lookupPhoneInput) lookupPhoneInput.blur();
   }
   function normalizeOrderId(raw) {
     var v = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
@@ -1150,6 +1432,7 @@
     lookupInput.value = id;
     lookupResult.classList.remove('show');
     lookupResult.innerHTML = '';
+    lookupMsg.textContent = '';
     if (!/^DB-[A-Z0-9]{4}$/.test(id)) {
       lookupMsg.textContent = '주문번호는 DB-XXXX 형식이에요. (예: DB-4821)';
       return;
@@ -1157,11 +1440,12 @@
     lookupMsg.textContent = '조회 중…';
     if (DEMO_MODE) {
       var demoOrd = id === DEMO_ORDER_ID ? loadDemoOrder(id) : null;
+      if (!demoOrd) { var rec = loadRecent().filter(function (e) { return e.orderId === id; })[0]; if (rec) demoOrd = rec.order; }
       if (demoOrd) {
         lookupMsg.textContent = '';
         openOrderFromLookup(demoOrd);
       } else {
-        lookupMsg.textContent = '주문번호를 찾을 수 없어요. 데모 모드에서는 이 브라우저에서 만든 DB-DEMO 주문만 조회돼요.';
+        lookupMsg.textContent = '주문번호를 찾을 수 없어요. 데모 모드에서는 이 브라우저에서 만든 주문만 조회돼요.';
       }
       return;
     }
@@ -1171,22 +1455,149 @@
         openOrderFromLookup({ orderId: res.orderId, cards: res.cards, saju: res.saju, report: res.report, demo: false });
       } else if (res && res.status === 'pending_review') {
         lookupMsg.textContent = '';
-        lookupResult.innerHTML = '<div class="lr-box"><div class="lr-title">⏳ 아직 입금 확인 중이에요 · ' + esc(id) + '</div>' +
+        lookupResult.innerHTML = '<div class="lr-box"><div class="lr-title">아직 입금 확인 중이에요 · ' + esc(id) + '</div>' +
           '<div class="lr-text">' + esc(REASON_TEXT[res.reason] || '담당자가 직접 확인하고 있어요. 보통 5분 안에 처리돼요.') + '<br>잠시 후 다시 조회해 주세요.</div></div>';
         lookupResult.classList.add('show');
       } else if (res && res.status === 'not_found') {
-        lookupMsg.textContent = '주문번호를 찾을 수 없어요. 번호를 다시 확인해 주세요.';
+        var cached = loadRecent().filter(function (e) { return e.orderId === id; })[0];
+        if (cached) { lookupMsg.textContent = ''; openOrderFromLookup(cached.order); }
+        else lookupMsg.textContent = '주문번호를 찾을 수 없어요. 번호를 다시 확인해 주세요.';
       } else {
         lookupMsg.textContent = '조회에 실패했어요. 잠시 후 다시 시도해 주세요.';
       }
     }).catch(function () {
-      lookupMsg.textContent = '인터넷 연결을 확인하고 다시 시도해 주세요.';
+      var cached2 = loadRecent().filter(function (e) { return e.orderId === id; })[0];
+      if (cached2) { lookupMsg.textContent = ''; openOrderFromLookup(cached2.order); }
+      else lookupMsg.textContent = '인터넷 연결을 확인하고 다시 시도해 주세요.';
     });
   }
+
+  /* 이 기기에 저장된(최근 본) 같은 번호의 풀이 */
+  function localOrdersForPhone(digits) {
+    var out = [], seen = {};
+    loadRecent().forEach(function (e) {
+      if (seen[e.orderId]) return;
+      if (e.phone && e.phone === digits && e.order && e.order.report) {
+        seen[e.orderId] = true;
+        out.push({
+          orderId: e.orderId, ts: e.ts || 0, createdAt: '', status: 'completed',
+          concern: (e.order.saju && e.order.saju.topic) || '', product: '', nickname: '',
+          order: e.order, local: true
+        });
+      }
+    });
+    return out;
+  }
+
+  function renderPhoneOrders(list, source, localMap) {
+    list.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+    var html = '<div class="lr-list-title">휴대폰 번호로 찾은 풀이 · ' + list.length + '건' + (source === 'local' ? ' · 이 기기에 저장됨' : '') + '</div>';
+    list.forEach(function (o) {
+      var id = String(o.orderId || '').toUpperCase();
+      var st = String(o.status || 'completed');
+      var isDone = st === 'completed' || st === 'COMPLETED';
+      var isProc = st === 'processing' || st === 'PROCESSING';
+      var label = isDone ? '완료' : (isProc ? '확인 중' : '확인 보류');
+      var meta = [];
+      if (o.createdAt) meta.push(String(o.createdAt).slice(0, 16));
+      if (o.concern) meta.push(o.concern);
+      if (o.product) meta.push(o.product);
+      if (o.nickname) meta.push('@' + o.nickname);
+      var title = o.nickname ? ('@' + o.nickname + '님의 풀이') : (o.concern ? (o.concern + ' 풀이') : '달빛사주방 풀이');
+      html += '<button type="button" class="lr-order" data-order="' + esc(id) + '">' +
+        '<span class="lro-id">' + esc(id) + '</span>' +
+        '<span class="lro-body"><span class="lro-name">' + esc(title) + '</span>' +
+        '<span class="lro-meta">' + esc(meta.join(' · ') || (isDone ? '풀이 완료' : '입금 확인 중')) + '</span></span>' +
+        '<span class="lro-state ' + (isDone ? 'done' : 'wait') + '">' + label + '</span>' +
+        '<span class="lro-arr" aria-hidden="true">›</span></button>';
+    });
+    lookupResult.innerHTML = html;
+    lookupResult.classList.add('show');
+    Array.prototype.forEach.call(lookupResult.querySelectorAll('.lr-order'), function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.dataset.order;
+        var local = localMap && localMap[id];
+        if (local && local.order) { openOrderFromLookup(local.order); return; }
+        if (DEMO_MODE) { lookupMsg.textContent = '이 기기에 저장된 풀이만 열 수 있어요.'; return; }
+        lookupMsg.textContent = '풀이를 불러오는 중…';
+        apiLookup(id).then(function (res) {
+          if (res && res.status === 'completed') {
+            lookupMsg.textContent = '';
+            openOrderFromLookup({ orderId: res.orderId || id, cards: res.cards, saju: res.saju, report: res.report, demo: false });
+          } else if (res && res.status === 'pending_review') {
+            lookupMsg.textContent = '';
+            lookupResult.innerHTML = '<div class="lr-box"><div class="lr-title">아직 입금 확인 중이에요 · ' + esc(id) + '</div>' +
+              '<div class="lr-text">' + esc(REASON_TEXT[res.reason] || '담당자가 직접 확인하고 있어요.') + '<br>잠시 후 다시 조회해 주세요.</div></div>';
+            lookupResult.classList.add('show');
+          } else {
+            lookupMsg.textContent = '아직 풀이를 열 수 없어요. 잠시 후 다시 시도해 주세요.';
+          }
+        }).catch(function () { lookupMsg.textContent = '인터넷 연결을 확인하고 다시 시도해 주세요.'; });
+      });
+    });
+  }
+
+  function doPhoneLookup() {
+    var digits = digitsOnly(lookupPhoneInput.value);
+    lookupPhoneInput.value = formatPhone(digits);
+    lookupResult.classList.remove('show');
+    lookupResult.innerHTML = '';
+    lookupMsg.textContent = '';
+    if (digits.length !== 10 && digits.length !== 11) {
+      lookupMsg.textContent = '휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)';
+      return;
+    }
+    var local = localOrdersForPhone(digits);
+    var localMap = {};
+    local.forEach(function (x) { localMap[x.orderId] = x; });
+    if (DEMO_MODE) {
+      if (!local.length) { lookupMsg.textContent = '이 번호로 이 기기에 저장된 풀이가 없어요.'; return; }
+      renderPhoneOrders(local, 'local', localMap);
+      return;
+    }
+    lookupMsg.textContent = '조회 중…';
+    var url = API + (API.indexOf('?') >= 0 ? '&' : '?') + 'action=lookupByPhone&phone=' + encodeURIComponent(digits) + '&_=' + Date.now();
+    fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' }).then(function (res) { return res.text(); }).then(function (txt) {
+      var data = null;
+      try { data = JSON.parse(txt); } catch (e) { data = null; }
+      lookupMsg.textContent = '';
+      if (!data) {
+        if (local.length) renderPhoneOrders(local, 'local', localMap);
+        else lookupMsg.textContent = '조회 결과를 읽지 못했어요. 잠시 후 다시 시도해 주세요.';
+        return;
+      }
+      if (data.status === 'ok' && Array.isArray(data.orders)) {
+        var merged = [];
+        data.orders.forEach(function (o) {
+          if (!o || !o.orderId) return;
+          var id = String(o.orderId).toUpperCase();
+          var l = localMap[id];
+          merged.push({
+            orderId: id, ts: Date.parse(o.createdAt || '') || (l && l.ts) || 0, createdAt: o.createdAt || '',
+            status: o.status || 'completed', concern: o.concern || '', product: o.product || '', nickname: o.nickname || '',
+            order: l ? l.order : null, local: !!l
+          });
+        });
+        local.forEach(function (l) { if (!merged.some(function (m) { return m.orderId === l.orderId; })) merged.push(l); });
+        if (!merged.length) { lookupMsg.textContent = '이 번호로 찾은 풀이가 없어요.'; return; }
+        renderPhoneOrders(merged, 'server', localMap);
+      } else if (data.status === 'error' && data.reason === 'bad_request') {
+        lookupMsg.textContent = '휴대폰 번호 형식이 올바르지 않아요. (숫자 10~11자리)';
+      } else {
+        if (local.length) renderPhoneOrders(local, 'local', localMap);
+        else lookupMsg.textContent = '조회에 실패했어요. 잠시 후 다시 시도해 주세요.';
+      }
+    }).catch(function () {
+      lookupMsg.textContent = '';
+      if (local.length) renderPhoneOrders(local, 'local', localMap);
+      else lookupMsg.textContent = '인터넷 연결을 확인하고 다시 시도해 주세요.';
+    });
+  }
+
   function openOrderFromLookup(order) {
     closeLookup();
     renderResult(order);
-    toast('🔎 주문번호로 풀이를 다시 열었어요');
+    toast('지난 풀이 ' + (order.orderId || '') + ' 를 다시 열었어요');
   }
 
   /* ══════════════════════════════════════════════════════════════════════
@@ -1223,10 +1634,23 @@
     if (state.picks.length < 3) return;
     goStep(2);
   });
-  resetBtn.addEventListener('click', function () { resetDeck({ scroll: true, toast: '🌙 카드를 새로 섞었어요' }); });
-  shuffleBtn.addEventListener('click', function () { resetDeck({ scroll: false, toast: '🔀 카드를 다시 섞었어요' }); });
+  resetBtn.addEventListener('click', function () { resetDeck({ scroll: true, toast: '카드를 새로 섞었어요' }); });
+  shuffleBtn.addEventListener('click', function () { resetDeck({ scroll: false, toast: '카드를 다시 섞었어요' }); });
   $('backToStep1').addEventListener('click', function () { goStep(1); });
   $('openLookupFromStep1').addEventListener('click', function () { openLookup(''); });
+  if ($('recentResumeBtn')) $('recentResumeBtn').addEventListener('click', openRecentLatest);
+  if ($('resumeContinue')) $('resumeContinue').addEventListener('click', function () {
+    hideResumePrompt();
+    var p = resumeCandidate; resumeCandidate = null;
+    if (p) applyProgress(p);
+  });
+  if ($('resumeDiscard')) $('resumeDiscard').addEventListener('click', function () {
+    hideResumePrompt();
+    resumeCandidate = null;
+    clearProgress();
+    resetDeck({ scroll: false });
+    toast('카드를 새로 뽑아볼게요');
+  });
 
   /* 2단계 */
   calSolarBtn.addEventListener('click', function () { setCalendar('solar'); });
@@ -1240,12 +1664,27 @@
     b.addEventListener('click', function () { setTopic(b.dataset.topic); });
   });
   Array.prototype.forEach.call(document.querySelectorAll('input[name="product"]'), function (r) {
-    r.addEventListener('change', function () { if (r.checked) setProduct(r.value); });
+    r.addEventListener('change', function () { if (r.checked) { setProduct(r.value); saveProgress(); } });
   });
   [nicknameEl, birthEl, birthTimeEl, questionEl].forEach(function (inp) {
     inp.addEventListener('input', schedulePreview);
     inp.addEventListener('change', function () { inp.classList.remove('invalid'); flagCard(inp, false); schedulePreview(); });
   });
+  if (phoneEl) {
+    phoneEl.addEventListener('input', function () {
+      var d = digitsOnly(phoneEl.value).slice(0, 11);
+      phoneEl.value = formatPhone(d);
+      phoneEl.classList.remove('invalid'); flagCard(phoneEl, false);
+      if (d.length >= 10) safeSet(LS_PHONE, d);
+      clearTimeout(phoneEl._t);
+      phoneEl._t = setTimeout(saveProgress, 150);
+    });
+    phoneEl.addEventListener('blur', function () {
+      var d = digitsOnly(phoneEl.value).slice(0, 11);
+      phoneEl.value = formatPhone(d);
+      if (d.length >= 10) safeSet(LS_PHONE, d);
+    });
+  }
   $('toStep3').addEventListener('click', function () {
     if (validateInfo()) goStep(3);
   });
@@ -1276,7 +1715,8 @@
   $('backToStep3from4').addEventListener('click', function () {
     if (state.busy) { toast('입금 확인 중이에요. 잠시만 기다려 주세요'); return; }
     stopLoadingSim();
-    goStep(3);
+    if (state.info && state.saju && state.picks.length === 3) goStep(3);
+    else restartAll();
   });
 
   /* 4단계 */
@@ -1288,7 +1728,7 @@
   $('orderCopy').addEventListener('click', function () {
     if (!state.currentOrder) return;
     copyText(state.currentOrder.orderId).then(function (ok) {
-      toast(ok ? ('📋 주문번호 ' + state.currentOrder.orderId + ' 복사됨! 다시 볼 때 입력하세요') : ('주문번호: ' + state.currentOrder.orderId), 2600);
+      toast(ok ? ('주문번호 ' + state.currentOrder.orderId + ' 복사됨! 다시 볼 때 입력하세요') : ('주문번호: ' + state.currentOrder.orderId), 2600);
     });
   });
   $('openLookupFromResult').addEventListener('click', function () { openLookup(state.currentOrder ? state.currentOrder.orderId : ''); });
@@ -1300,6 +1740,15 @@
   $('lookupSubmit').addEventListener('click', doLookup);
   lookupInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doLookup(); } });
   lookupInput.addEventListener('input', function () { lookupMsg.textContent = ''; });
+  tabOrderBtn.addEventListener('click', function () { setLookupTab('order'); setTimeout(function () { try { lookupInput.focus(); } catch (e) {} }, 60); });
+  tabPhoneBtn.addEventListener('click', function () { setLookupTab('phone'); setTimeout(function () { try { lookupPhoneInput.focus(); } catch (e) {} }, 60); });
+  $('lookupPhoneSubmit').addEventListener('click', doPhoneLookup);
+  lookupPhoneInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doPhoneLookup(); } });
+  lookupPhoneInput.addEventListener('input', function () {
+    var d = digitsOnly(lookupPhoneInput.value).slice(0, 11);
+    lookupPhoneInput.value = formatPhone(d);
+    lookupMsg.textContent = '';
+  });
   $('lookupClose').addEventListener('click', closeLookup);
   lookupScrim.addEventListener('click', function (e) { if (e.target === lookupScrim) closeLookup(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && lookupScrim.classList.contains('show')) closeLookup(); });
@@ -1310,6 +1759,7 @@
     clearCapture();
     // 폼 초기화
     nicknameEl.value = ''; birthEl.value = ''; birthTimeEl.value = ''; questionEl.value = '';
+    if (phoneEl) { phoneEl.value = savedPhone() ? formatPhone(savedPhone()) : ''; markInvalid(phoneEl, false); flagCard(phoneEl, false); }
     setTimeUnknown(true);
     setCalendar('solar');
     setGender(''); setTopic(''); setProduct('1500');
@@ -1355,6 +1805,12 @@
   spreadDeck();
   setProduct('1500');
 
+  /* 기억해 둔 휴대폰 번호 복원 · 최근 본 풀이 배너 · 이어하기 확인 */
+  if (savedPhone() && phoneEl) phoneEl.value = formatPhone(savedPhone());
+  renderRecentBanner();
+  resumeCandidate = loadProgress();
+  if (resumeCandidate) showResumePrompt(resumeCandidate);
+
   /* 테스트/디버그용 (외부에서 읽지 않음) */
   window.__dalbit = {
     DECK: DECK, POS: POS, FAN: FAN, API_ENDPOINT: API, DEMO_MODE: DEMO_MODE,
@@ -1363,6 +1819,16 @@
     computeSaju: function (info) { return Saju.computeSaju(info); },
     buildDemoReport: buildDemoReport,
     renderResult: renderResult,
-    goStep: goStep
+    goStep: goStep,
+    getProgress: loadProgress,
+    getRecent: loadRecent,
+    addRecent: addRecent,
+    openRecentLatest: openRecentLatest,
+    formatPhone: formatPhone,
+    applyProgress: applyProgress,
+    clearProgress: clearProgress,
+    openLookup: openLookup,
+    setLookupTab: setLookupTab,
+    doPhoneLookup: doPhoneLookup
   };
 })();

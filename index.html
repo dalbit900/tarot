@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0F172A">
+<meta name="theme-color" content="#070910">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
@@ -12,7 +12,10 @@
 <meta property="og:title" content="🌙 달빛사주방 · 타로 3카드 × 사주 실시간 풀이">
 <meta property="og:description" content="타로 3장 뽑기 → 정보 입력 → 입금 캡처 → 그 자리에서 바로 초정밀 사주·타로 풀이 오픈! 1회 1,500원 / 3회권 3,000원 (+1회 무료)">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Crect width='60' height='60' rx='13' fill='%230F172A'/%3E%3Cpath d='M29.79 15 A17 17 0 1 0 45.12 39.77 A15 15 0 0 1 29.79 15 Z' fill='%23FDE68A'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Crect width='60' height='60' rx='13' fill='%23070910'/%3E%3Cpath d='M29.79 15 A17 17 0 1 0 45.12 39.77 A15 15 0 0 1 29.79 15 Z' fill='%23F5C76B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@400;500;600;700;900&family=Song+Myung&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -31,38 +34,69 @@
     <symbol id="ico-spark" viewBox="0 0 24 24">
       <path d="M12 3 C12.6 8.5 15.5 11.4 21 12 C15.5 12.6 12.6 15.5 12 21 C11.4 15.5 8.5 12.6 3 12 C8.5 11.4 11.4 8.5 12 3 Z" fill="currentColor"/>
     </symbol>
+    <symbol id="sealMoon" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>
+      <circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width=".6" opacity=".45" stroke-dasharray="1 3"/>
+      <path d="M33.5 16 A16 16 0 1 0 47.6 39.6 A13.6 13.6 0 0 1 33.5 16 Z" fill="currentColor"/>
+      <path d="M46 15 l1.4 3.3 3.3 1.4 -3.3 1.4 -1.4 3.3 -1.4 -3.3 -3.3 -1.4 3.3 -1.4 z" fill="currentColor"/>
+    </symbol>
   </defs>
 </svg>
 
 <div id="stars" aria-hidden="true"></div>
+<div id="embers" aria-hidden="true"></div>
+<div id="hanji" aria-hidden="true"></div>
+<div id="skyAura" aria-hidden="true"></div>
 
 <!-- ═══════════════════ 1단계 · 타로 3장 뽑기 ═══════════════════ -->
 <section class="page active" id="page1" data-step="1">
+
+  <!-- 최근 본 풀이 바로 이어보기 배너 -->
+  <div class="recent-wrap">
+    <button type="button" class="recent-banner" id="recentResumeBtn" hidden aria-label="최근 본 풀이 바로 이어보기">
+      <span class="rb-glow" aria-hidden="true"></span>
+      <span class="rb-txt">
+        <span class="rb-kicker">✨ 최근 본 풀이 바로 이어보기</span>
+        <span class="rb-sub">지난번에 보신 풀이가 여기 그대로 남아 있어요</span>
+      </span>
+      <span class="rb-id" id="recentOrderId">DB-0000</span>
+      <span class="rb-arr" aria-hidden="true">›</span>
+    </button>
+  </div>
+
   <header class="hero">
-    <div class="moon-wrap">
-      <svg class="moon-svg" viewBox="0 0 60 60" aria-hidden="true"><use href="#moonMark"/></svg>
+    <div class="signboard">
+      <span class="sign-orn tl" aria-hidden="true"></span>
+      <span class="sign-orn tr" aria-hidden="true"></span>
+      <span class="sign-orn bl" aria-hidden="true"></span>
+      <span class="sign-orn br" aria-hidden="true"></span>
+      <div class="moon-wrap">
+        <svg class="moon-svg" viewBox="0 0 60 60" aria-hidden="true"><use href="#moonMark"/></svg>
+      </div>
+      <div class="sign-kicker" aria-hidden="true">月 下 辭 說 房</div>
+      <h1>달빛사주방</h1>
+      <div class="rule" aria-hidden="true"><span class="rule-line"></span><span class="rule-gem">✦</span><span class="rule-line"></span></div>
+      <div class="sub-logo">타로 三枝 × 四柱 命理</div>
     </div>
-    <h1>달빛사주방</h1>
-    <div class="sub-logo">타로 3카드 × 사주 풀이</div>
     <div class="badges">
-      <span class="badge">💸 1회 1,500원</span>
-      <span class="badge free">🎁 3회권 3,000원 (+1회 무료 = 총 4회)</span>
+      <span class="badge">1회 1,500원</span>
+      <span class="badge free">3회권 3,000원 · +1회 무료</span>
     </div>
     <p class="lead">손끝이 끌리는 카드 3장을 고른 뒤 정보와 입금 캡처를 올려주세요.<br>그 자리에서 <b>사주 요약표 카드 + 초정밀 풀이</b>가 바로 열려요.</p>
     <div class="steps" aria-hidden="true">
-      <span><b>①</b> 카드 3장</span><span class="arr">›</span>
-      <span><b>②</b> 정보 입력</span><span class="arr">›</span>
-      <span><b>③</b> 입금·캡처</span><span class="arr">›</span>
-      <span><b>④</b> 실시간 풀이</span>
+      <span><b>一</b> 카드 3장</span><span class="arr">·</span>
+      <span><b>二</b> 정보 입력</span><span class="arr">·</span>
+      <span><b>三</b> 입금·캡처</span><span class="arr">·</span>
+      <span><b>四</b> 실시간 풀이</span>
     </div>
-    <div class="lookup-entry"><button type="button" class="chip-btn" id="openLookupFromStep1">🔎 주문번호로 다시 보기</button></div>
+    <div class="lookup-entry"><button type="button" class="chip-btn" id="openLookupFromStep1">지난 풀이 다시 보기</button></div>
   </header>
 
   <section class="stage" id="stage" aria-label="뽑은 카드 3장">
     <div class="stage-inner">
       <div class="slots">
         <div class="slot" data-i="0">
-          <div class="slot-h"><span class="slot-badge">1</span><span>과거</span></div>
+          <div class="slot-h"><span class="slot-badge">一</span><span>과거</span></div>
           <div class="slot-card">
             <div class="slot-inner">
               <div class="slot-face slot-back">
@@ -75,7 +109,7 @@
           </div>
         </div>
         <div class="slot" data-i="1">
-          <div class="slot-h"><span class="slot-badge">2</span><span>현재</span></div>
+          <div class="slot-h"><span class="slot-badge">二</span><span>현재</span></div>
           <div class="slot-card">
             <div class="slot-inner">
               <div class="slot-face slot-back">
@@ -88,7 +122,7 @@
           </div>
         </div>
         <div class="slot" data-i="2">
-          <div class="slot-h"><span class="slot-badge">3</span><span>앞으로</span></div>
+          <div class="slot-h"><span class="slot-badge">三</span><span>앞으로</span></div>
           <div class="slot-card">
             <div class="slot-inner">
               <div class="slot-face slot-back">
@@ -111,15 +145,21 @@
       <div class="deck-title"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-spark"/></svg>78장의 카드</div>
       <div class="deck-sub">촤르르 펼쳐진 부채에서 3장</div>
     </div>
-    <div class="fan-scroller" id="fanScroller" aria-label="타로 카드 78장 부채">
-      <div class="fan-track" id="fanTrack" role="group" aria-label="타로 카드 78장 뒷면"></div>
+    <div class="velvet-mat">
+      <span class="mat-orn tl" aria-hidden="true"></span>
+      <span class="mat-orn tr" aria-hidden="true"></span>
+      <span class="mat-orn bl" aria-hidden="true"></span>
+      <span class="mat-orn br" aria-hidden="true"></span>
+      <div class="fan-scroller" id="fanScroller" aria-label="타로 카드 78장 부채">
+        <div class="fan-track" id="fanTrack" role="group" aria-label="타로 카드 78장 뒷면"></div>
+      </div>
     </div>
     <div class="fan-hint" aria-hidden="true"><span class="arr">◀</span><span>좌우로 밀며 끌리는 카드를 골라보세요</span><span class="arr r">▶</span></div>
     <p class="note">카드는 <b>1번 ~ 78번</b> · 메이저 22장 + 완드·컵·소드·펜타클 각 14장<br>뽑은 번호 3개가 그대로 타로 결과가 돼요.</p>
   </main>
 
   <footer class="site-foot">
-    <b>@dalbit1900</b> · 🌙 달빛사주방<br>
+    <b>@dalbit1900</b> · ☾ 달빛사주방<br>
     <span class="disc">이 페이지는 재미·참고용 운세 콘텐츠이며, 의료·법률·투자 결정의 근거가 되지 않습니다.</span>
   </footer>
 
@@ -127,8 +167,8 @@
     <div class="cta-inner">
       <button type="button" id="toInfoBtn" disabled>카드를 3장 뽑아주세요 (0 / 3)</button>
       <div class="cta-sub">
-        <button type="button" class="chip-btn" id="shuffleBtn">🔀 셔플하기</button>
-        <button type="button" class="chip-btn" id="resetBtn">↺ 다시 뽑기</button>
+        <button type="button" class="chip-btn" id="shuffleBtn">카드 섞기</button>
+        <button type="button" class="chip-btn" id="resetBtn">다시 뽑기</button>
       </div>
     </div>
   </div>
@@ -140,28 +180,37 @@
     <button type="button" class="topbar-back" id="backToStep1">← 카드</button>
     <div class="step-dots" aria-hidden="true">
       <span class="sd done"><i>✓</i>타로</span><span class="sep">›</span>
-      <span class="sd on"><i>2</i>정보</span><span class="sep">›</span>
-      <span class="sd"><i>3</i>입금</span><span class="sep">›</span>
-      <span class="sd"><i>4</i>풀이</span>
+      <span class="sd on"><i>二</i>정보</span><span class="sep">›</span>
+      <span class="sd"><i>三</i>입금</span><span class="sep">›</span>
+      <span class="sd"><i>四</i>풀이</span>
     </div>
     <span class="topbar-title">2 / 4</span>
   </div>
 
   <div class="wrap">
+    <div class="page-kicker" aria-hidden="true">命 — 여쭙는 곳</div>
     <h2 class="page-h">사주 정보 입력</h2>
+    <div class="title-rule" aria-hidden="true"><span></span>✦<span></span></div>
     <p class="page-sub">정확한 풀이를 위해 <b>생년월일·시간·성별</b>을 알려주세요.<br>입력 즉시 사주 원국을 계산해 미리 보여드려요.</p>
 
     <div class="picked-strip" id="pickedStrip2" aria-label="뽑은 카드 3장"></div>
 
     <form id="infoForm" novalidate autocomplete="off">
       <div class="form-card">
-        <div class="fc-title"><span class="ico">🏷️</span>호칭 <span class="opt">선택</span></div>
+        <div class="fc-title"><span class="ico seal">呼</span>호칭 <span class="opt">선택</span></div>
         <input class="field" id="nickname" type="text" maxlength="12" placeholder="결과지에서 불러드릴 닉네임 (예: 도토리)" aria-label="닉네임">
         <p class="fc-hint">비워두면 <b>@신청자님</b>으로 호명해 드려요.</p>
       </div>
 
       <div class="form-card">
-        <div class="fc-title"><span class="ico">🎂</span>생년월일 · 태어난 시간 <span class="req">필수</span></div>
+        <div class="fc-title"><span class="ico seal">連</span>휴대폰 번호 <span class="opt">선택 · 권장</span></div>
+        <input class="field" id="phone" type="tel" maxlength="13" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" aria-label="휴대폰 번호">
+        <p class="fc-hint">나중에 <b>번호만으로 지난 풀이를 다시 볼 수 있어요.</b></p>
+        <p class="privacy-line">개인정보(전화번호)는 결과 다시 보기 용도로만 사용됩니다.</p>
+      </div>
+
+      <div class="form-card">
+        <div class="fc-title"><span class="ico seal">生</span>생년월일 · 태어난 시간 <span class="req">필수</span></div>
         <div class="row2">
           <input class="field" id="birth" type="date" min="1900-01-01" max="2030-12-31" aria-label="생년월일">
           <div class="time-row">
@@ -175,10 +224,10 @@
       </div>
 
       <div class="form-card">
-        <div class="fc-title"><span class="ico">🗓️</span>양력 / 음력 <span class="req">필수</span></div>
+        <div class="fc-title"><span class="ico seal">曆</span>양력 / 음력 <span class="req">필수</span></div>
         <div class="seg" role="group" aria-label="양력 음력 선택">
-          <button type="button" class="on" id="calSolar" data-cal="solar" aria-pressed="true">☀️ 양력<small>기본</small></button>
-          <button type="button" id="calLunar" data-cal="lunar" aria-pressed="false">🌙 음력<small>음력 생일</small></button>
+          <button type="button" class="on" id="calSolar" data-cal="solar" aria-pressed="true"><b class="seg-han">陽</b>양력<small>기본</small></button>
+          <button type="button" id="calLunar" data-cal="lunar" aria-pressed="false"><b class="seg-han">陰</b>음력<small>음력 생일</small></button>
         </div>
         <div class="leap-row" id="leapRow">
           <label class="chk" id="leapLbl"><input type="checkbox" id="leap"> 음력 윤달이에요</label>
@@ -186,16 +235,16 @@
       </div>
 
       <div class="form-card">
-        <div class="fc-title"><span class="ico">🧑</span>성별 <span class="req">필수</span></div>
+        <div class="fc-title"><span class="ico seal">性</span>성별 <span class="req">필수</span></div>
         <div class="seg" role="group" aria-label="성별 선택" id="genderSeg">
-          <button type="button" data-gender="남" aria-pressed="false">남성</button>
-          <button type="button" data-gender="여" aria-pressed="false">여성</button>
-          <button type="button" data-gender="기타" aria-pressed="false">기타</button>
+          <button type="button" data-gender="남" aria-pressed="false"><b class="seg-han">男</b>남성</button>
+          <button type="button" data-gender="여" aria-pressed="false"><b class="seg-han">女</b>여성</button>
+          <button type="button" data-gender="기타" aria-pressed="false"><b class="seg-han">和</b>기타</button>
         </div>
       </div>
 
       <div class="form-card">
-        <div class="fc-title"><span class="ico">💭</span>고민 주제 <span class="req">필수</span></div>
+        <div class="fc-title"><span class="ico seal">問</span>고민 주제 <span class="req">필수</span></div>
         <div class="topic-grid" id="topicGrid" role="group" aria-label="고민 주제 선택">
           <button type="button" class="topic-chip" data-topic="연애운">연애운</button>
           <button type="button" class="topic-chip" data-topic="재물운">재물운</button>
@@ -213,7 +262,7 @@
       </div>
 
       <div class="form-card">
-        <div class="fc-title"><span class="ico">💳</span>이용 상품 <span class="req">필수</span></div>
+        <div class="fc-title"><span class="ico seal">券</span>이용 상품 <span class="req">필수</span></div>
         <div class="prod-grid" role="radiogroup" aria-label="상품 선택">
           <label class="prod-card on" id="prod1500">
             <input type="radio" name="product" value="1500" checked>
@@ -228,7 +277,7 @@
             <span class="pc-name">3회권</span>
             <span class="pc-price">3,000원</span>
             <span class="pc-sub">3회 + 1회 무료</span>
-            <span class="pc-gift">🎁 총 4회 · 1회당 750원</span>
+            <span class="pc-gift">총 4회 · 1회당 750원</span>
           </label>
         </div>
       </div>
@@ -236,7 +285,7 @@
 
     <div class="preview" id="sajuPreview" aria-live="polite">
       <div class="pv-head">
-        <span class="pv-title">🔮 실시간 사주 원국 미리보기</span>
+        <span class="pv-title"><span class="ico seal sm">命</span>실시간 사주 원국 미리보기</span>
         <span class="pv-day" id="pvDay"></span>
       </div>
       <div class="pv-grid" id="pvGrid"></div>
@@ -256,20 +305,22 @@
     <div class="step-dots" aria-hidden="true">
       <span class="sd done"><i>✓</i>타로</span><span class="sep">›</span>
       <span class="sd done"><i>✓</i>정보</span><span class="sep">›</span>
-      <span class="sd on"><i>3</i>입금</span><span class="sep">›</span>
-      <span class="sd"><i>4</i>풀이</span>
+      <span class="sd on"><i>三</i>입금</span><span class="sep">›</span>
+      <span class="sd"><i>四</i>풀이</span>
     </div>
     <span class="topbar-title">3 / 4</span>
   </div>
 
   <div class="wrap">
+    <div class="page-kicker" aria-hidden="true">奉 — 정성을 담는 곳</div>
     <h2 class="page-h">입금 &amp; 캡처 업로드</h2>
+    <div class="title-rule" aria-hidden="true"><span></span>✦<span></span></div>
     <p class="page-sub">아래 계좌로 <b>금액을 입금</b>하고, 송금 완료 <b>캡처 사진</b>을 올려주세요.<br>AI가 입금 내역을 확인하고 바로 풀이를 시작해요.</p>
 
-    <div class="demo-notice" id="demoNotice">🧪 <b>데모 모드</b> — 지금은 실시간 풀이 서버(API_ENDPOINT)가 아직 연결되지 않아 실제 결제 없이 화면을 미리 볼 수 있어요. 연결 후에는 실제 입금 확인이 자동 진행돼요.</div>
+    <div class="demo-notice" id="demoNotice"><b>데모 모드</b> — 지금은 실시간 풀이 서버(API_ENDPOINT)가 아직 연결되지 않아 실제 결제 없이 화면을 미리 볼 수 있어요. 연결 후에는 실제 입금 확인이 자동 진행돼요.</div>
 
     <div class="summary-card">
-      <div class="fc-title" style="margin-bottom:6px;"><span class="ico">🎴</span>뽑은 카드 3장</div>
+      <div class="fc-title" style="margin-bottom:6px;"><span class="ico seal">枝</span>뽑은 카드 3장</div>
       <div class="picked-strip" id="pickedStrip3" style="margin:2px 0 4px;"></div>
       <div class="sum-info" id="sumInfo"></div>
     </div>
@@ -280,12 +331,12 @@
     </div>
 
     <div class="summary-card">
-      <div class="fc-title" style="margin-bottom:8px;"><span class="ico">🏦</span>입금 계좌 · 송금 <span class="opt">둘 중 편한 방법으로</span></div>
+      <div class="fc-title" style="margin-bottom:8px;"><span class="ico seal">金</span>입금 계좌 · 송금 <span class="opt">둘 중 편한 방법으로</span></div>
       <button type="button" class="acct-btn" id="acctCopy" aria-label="토스뱅크 1001-9152-6392 (예금주 김*혁) 계좌번호 복사">
-        <span class="acct-ico" aria-hidden="true">🏦</span>
+        <span class="acct-ico" aria-hidden="true">T</span>
         <span class="acct-txt">
           <span class="acct-label">토스뱅크 · 계좌번호 (탭하면 복사)</span>
-          <span class="acct-num">1001-9152-6392 (예금주 김*혁)</span>
+          <span class="acct-num">1001-9152-6392<em class="acct-holder">예금주 김*혁</em></span>
         </span>
         <span class="acct-copy" id="acctCopyLabel" aria-hidden="true">복사</span>
       </button>
@@ -301,11 +352,11 @@
     </div>
 
     <div class="summary-card">
-      <div class="fc-title" style="margin-bottom:8px;"><span class="ico">📸</span>입금 캡처 사진 <span class="req">필수</span></div>
+      <div class="fc-title" style="margin-bottom:8px;"><span class="ico seal">證</span>입금 캡처 사진 <span class="req">필수</span></div>
       <div class="upload-zone" id="uploadZone">
         <input type="file" id="captureInput" accept="image/*" aria-label="입금 캡처 사진 선택">
         <div class="upload-idle">
-          <button type="button" class="upload-btn" id="uploadChoose">📸 입금 캡처 사진 선택 / 촬영</button>
+          <button type="button" class="upload-btn" id="uploadChoose">입금 캡처 사진 선택 / 촬영</button>
           <p class="upload-note">송금 완료 화면의 <b>받는 분·금액</b>(계좌이체는 <b>계좌</b>도)이 모두 보이게 캡처해 주세요.<br>사진은 자동으로 900px 이하 JPEG로 압축돼요.</p>
         </div>
         <div class="cap-preview" id="capPreview">
@@ -334,46 +385,194 @@
       <span class="sd done"><i>✓</i>타로</span><span class="sep">›</span>
       <span class="sd done"><i>✓</i>정보</span><span class="sep">›</span>
       <span class="sd done"><i>✓</i>입금</span><span class="sep">›</span>
-      <span class="sd on"><i>4</i>풀이</span>
+      <span class="sd on"><i>四</i>풀이</span>
     </div>
     <span class="topbar-title">4 / 4</span>
   </div>
 
   <div class="wrap">
-    <!-- 로딩 -->
+    <!-- 로딩 : 점술가의 몰입형 연출 -->
     <div id="stateLoading">
-      <div class="loading-wrap">
-        <svg class="loading-moon" viewBox="0 0 60 60" aria-hidden="true"><use href="#moonMark"/></svg>
-        <h2 class="loading-title">🌙 달빛이 풀이를 준비하고 있어요</h2>
-        <p class="loading-sub">이 화면을 닫지 말고 잠시만 기다려 주세요…</p>
-        <div class="load-steps">
-          <div class="load-step active" data-load="1">
-            <span class="ls-ico">1</span>
-            <span>입금 내역 확인 중<span class="ls-sub">받는 분 · 계좌 · 금액 · 조작 여부 AI 검증</span></span>
-          </div>
-          <div class="load-step" data-load="2">
-            <span class="ls-ico">2</span>
-            <span>사주 원국 계산 중<span class="ls-sub">년·월·일·시주 · 십성 · 오행 분포</span></span>
-          </div>
-          <div class="load-step" data-load="3">
-            <span class="ls-ico">3</span>
-            <span>타로 3장 해석 중<span class="ls-sub">사주 × 타로 초정밀 리포트 집필</span></span>
-          </div>
+      <div class="oracle-loading" aria-live="polite">
+        <div class="oracle-kicker">달빛사주방 · 審 命</div>
+        <h2 class="oracle-title">달빛 아래, 점괘를 펼치는 중</h2>
+
+        <div class="oracle-stage" aria-hidden="true">
+          <div class="oracle-aura"></div>
+
+          <!-- 천간·지지 회전 링 -->
+          <svg class="oracle-rings" viewBox="0 0 340 340" aria-hidden="true">
+            <defs>
+              <path id="ringOuterPath" d="M170 12 a158 158 0 1 1 -0.1 0"/>
+              <path id="ringInnerPath" d="M170 36 a134 134 0 1 1 -0.1 0"/>
+            </defs>
+            <circle class="ring-line" cx="170" cy="170" r="158"/>
+            <circle class="ring-line inner" cx="170" cy="170" r="134"/>
+            <g class="ring-rot outer">
+              <text class="ring-text"><textPath href="#ringOuterPath" startOffset="0" textLength="930" lengthAdjust="spacing">子 丑 寅 卯 辰 巳 午 未 申 酉 戌 亥</textPath></text>
+            </g>
+            <g class="ring-rot inner rev">
+              <text class="ring-text small"><textPath href="#ringInnerPath" startOffset="0" textLength="788" lengthAdjust="spacing">甲 乙 丙 丁 戊 己 庚 辛 壬 癸</textPath></text>
+            </g>
+          </svg>
+
+          <!-- 금빛 달 · 갓과 도포를 두른 점술가 · 수정구 · 촛불 · 향연기 -->
+          <svg class="oracle-scene" viewBox="0 0 340 340" aria-hidden="true">
+            <defs>
+              <radialGradient id="orbGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fffaf0"/>
+                <stop offset="28%" stop-color="#f7d58d"/>
+                <stop offset="62%" stop-color="#c48f3c" stop-opacity=".55"/>
+                <stop offset="100%" stop-color="#c48f3c" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="moonDisc" cx="42%" cy="38%" r="68%">
+                <stop offset="0%" stop-color="#fff4d6"/>
+                <stop offset="55%" stop-color="#f2cf8b"/>
+                <stop offset="100%" stop-color="#c9973f"/>
+              </radialGradient>
+              <linearGradient id="robeGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#242035"/>
+                <stop offset="55%" stop-color="#100f1c"/>
+                <stop offset="100%" stop-color="#07070e"/>
+              </linearGradient>
+              <linearGradient id="candleGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff0cf"/>
+                <stop offset="100%" stop-color="#d9ad63"/>
+              </linearGradient>
+              <radialGradient id="flameGrad" cx="50%" cy="65%" r="60%">
+                <stop offset="0%" stop-color="#fffbe8"/>
+                <stop offset="45%" stop-color="#ffd978"/>
+                <stop offset="100%" stop-color="#e8973a" stop-opacity=".15"/>
+              </radialGradient>
+              <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="6" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <filter id="blurSmoke" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur stdDeviation="1.3"/>
+              </filter>
+            </defs>
+
+            <!-- full moon -->
+            <circle class="moon-halo" cx="170" cy="168" r="114"/>
+            <circle cx="170" cy="168" r="100" fill="url(#moonDisc)" opacity=".95"/>
+            <g class="moon-craters" opacity=".2" fill="#8a5f22">
+              <circle cx="138" cy="132" r="11"/><circle cx="196" cy="118" r="7"/><circle cx="212" cy="162" r="13"/>
+              <circle cx="150" cy="200" r="8"/><circle cx="114" cy="172" r="6"/>
+            </g>
+            <circle cx="170" cy="168" r="100" fill="none" stroke="#f7dca0" stroke-opacity=".5" stroke-width=".8" stroke-dasharray="1 5"/>
+
+            <!-- seated seer -->
+            <g class="seer">
+              <path d="M116 256 C120 224 136 198 154 188 C162 183 178 183 186 188 C204 198 220 224 224 256 Z" fill="url(#robeGrad)" stroke="#e4b96f" stroke-opacity=".45" stroke-width=".9"/>
+              <path d="M158 188 L170 226 L182 188" fill="none" stroke="#f5c76b" stroke-opacity=".52" stroke-width=".9"/>
+              <path d="M143 210 C148 226 153 238 158 250" fill="none" stroke="#f5c76b" stroke-opacity=".18" stroke-width=".8"/>
+              <path d="M197 210 C192 226 187 238 182 250" fill="none" stroke="#f5c76b" stroke-opacity=".18" stroke-width=".8"/>
+              <circle cx="170" cy="158" r="15" fill="#0d0d18" stroke="#e4b96f" stroke-opacity=".4" stroke-width=".8"/>
+              <!-- gat -->
+              <ellipse cx="170" cy="146" rx="50" ry="8.5" fill="#0b0b15" stroke="#f5c76b" stroke-opacity=".58" stroke-width=".9"/>
+              <path d="M153 146 C154 132 159 124 170 122 C181 124 186 132 187 146 Z" fill="#11111f" stroke="#f5c76b" stroke-opacity=".5" stroke-width=".9"/>
+              <path d="M155 143.5 H185" stroke="#f5c76b" stroke-opacity=".55" stroke-width="1"/>
+              <!-- sleeves & hands -->
+              <path d="M139 212 C142 224 150 232 160 233" fill="none" stroke="#1c1a2c" stroke-width="8" stroke-linecap="round"/>
+              <path d="M201 212 C198 224 190 232 180 233" fill="none" stroke="#1c1a2c" stroke-width="8" stroke-linecap="round"/>
+              <path d="M139 212 C142 224 150 232 160 233" fill="none" stroke="#f5c76b" stroke-opacity=".25" stroke-width="1"/>
+              <path d="M201 212 C198 224 190 232 180 233" fill="none" stroke="#f5c76b" stroke-opacity=".25" stroke-width="1"/>
+              <circle cx="160" cy="233" r="4" fill="#0d0d18" stroke="#f5c76b" stroke-opacity=".45" stroke-width=".7"/>
+              <circle cx="180" cy="233" r="4" fill="#0d0d18" stroke="#f5c76b" stroke-opacity=".45" stroke-width=".7"/>
+            </g>
+
+            <!-- altar -->
+            <g class="altar">
+              <path d="M96 252 Q170 244 244 252 L238 268 Q170 262 102 268 Z" fill="#15101a" stroke="#d4a14b" stroke-opacity=".55" stroke-width=".9"/>
+              <path d="M104 258 Q170 251 236 258" fill="none" stroke="#f5c76b" stroke-opacity=".28" stroke-width=".8"/>
+            </g>
+
+            <!-- crystal orb -->
+            <g class="orb">
+              <circle class="orb-glow" cx="170" cy="232" r="30" fill="url(#orbGlow)" opacity=".85"/>
+              <circle cx="170" cy="229" r="18" fill="url(#orbGlow)" stroke="#f7e3b0" stroke-opacity=".55" stroke-width=".8"/>
+              <g class="orb-swirl" fill="none" stroke="#fff8e6" stroke-opacity=".6" stroke-width="1">
+                <path d="M158 226 C162 218 178 218 182 228 C184 236 176 241 168 239"/>
+                <path d="M180 224 C174 233 164 234 160 228" stroke-opacity=".35"/>
+              </g>
+            </g>
+
+            <!-- candle -->
+            <g class="candle">
+              <ellipse cx="112" cy="253" rx="12" ry="3.2" fill="#c9973f" opacity=".35"/>
+              <rect x="107" y="231" width="10" height="21" rx="2.5" fill="url(#candleGrad)"/>
+              <path d="M112 231 V224" stroke="#4a3218" stroke-width="1"/>
+              <g class="flame">
+                <circle cx="112" cy="218" r="11" fill="#ffd978" opacity=".22" filter="url(#softGlow)"/>
+                <path d="M112 223 C106 216 109 211 112 206 C115 211 118 216 112 223 Z" fill="url(#flameGrad)"/>
+              </g>
+            </g>
+
+            <!-- incense & smoke -->
+            <g class="incense">
+              <ellipse cx="230" cy="253" rx="11" ry="2.8" fill="#c9973f" opacity=".3"/>
+              <rect x="225" y="240" width="10" height="12" rx="2" fill="#1b1520" stroke="#d4a14b" stroke-opacity=".5" stroke-width=".7"/>
+              <path d="M230 240 C229 232 231 227 230 220" stroke="#8c6a3c" stroke-width="1.1" fill="none"/>
+              <g class="smoke" fill="none" stroke="#f5d9a6" stroke-linecap="round" filter="url(#blurSmoke)">
+                <path class="smoke-1" d="M230 219 C224 208 236 201 230 190 C225 180 236 172 232 160" stroke-width="1.7" stroke-opacity=".55"/>
+                <path class="smoke-2" d="M231 217 C237 208 226 200 232 188 C237 178 228 170 231 158" stroke-width="1.2" stroke-opacity=".4"/>
+              </g>
+            </g>
+
+            <!-- 3 floating tarot cards -->
+            <g class="spread-cards">
+              <g transform="translate(100 262) rotate(-17)"><g class="oc oc1">
+                <rect width="24" height="40" rx="3" fill="#141a2e" stroke="#f5c76b" stroke-width="1.2"/>
+                <rect x="2.6" y="2.6" width="18.8" height="34.8" rx="1.6" fill="none" stroke="#f5c76b" stroke-opacity=".5" stroke-width=".6"/>
+                <path d="M13.5 12 A5.6 5.6 0 1 0 16.4 21 A4.8 4.8 0 0 1 13.5 12 Z" fill="#f7d892"/>
+                <circle cx="17.4" cy="14.5" r="1" fill="#f7d892"/>
+              </g></g>
+              <g transform="translate(158 268)"><g class="oc oc2">
+                <rect width="24" height="40" rx="3" fill="#141a2e" stroke="#f5c76b" stroke-width="1.2"/>
+                <rect x="2.6" y="2.6" width="18.8" height="34.8" rx="1.6" fill="none" stroke="#f5c76b" stroke-opacity=".5" stroke-width=".6"/>
+                <path d="M13.5 12 A5.6 5.6 0 1 0 16.4 21 A4.8 4.8 0 0 1 13.5 12 Z" fill="#f7d892"/>
+                <circle cx="17.4" cy="14.5" r="1" fill="#f7d892"/>
+              </g></g>
+              <g transform="translate(216 262) rotate(17)"><g class="oc oc3">
+                <rect width="24" height="40" rx="3" fill="#141a2e" stroke="#f5c76b" stroke-width="1.2"/>
+                <rect x="2.6" y="2.6" width="18.8" height="34.8" rx="1.6" fill="none" stroke="#f5c76b" stroke-opacity=".5" stroke-width=".6"/>
+                <path d="M13.5 12 A5.6 5.6 0 1 0 16.4 21 A4.8 4.8 0 0 1 13.5 12 Z" fill="#f7d892"/>
+                <circle cx="17.4" cy="14.5" r="1" fill="#f7d892"/>
+              </g></g>
+            </g>
+
+            <!-- sparkles -->
+            <g class="sparkles" fill="#fde7b0">
+              <path class="sp sp1" d="M76 96 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6 z"/>
+              <path class="sp sp2" d="M264 128 l1.3 3.6 3.6 1.3 -3.6 1.3 -1.3 3.6 -1.3 -3.6 -3.6 -1.3 3.6 -1.3 z"/>
+              <path class="sp sp3" d="M252 210 l1.1 3 3 1.1 -3 1.1 -1.1 3 -1.1 -3 -3 -1.1 3 -1.1 z"/>
+              <path class="sp sp4" d="M92 208 l1.1 3 3 1.1 -3 1.1 -1.1 3 -1.1 -3 -3 -1.1 3 -1.1 z"/>
+            </g>
+          </svg>
         </div>
-        <p class="loading-note">보통 10~40초 걸려요. 통신 상태에 따라 조금 더 걸릴 수 있어요.</p>
+
+        <div class="oracle-narration">
+          <span class="on-q" aria-hidden="true">“</span>
+          <p class="oracle-line" id="oracleLine"></p>
+          <span class="on-q r" aria-hidden="true">”</span>
+        </div>
+        <div class="oracle-dots" id="oracleDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="oracle-note">보통 10~40초 걸려요 · 창을 닫지 말고 잠시만 기다려 주세요</p>
       </div>
     </div>
 
     <!-- 보류 -->
     <div id="statePending" style="display:none;">
       <div class="state-box">
-        <div class="sb-ico">⏳</div>
-        <h2>입금 확인 보류 중</h2>
+        <div class="sb-emblem" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#sealMoon"/></svg></div>
+        <div class="sb-kicker">입금 확인 · 확인 보류</div>
+        <h2>잠시, 달빛이 한 번 더 살피고 있어요</h2>
         <div class="sb-order">주문번호 · <span id="pendOrder">DB-0000</span></div>
-        <p id="pendReason">자동 확인이 어려워 담당자가 직접 확인하고 있어요.</p>
+        <p id="pendReason">자동 입금 확인이 잠시 보류되어, 담당 점술가가 직접 내역을 살피고 있어요.</p>
         <div class="reason-box" id="pendReasonBox"></div>
         <div class="sb-actions">
-          <button type="button" class="btn-gold" id="pendLookup">🔄 이 주문번호로 결과 다시 확인</button>
+          <button type="button" class="btn-gold" id="pendLookup">다시 확인하기</button>
           <button type="button" class="btn-ghost" id="pendRestart">처음부터 다시 신청하기</button>
         </div>
       </div>
@@ -382,11 +581,12 @@
     <!-- 오류 -->
     <div id="stateError" style="display:none;">
       <div class="state-box">
-        <div class="sb-ico">📡</div>
-        <h2>연결에 문제가 생겼어요</h2>
+        <div class="sb-emblem" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#sealMoon"/></svg></div>
+        <div class="sb-kicker">연결 · 잠시 끊김</div>
+        <h2>전송이 잠시 문 앞에서 멈췄어요</h2>
         <p id="errText">서버와 통신하지 못했어요. 잠시 후 다시 시도해 주세요.</p>
         <div class="sb-actions">
-          <button type="button" class="btn-gold" id="errRetry">↻ 다시 시도하기</button>
+          <button type="button" class="btn-gold" id="errRetry">다시 시도하기</button>
           <button type="button" class="btn-ghost" id="errRestart">처음으로 돌아가기</button>
         </div>
       </div>
@@ -398,8 +598,8 @@
 
       <div class="order-bar">
         <span class="order-badge" id="orderBadge">주문번호 <b id="orderIdText">DB-0000</b></span>
-        <button type="button" class="chip-btn" id="orderCopy">📋 주문번호 복사</button>
-        <button type="button" class="chip-btn" id="openLookupFromResult">🔎 다시 보기</button>
+        <button type="button" class="chip-btn" id="orderCopy">주문번호 복사</button>
+        <button type="button" class="chip-btn" id="openLookupFromResult">다시 보기</button>
       </div>
 
       <div class="result-hero">
@@ -412,15 +612,15 @@
 
       <div class="sajucard-block" id="sajuCardBlock">
         <div class="scb-head">
-          <span class="scb-title">🖼 초정밀 사주 요약표</span>
+          <span class="scb-title"><span class="ico seal sm">符</span>초정밀 사주 요약표</span>
           <span class="scb-sub" id="scbSub">1080 × 1920 · 저장용</span>
         </div>
         <div class="canvas-frame">
           <canvas id="sajuCanvas" width="1080" height="1920" aria-label="사주 요약표 이미지"></canvas>
         </div>
         <div class="scb-actions">
-          <button type="button" class="btn-gold" id="saveCardBtn">💾 이미지 저장</button>
-          <button type="button" class="btn-ghost" id="shareCardBtn">🔗 공유 / 길게 눌러 저장</button>
+          <button type="button" class="btn-gold" id="saveCardBtn">이미지 저장</button>
+          <button type="button" class="btn-ghost" id="shareCardBtn">공유 / 길게 눌러 저장</button>
         </div>
         <p class="scb-note" id="scbNote">이미지가 안 저장되면 버튼을 길게 누르거나 새 창에서 길게 눌러 저장해 주세요.</p>
       </div>
@@ -429,29 +629,60 @@
 
       <div class="result-foot">
         <div class="rf-btns">
-          <button type="button" class="btn-outline" id="resultLookup">🔎 주문번호로 다시 보기</button>
+          <button type="button" class="btn-outline" id="resultLookup">다시 보기</button>
           <button type="button" class="btn-ghost" id="resultAgain">↺ 새 풀이 뽑기</button>
         </div>
-        <p class="disclaimer">이 풀이는 재미·참고용 운세 콘텐츠이며, 의료·법률·투자 결정의 근거가 되지 않습니다.<br>🌙 달빛사주방 · @dalbit1900</p>
+        <p class="disclaimer">이 풀이는 재미·참고용 운세 콘텐츠이며, 의료·법률·투자 결정의 근거가 되지 않습니다.<br>☾ 달빛사주방 · @dalbit1900</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ═══════════════════ 주문번호 조회 모달 ═══════════════════ -->
+<!-- ═══════════════════ 지난 풀이 다시 보기 모달 (주문번호 / 휴대폰 번호) ═══════════════════ -->
 <div class="scrim" id="lookupScrim" aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="lookupTitle">
     <div class="modal-handle" aria-hidden="true"></div>
-    <h2 id="lookupTitle">🔎 주문번호로 다시 보기</h2>
-    <p class="modal-sub">결제 완료 때 받은 주문번호(<b>DB-XXXX</b>)를 입력하면<br>사주 요약표와 풀이 리포트를 다시 열어드려요.</p>
-    <div class="lookup-row">
-      <input class="field" id="lookupInput" type="text" maxlength="7" placeholder="DB-XXXX" inputmode="text" autocapitalize="characters" spellcheck="false" aria-label="주문번호">
-      <button type="button" class="btn-gold" id="lookupSubmit">조회</button>
+    <div class="page-kicker" aria-hidden="true">再 — 照 見</div>
+    <h2 id="lookupTitle">지난 풀이 다시 보기</h2>
+    <p class="modal-sub">주문번호(<b>DB-XXXX</b>) 또는 신청하신 <b>휴대폰 번호</b>로<br>사주 요약표와 풀이 리포트를 다시 열어드려요.</p>
+
+    <div class="lookup-tabs" role="tablist" aria-label="조회 방법">
+      <button type="button" class="lk-tab on" id="tabOrder" data-tab="order" role="tab" aria-selected="true">주문번호로 찾기</button>
+      <button type="button" class="lk-tab" id="tabPhone" data-tab="phone" role="tab" aria-selected="false">휴대폰 번호로 찾기</button>
     </div>
+
+    <div id="lookupPaneOrder">
+      <div class="lookup-row">
+        <input class="field" id="lookupInput" type="text" maxlength="7" placeholder="DB-XXXX" inputmode="text" autocapitalize="characters" spellcheck="false" aria-label="주문번호">
+        <button type="button" class="btn-gold" id="lookupSubmit">조회</button>
+      </div>
+    </div>
+    <div id="lookupPanePhone" style="display:none;">
+      <div class="lookup-row">
+        <input class="field" id="lookupPhoneInput" type="tel" maxlength="13" inputmode="numeric" placeholder="010-0000-0000" aria-label="휴대폰 번호">
+        <button type="button" class="btn-gold" id="lookupPhoneSubmit">찾기</button>
+      </div>
+      <p class="lookup-privacy">개인정보(전화번호)는 결과 다시 보기 용도로만 사용됩니다.</p>
+    </div>
+
     <div class="lookup-msg" id="lookupMsg" role="status"></div>
     <div class="lookup-result" id="lookupResult"></div>
     <div class="lookup-actions">
       <button type="button" class="btn-ghost" id="lookupClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ 이어서 하기 / 새로 뽑기 선택 ═══════════════════ -->
+<div class="scrim resume-scrim" id="resumeScrim" aria-hidden="true">
+  <div class="modal resume-modal" role="dialog" aria-modal="true" aria-labelledby="resumeTitle">
+    <div class="modal-handle" aria-hidden="true"></div>
+    <div class="sb-emblem sm" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#sealMoon"/></svg></div>
+    <h2 id="resumeTitle">지난번에 보시던 곳이 있어요</h2>
+    <p class="modal-sub" id="resumeDetail">이어서 보시겠어요?</p>
+    <div class="resume-actions">
+      <button type="button" class="btn-gold" id="resumeContinue">이전 진행 내역 이어서 하기</button>
+      <button type="button" class="btn-ghost" id="resumeDiscard">새로 뽑기</button>
     </div>
   </div>
 </div>
