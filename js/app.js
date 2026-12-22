@@ -36,7 +36,20 @@
   var LS_PROGRESS = 'dalbit_progress_v1';
   var LS_RECENT = 'dalbit_recent_v1';
   var LS_PHONE = 'dalbit_phone_v1';
+  var LS_VOICE = 'dalbit_voice_v1';
   var RECENT_MAX = 10;
+  /* 운세별 꼬마도령 맞춤 반응 대사 (웰컴 말풍선 즉시 교체 + 컷신 브리지) */
+  var FORTUNE_REPLY = {
+    '연애운': '설레는 인연의 결이 느껴집니다. 카드로 비춰 볼게요.',
+    '재물운': '재물의 물길을 찬찬히 따라가 보겠습니다.',
+    '진로운': '앞길에 놓인 선택지를 함께 펼쳐 보죠.',
+    '종합운': '올해의 전체 결을 한지 위에 엮어 드리겠습니다.',
+    '신년운세': '다가오는 새해의 달빛을 먼저 열어 보겠습니다.',
+    '재회운': '아직 이어진 실마리가 있는지, 조용히 살펴보겠습니다.',
+    '궁합': '두 사람 사이의 결을 살며시 비춰 보겠습니다.',
+    '합격·직장운': '가고 싶은 자리의 기운을 함께 살펴보겠습니다.',
+    '오늘의 운세': '오늘 하루의 달빛을 조용히 열어 보겠습니다.'
+  };
   var REVERSE_RATE = 0.3; // 타로뽑기.py 와 동일: 30% 역방향
   var REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -91,6 +104,99 @@
   function cardSrc(n) { return 'cards/' + (n < 10 ? '0' : '') + n + '.webp'; }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
+  /* ── 꼬마도령 보이스 (GitHub Pages 정적 MP3 · 운영 중 API 비용 0원) ──
+     · 기본 켜짐(localStorage 'dalbit_voice_v1') · 자동재생 정책상 첫 사용자 터치/🔊 탭에서 시작
+     · 장면(deposit/read/seal) 진입 시 1회 · 겹침 방지(이전 오디오 pause) · 음소거 즉시 정지 ── */
+  var voiceToggle = $('voiceToggle');
+  var Voice = (function () {
+    var FILES = {
+      welcome: 'assets/voice/welcome.mp3',
+      deposit: 'assets/voice/deposit.mp3',
+      read: 'assets/voice/read.mp3',
+      seal: 'assets/voice/seal.mp3'
+    };
+    var els = {};
+    Object.keys(FILES).forEach(function (k) {
+      var a = new Audio(FILES[k]);
+      a.preload = 'auto';
+      els[k] = a;
+    });
+    var mem = null;
+    try { mem = localStorage.getItem(LS_VOICE); } catch (e) { /* ignore */ }
+    var enabled = mem !== '0';
+    var current = null;
+    var welcomePlayed = false;
+    var playedScenes = {};
+    var unlocked = false;
+
+    function save() { try { localStorage.setItem(LS_VOICE, enabled ? '1' : '0'); } catch (e) { /* ignore */ } }
+    function paint() {
+      if (!voiceToggle) return;
+      voiceToggle.classList.toggle('muted', !enabled);
+      voiceToggle.setAttribute('aria-pressed', String(enabled));
+      voiceToggle.setAttribute('aria-label', enabled ? '소리 끄기(음소거)' : '소리 켜기');
+      var ico = $('voiceToggleIco'), txt = $('voiceToggleTxt');
+      if (ico) ico.textContent = enabled ? '🔊' : '🔇';
+      if (txt) txt.textContent = enabled ? '소리' : '음소거';
+    }
+    function stopOthers(keep) {
+      Object.keys(els).forEach(function (k) {
+        if (els[k] !== keep) { try { els[k].pause(); els[k].currentTime = 0; } catch (e) { /* ignore */ } }
+      });
+    }
+    function play(name) {
+      var a = els[name];
+      if (!a) return false;
+      stopOthers(a);
+      current = a;
+      try {
+        a.pause();
+        a.currentTime = 0;
+        var p = a.play();
+        if (p && p.catch) p.catch(function () { /* 자동재생 차단 시 조용히 대기 */ });
+      } catch (e) { /* ignore */ }
+      return true;
+    }
+    function stopAll() {
+      Object.keys(els).forEach(function (k) { try { els[k].pause(); } catch (e) { /* ignore */ } });
+      current = null;
+    }
+    function welcome() {
+      if (!enabled || welcomePlayed) return;
+      welcomePlayed = true;
+      unlocked = true;
+      play('welcome');
+    }
+    function scene(name) {
+      if (!enabled) return;
+      if (playedScenes[name]) return;
+      playedScenes[name] = true;
+      play(name);
+    }
+    function resetScenes() { playedScenes = {}; }
+    function toggle() {
+      enabled = !enabled;
+      save();
+      paint();
+      if (!enabled) { stopAll(); return; }
+      if (state.step === 0) welcome();
+    }
+    function unlockOnce() {
+      if (unlocked) return;
+      unlocked = true;
+      if (state.step === 0) welcome();
+    }
+    paint();
+    return {
+      play: play, stopAll: stopAll, welcome: welcome, scene: scene, resetScenes: resetScenes,
+      toggle: toggle, unlockOnce: unlockOnce,
+      isEnabled: function () { return enabled; },
+      getCurrent: function () { return current; },
+      hasWelcomePlayed: function () { return welcomePlayed; },
+      _els: function () { return els; }
+    };
+  })();
+
   /* ── 별 배경 + 금빛 등불·향연기 입자 ── */
   (function makeStars() {
     var layer = $('stars');
@@ -132,6 +238,7 @@
   /* ────────── 화면 전환 ────────── */
   function goStep(n) {
     state.step = n;
+    hideCutscene();
     pages.forEach(function (p) { p.classList.toggle('active', Number(p.dataset.step) === n); });
     if (n === 0) { renderRecentBanner(); startSpeechTyping(); }
     if (n === 1) renderConcernUI();
@@ -142,7 +249,10 @@
   }
   function showState(which) {
     ['loading', 'pending', 'error', 'result'].forEach(function (k) {
-      $('state' + k.charAt(0).toUpperCase() + k.slice(1)).style.display = (k === which) ? '' : 'none';
+      var el = $('state' + k.charAt(0).toUpperCase() + k.slice(1));
+      var on = (k === which);
+      el.style.display = on ? '' : 'none';
+      if (on) { el.classList.remove('pane-in'); void el.offsetWidth; el.classList.add('pane-in'); }
     });
   }
   function toast(msg, ms) {
@@ -526,13 +636,13 @@
     var c = state.picks.length;
     if (c === 0) {
       statusEl.classList.remove('done');
-      statusEl.innerHTML = '끌리는 카드를 <b>3장</b> 터치해 주세요 <span class="cnt">0 / 3</span>';
+      statusEl.innerHTML = '자, 마음이 끌리는 카드 세 장도 한 번 골라 보셔요. <span class="cnt">0 / 3</span>';
     } else if (c < 3) {
       statusEl.classList.remove('done');
-      statusEl.innerHTML = '<b>' + POS[c - 1] + '</b> 카드 확인 완료! 다음 카드를 터치해 주세요 <span class="cnt">' + c + ' / 3</span>';
+      statusEl.innerHTML = '좋아요, <b>' + POS[c - 1] + '</b> 카드 확인 완료! 이어서 다음 카드를 골라 보셔요 <span class="cnt">' + c + ' / 3</span>';
     } else {
       statusEl.classList.add('done');
-      statusEl.innerHTML = '3장 모두 뽑았어요 · 아래 버튼으로 정보를 입력해 주세요';
+      statusEl.innerHTML = '좋아요, 이제 이야기를 적어 주셔요 <span class="cnt">3 / 3</span>';
     }
     pickedNumsEl.innerHTML = '';
     if (c > 0) {
@@ -638,6 +748,36 @@
       }
     }
   }
+  /* ── 운세 선택 컷신 브리지 (비주얼노벨 전환) + 도령 맞춤 반응 대사 ── */
+  var CUTSCENE_MS = 1000;
+  function speechReaction(topic) {
+    var line = $('speechLine1'), l2 = $('speechLine2');
+    if (!line || !l2) return;
+    clearSpeechTimers();
+    line.classList.remove('typing'); l2.classList.remove('typing');
+    line.textContent = FORTUNE_REPLY[topic] || ('말씀하신 ' + topic + '의 결을 비춰 볼게요.');
+    l2.textContent = '';
+    var bub = $('welcomeSpeech');
+    if (bub) {
+      bub.classList.remove('reacting'); void bub.offsetWidth; bub.classList.add('reacting');
+      bub.setAttribute('aria-label', line.textContent);
+    }
+  }
+  function showCutscene(topic) {
+    var c = $('cutscene'); if (!c) return;
+    var lineEl = $('cutsceneLine'), kick = $('cutsceneKicker');
+    if (lineEl) lineEl.textContent = FORTUNE_REPLY[topic] || ('말씀하신 ' + topic + '의 결을 비춰 볼게요.');
+    if (kick) kick.textContent = topic + ' · 月下 辭說房';
+    c.classList.add('show'); c.setAttribute('aria-hidden', 'false');
+    var st = document.querySelector('.doryeong-stage');
+    if (st) st.classList.add('reacting');
+  }
+  function hideCutscene() {
+    var c = $('cutscene'); if (!c) return;
+    c.classList.remove('show'); c.setAttribute('aria-hidden', 'true');
+    var st = document.querySelector('.doryeong-stage');
+    if (st) st.classList.remove('reacting');
+  }
   function chooseFortune(topic, btn) {
     if (fortuneBusy || !topic) return;
     fortuneBusy = true;
@@ -648,11 +788,15 @@
       void btn.offsetWidth;
       btn.classList.add('chosen');
     }
+    Voice.unlockOnce();
+    speechReaction(topic);
+    showCutscene(topic);
     setTimeout(function () {
+      hideCutscene();
       if (btn) btn.classList.remove('chosen');
       fortuneBusy = false;
       goStep(1);
-    }, 300);
+    }, REDUCE ? 120 : CUTSCENE_MS);
   }
   function clearSpeechTimers() {
     speechTimers.forEach(function (id) { clearTimeout(id); });
@@ -677,6 +821,9 @@
     clearSpeechTimers();
     var l1 = $('speechLine1'), l2 = $('speechLine2');
     if (!l1 || !l2) return;
+    var bub = $('welcomeSpeech');
+    if (bub) bub.classList.remove('reacting');
+    l1.classList.remove('typing');
     l2.textContent = ''; l2.classList.remove('typing');
     var t1 = '어서 오세요, 달빛사주방입니다.';
     var t2 = '오늘은 어떤 마음을 비춰 볼까요?';
@@ -963,11 +1110,16 @@
     for (var k = 0; k < dots.length; k++) dots[k].classList.toggle('on', k === i);
   }
   /* 6단계 내레이션에 맞춰 도령 장면 전환: 1=입금 쪽지 확인 / 2~5=부채·수정구·타로 읽기 / 6=낙관 吉 */
+  var oracleSceneSeen = null;
   function paintOracleScene(i) {
     var stage = $('oracleStage');
     if (!stage) return;
     var scene = i === 0 ? 'deposit' : (i >= ORACLE_LINES.length - 1 ? 'seal' : 'read');
     stage.setAttribute('data-scene', scene);
+    if (scene !== oracleSceneSeen) {
+      oracleSceneSeen = scene;
+      Voice.scene(scene);
+    }
   }
   function showOracleLine(i, instant) {
     var el = $('oracleLine');
@@ -986,6 +1138,8 @@
   }
   function startLoadingSim() {
     stopLoadingSim();
+    Voice.resetScenes();
+    oracleSceneSeen = null;
     showOracleLine(0, true);
     oracleTimer = setInterval(function () {
       showOracleLine(oracleIdx + 1, false);
@@ -1748,6 +1902,12 @@
   Array.prototype.forEach.call(document.querySelectorAll('#fortuneGrid .fortune-btn'), function (b) {
     b.addEventListener('click', function () { chooseFortune(b.dataset.topic, b); });
   });
+  /* 보이스 토글 + 첫 사용자 터치 시 웰컴 인사 보이스 자연스럽게 1회 재생 */
+  if (voiceToggle) voiceToggle.addEventListener('click', function () { Voice.toggle(); });
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('#voiceToggle')) return;
+    if (state.step === 0) Voice.unlockOnce();
+  }, true);
   $('backToWelcome').addEventListener('click', function () { goStep(0); });
   $('welcomePhoneLookup').addEventListener('click', function () { openLookup('', 'phone'); });
   $('welcomeOrderLookup').addEventListener('click', function () { openLookup('', 'order'); });
@@ -1972,6 +2132,8 @@
     renderConcernUI: renderConcernUI,
     startSpeechTyping: startSpeechTyping,
     showOracleLine: showOracleLine,
-    paintOracleScene: paintOracleScene
+    paintOracleScene: paintOracleScene,
+    voice: Voice,
+    FORTUNE_REPLY: FORTUNE_REPLY
   };
 })();

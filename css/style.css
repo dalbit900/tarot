@@ -955,6 +955,86 @@ input[type=date].field::-webkit-calendar-picker-indicator,input[type=time].field
 .doryeong-mini .dm-dots{transform-box:fill-box;transform-origin:center;animation:dmDots 4.8s ease-in-out infinite;}
 @keyframes dmDots{0%,100%{opacity:.18;}50%{opacity:.5;}}
 
+/* ══════════════════════════════════════════════════════════════════════
+   v5 · 실사 꼬마도령 영상 + 보이스 토글 + 비주얼노벨 컷신 전환
+   ══════════════════════════════════════════════════════════════════════ */
+#stepWelcome{position:relative;}
+.voice-toggle{position:absolute;top:calc(10px + env(safe-area-inset-top));right:14px;z-index:30;display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 11px 0 9px;border-radius:999px;cursor:pointer;
+  font-family:var(--f-sans);font-size:11px;font-weight:700;letter-spacing:.02em;color:#f1dcae;
+  background:linear-gradient(160deg, rgba(34,28,20,.82) 0%, rgba(12,11,16,.9) 100%);
+  border:1px solid rgba(232,197,110,.46);box-shadow:0 4px 12px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,240,200,.14);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  transition:transform .12s ease, border-color .25s, color .25s, background .25s, box-shadow .25s;}
+.voice-toggle:active{transform:scale(.95);}
+.voice-toggle .vt-ico{font-size:12px;line-height:1;filter:saturate(.82);}
+.voice-toggle:not(.muted){box-shadow:0 4px 12px rgba(0,0,0,.38), 0 0 14px rgba(245,199,107,.22), inset 0 1px 0 rgba(255,240,200,.16);}
+.voice-toggle.muted{color:#928a7b;border-color:rgba(232,197,110,.2);background:rgba(14,13,19,.7);box-shadow:0 3px 8px rgba(0,0,0,.3);}
+.voice-toggle:focus-visible{outline:2px solid #f3e3bd;outline-offset:2px;}
+
+/* ── 웰컴: 실사 도령 영상 (radial 마스크 · 보름달 백라이트 · 5.5s 부유) ── */
+.doryeong-stage{height:312px;}
+.doryeong-stage::before{left:50%;top:63%;width:292px;height:292px;
+  background:radial-gradient(circle, rgba(255,226,160,.22) 0%, rgba(232,197,110,.09) 40%, rgba(232,197,110,.03) 60%, transparent 72%);}
+.scholar-frame{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:clamp(232px,30.5svh,256px);aspect-ratio:3/4;z-index:2;
+  transition:transform .5s cubic-bezier(.22,.61,.36,1), filter .5s ease;
+  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 48%, #000 58%, transparent 100%);
+  mask-image:radial-gradient(ellipse 50% 50% at 50% 48%, #000 58%, transparent 100%);
+  animation:scholarFloat 5.5s ease-in-out infinite;}
+@keyframes scholarFloat{0%,100%{transform:translateX(-50%) translateY(0) scale(1);}50%{transform:translateX(-50%) translateY(-4px) scale(1.012);}}
+.scholar-video{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 16%;border:0;border-radius:0;background:transparent;
+  transition:transform .5s cubic-bezier(.22,.61,.36,1);will-change:transform;}
+.scholar-video img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 16%;}
+.doryeong-stage::after{content:"";position:absolute;left:50%;top:58%;width:300px;height:300px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:1;
+  background:radial-gradient(circle, rgba(255,224,150,.36) 0%, rgba(232,197,110,.12) 46%, transparent 70%);opacity:0;transition:opacity .45s ease;}
+.doryeong-stage.reacting::after{opacity:1;}
+.doryeong-stage.reacting .scholar-video{transform:scale(1.06);}
+.speech-bubble.reacting{animation:speechReact .55s cubic-bezier(.22,.8,.3,1) both;border-color:rgba(245,199,107,.7);}
+@keyframes speechReact{0%{opacity:.2;transform:translateX(-50%) translateY(4px) scale(.97);}100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1);}}
+
+/* ── 로딩: 실사 도령 장면 영상 3종 (0.7s 크로스페이드) ── */
+.oracle-stage{width:min(304px,80vw);height:min(394px,104vw);margin:2px auto 0;}
+.oracle-aura{inset:8% 12%;border-radius:48%;background:radial-gradient(ellipse at 50% 44%, rgba(255,226,160,.2) 0%, rgba(232,197,110,.08) 46%, transparent 74%);}
+.oracle-rings{inset:auto;position:absolute;left:50%;top:45%;width:min(328px,90vw);height:min(328px,90vw);transform:translate(-50%,-50%);opacity:.72;pointer-events:none;}
+.oracle-scene{position:absolute;inset:0;overflow:hidden;}
+.oracle-video{position:absolute;left:50%;top:50%;height:100%;aspect-ratio:9/16;width:auto;transform:translate(-50%,-50%);object-fit:cover;border:0;border-radius:0;background:transparent;
+  opacity:0;transition:opacity .7s ease;pointer-events:none;
+  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 48%, #000 58%, transparent 100%);
+  mask-image:radial-gradient(ellipse 50% 50% at 50% 48%, #000 58%, transparent 100%);
+  animation:oracleFloat 5.5s ease-in-out infinite;}
+@keyframes oracleFloat{0%,100%{transform:translate(-50%,-50%) translateY(0) scale(1);}50%{transform:translate(-50%,-50%) translateY(-4px) scale(1.012);}}
+.oracle-video img{display:block;width:100%;height:100%;object-fit:cover;}
+.oracle-stage[data-scene="deposit"] .oracle-video[data-video="deposit"],
+.oracle-stage[data-scene="read"] .oracle-video[data-video="read"],
+.oracle-stage[data-scene="seal"] .oracle-video[data-video="seal"]{opacity:1;}
+.oracle-seal-glyph{position:absolute;right:16px;bottom:44px;z-index:3;display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:9px;
+  font-family:var(--f-display);font-size:22px;color:#fff2dc;background:linear-gradient(135deg,#b8402f 0%,#8b2a20 100%);
+  border:1px solid rgba(255,220,200,.42);box-shadow:0 0 20px rgba(184,64,47,.55), inset 0 0 8px rgba(0,0,0,.28);
+  opacity:0;transform:rotate(-7deg) scale(.6);transition:opacity .5s ease, transform .5s cubic-bezier(.2,.8,.3,1);pointer-events:none;}
+.oracle-stage[data-scene="seal"] .oracle-seal-glyph{opacity:1;transform:rotate(-7deg) scale(1);}
+
+/* 보류·오류 미니 — 실사 도령 웰컴 컷 재활용 */
+.doryeong-mini{width:116px;margin:0 auto 4px;display:flex;justify-content:center;}
+.doryeong-mini-img{width:112px;height:140px;object-fit:cover;object-position:50% 16%;display:block;border-radius:22px;
+  -webkit-mask-image:radial-gradient(ellipse 52% 50% at 50% 46%, #000 56%, transparent 99%);
+  mask-image:radial-gradient(ellipse 52% 50% at 50% 46%, #000 56%, transparent 99%);
+  filter:drop-shadow(0 8px 14px rgba(0,0,0,.5));animation:scholarFloatMini 5.5s ease-in-out infinite;}
+@keyframes scholarFloatMini{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-3px) scale(1.01);}}
+
+/* ── 단계 전환 컷신 디졸브 ── */
+.pane-in{animation:paneIn .5s cubic-bezier(.22,.61,.36,1) both;}
+@keyframes paneIn{from{opacity:0;transform:translateY(9px);}to{opacity:1;transform:none;}}
+
+/* ── 운세 선택 컷신 브리지 오버레이 ── */
+.cutscene{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:11px;padding:0 32px 148px;text-align:center;pointer-events:none;
+  opacity:0;visibility:hidden;transition:opacity .3s ease, visibility 0s linear .3s;
+  background:radial-gradient(ellipse 60% 30% at 50% 30%, rgba(232,197,110,.24) 0%, rgba(11,13,24,.5) 22%, rgba(6,7,14,.93) 40%, rgba(3,4,9,.995) 58%, #030409 100%);}
+.cutscene.show{opacity:1;visibility:visible;transition:opacity .26s ease, visibility 0s;}
+.cutscene-glow{position:absolute;left:50%;top:36%;width:290px;height:290px;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle, rgba(255,228,156,.4) 0%, rgba(232,197,110,.1) 52%, transparent 72%);animation:auraPulse 3.6s ease-in-out infinite;}
+.cutscene-kicker{position:relative;font-family:var(--f-head);font-size:10px;font-weight:500;letter-spacing:.42em;padding-left:.42em;color:rgba(245,199,107,.82);}
+.cutscene-line{position:relative;margin:0;max-width:320px;font-family:var(--f-display);font-size:21px;font-weight:400;line-height:1.66;color:#F7E6BE;letter-spacing:.02em;word-break:keep-all;text-shadow:0 0 26px rgba(245,199,107,.42);}
+.cutscene-rule{position:relative;width:64px;height:1px;background:linear-gradient(90deg, transparent, rgba(232,197,110,.75), transparent);}
+
 @media (min-width:441px){
   .topbar,.wrap,.welcome-wrap{max-width:440px;}
   .resume-modal{margin:0 auto;}
