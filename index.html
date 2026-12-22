@@ -178,6 +178,63 @@
       <button type="button" class="welcome-order-btn" id="welcomeOrderLookup"><span aria-hidden="true">🔎</span> 주문번호로 찾기</button>
     </div>
 
+    <!-- ═══════════════════ v7.2 · 실제 주문 검증형 별점 후기 (가짜·더미 0개 · 후기 0건이면 정직한 빈 상태) ═══════════════════ -->
+    <section class="welcome-reviews" id="welcomeReviews" aria-labelledby="welcomeReviewsTitle">
+      <div class="wv-head">
+        <span class="wv-kicker" aria-hidden="true">月 下 後 記</span>
+        <h2 class="wv-title" id="welcomeReviewsTitle"><span class="wv-title-ico" aria-hidden="true">🌙</span> 다녀가신 분들의 이야기</h2>
+        <div class="wv-badges">
+          <span class="wv-total" id="welcomeReviewsTotal" hidden>🌙 현재까지 사주 본 분 · 총 <b id="welcomeReviewsTotalNum">0</b>명</span>
+          <span class="wv-rating" id="welcomeReviewsBadge" hidden><span class="wv-star" aria-hidden="true">★</span> <b id="welcomeReviewsAvg">0.0</b><span class="wv-sep" aria-hidden="true">·</span>후기 <b id="welcomeReviewsCount">0</b>건</span>
+        </div>
+      </div>
+      <div class="wv-list" id="welcomeReviewsList" aria-live="polite">
+        <p class="wv-loading" id="welcomeReviewsLoading">후기를 불러오는 중…</p>
+      </div>
+
+      <!-- 후기 남기기 (휴대폰 번호로 풀이 완료 내역을 확인한 뒤 등록) -->
+      <div class="wv-write">
+        <button type="button" class="wv-toggle" id="welcomeReviewToggle" aria-expanded="false" aria-controls="welcomeReviewForm">
+          <span class="wv-toggle-ico" aria-hidden="true">✍️</span><span>후기 남기기</span><span class="wv-toggle-arr" aria-hidden="true">›</span>
+        </button>
+        <div class="wv-form" id="welcomeReviewForm" hidden>
+          <p class="wv-form-hint">풀이를 받으신 <b>휴대폰 번호</b>로 확인 후, 완료된 풀이에 한해 후기를 남길 수 있어요.</p>
+          <div class="rv-field">
+            <label class="rv-label" for="wvPhone">휴대폰 번호 <b class="rv-req">필수</b></label>
+            <input class="field rv-input" id="wvPhone" type="tel" maxlength="13" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000">
+          </div>
+          <div class="rv-field">
+            <div class="rv-label-row">
+              <span class="rv-label">별점 <b class="rv-req">필수</b></span>
+              <span class="rv-stars-label" id="wvStarsLabel">별을 눌러 점수를 골라 주세요</span>
+            </div>
+            <div class="rv-stars" id="wvStars" role="radiogroup" aria-label="별점 선택">
+              <button type="button" class="rv-star" data-star="1" role="radio" aria-checked="false" aria-label="1점">★</button>
+              <button type="button" class="rv-star" data-star="2" role="radio" aria-checked="false" aria-label="2점">★</button>
+              <button type="button" class="rv-star" data-star="3" role="radio" aria-checked="false" aria-label="3점">★</button>
+              <button type="button" class="rv-star" data-star="4" role="radio" aria-checked="false" aria-label="4점">★</button>
+              <button type="button" class="rv-star" data-star="5" role="radio" aria-checked="false" aria-label="5점">★</button>
+            </div>
+          </div>
+          <div class="rv-field">
+            <div class="rv-label-row"><label class="rv-label" for="wvComment">한 줄평 <b class="rv-req">5~200자</b></label><span class="rv-count" id="wvCommentCount">0 / 200</span></div>
+            <textarea class="field rv-textarea" id="wvComment" rows="2" maxlength="200" placeholder="이번 풀이는 어떠셨나요? 짧게 들려주세요"></textarea>
+          </div>
+          <div class="rv-field">
+            <label class="rv-label" for="wvNick">닉네임 <span class="rv-opt">선택</span></label>
+            <input class="field rv-input" id="wvNick" type="text" maxlength="12" placeholder="비우면 주문하신 닉네임으로 · 공개 시 앞 1글자만">
+          </div>
+          <p class="rv-msg" id="wvReviewMsg" role="alert" hidden></p>
+          <button type="button" class="btn-gold rv-submit" id="wvReviewSubmit">후기 등록하기</button>
+          <p class="rv-privacy">공개 후기에는 <b>마스킹된 닉네임(예: @김**)·운세 카테고리·별점·한 줄평·날짜</b>만 보여요. 전화번호·주문번호는 절대 공개되지 않아요.</p>
+        </div>
+        <div class="rv-thanks" id="welcomeReviewThanks" hidden>
+          <span class="rv-thanks-ico" aria-hidden="true">🌙</span>
+          <div><b>소중한 후기, 감사합니다!</b><span id="welcomeReviewThanksText">달빛사주방을 찾아 주셔서 고마워요.</span></div>
+        </div>
+      </div>
+    </section>
+
     <footer class="site-foot">
       <b>@dalbit1900</b> · ☾ 달빛사주방<br>
       <span class="disc">이 페이지는 재미·참고용 운세 콘텐츠이며, 의료·법률·투자 결정의 근거가 되지 않습니다.</span>
@@ -663,6 +720,45 @@
       </div>
 
       <div id="reportRoot"></div>
+
+      <!-- ═══════════════════ v7.2 · 이번 풀이 별점 후기 (실제 COMPLETED 주문 1건당 1회 · orderId 즉시 등록) ═══════════════════ -->
+      <section class="review-card" id="reviewCard" hidden aria-labelledby="reviewCardTitle">
+        <div class="rv-head">
+          <span class="rv-kicker" aria-hidden="true">月 下 後 記</span>
+          <h3 class="rv-title" id="reviewCardTitle"><span aria-hidden="true">⭐</span> 이번 풀이, 어떠셨나요?</h3>
+          <p class="rv-sub">남겨 주신 별점과 한 줄 이야기가 다음 손님에게 달빛이 됩니다.</p>
+        </div>
+        <div class="rv-form-body" id="reviewFormBody">
+          <div class="rv-field">
+            <div class="rv-label-row">
+              <span class="rv-label">별점 <b class="rv-req">필수</b></span>
+              <span class="rv-stars-label" id="rvStarsLabel">별을 눌러 점수를 골라 주세요</span>
+            </div>
+            <div class="rv-stars" id="rvStars" role="radiogroup" aria-label="별점 선택">
+              <button type="button" class="rv-star" data-star="1" role="radio" aria-checked="false" aria-label="1점">★</button>
+              <button type="button" class="rv-star" data-star="2" role="radio" aria-checked="false" aria-label="2점">★</button>
+              <button type="button" class="rv-star" data-star="3" role="radio" aria-checked="false" aria-label="3점">★</button>
+              <button type="button" class="rv-star" data-star="4" role="radio" aria-checked="false" aria-label="4점">★</button>
+              <button type="button" class="rv-star" data-star="5" role="radio" aria-checked="false" aria-label="5점">★</button>
+            </div>
+          </div>
+          <div class="rv-field">
+            <div class="rv-label-row"><label class="rv-label" for="rvComment">한 줄평 <b class="rv-req">5~200자</b></label><span class="rv-count" id="rvCommentCount">0 / 200</span></div>
+            <textarea class="field rv-textarea" id="rvComment" rows="2" maxlength="200" placeholder="이번 풀이는 어떠셨나요? 짧게 들려주세요"></textarea>
+          </div>
+          <div class="rv-field">
+            <label class="rv-label" for="rvNick">닉네임 <span class="rv-opt">선택</span></label>
+            <input class="field rv-input" id="rvNick" type="text" maxlength="12" placeholder="비우면 주문하신 닉네임으로 · 공개 시 앞 1글자만">
+          </div>
+          <p class="rv-msg" id="reviewMsg" role="alert" hidden></p>
+          <button type="button" class="btn-gold rv-submit" id="reviewSubmit">후기 남기기</button>
+          <p class="rv-privacy">공개 후기에는 <b>마스킹된 닉네임(예: @김**)·운세 카테고리·별점·한 줄평·날짜</b>만 보여요.</p>
+        </div>
+        <div class="rv-thanks" id="reviewThanks" hidden>
+          <span class="rv-thanks-ico" aria-hidden="true">🌙</span>
+          <div><b>소중한 후기, 감사합니다!</b><span id="reviewThanksText">달빛사주방이 더 따뜻해졌어요.</span></div>
+        </div>
+      </section>
 
       <div class="result-foot">
         <div class="rf-btns">

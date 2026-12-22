@@ -1760,6 +1760,304 @@
     return e;
   }
 
+  /* ══════════════════════════════════════════════════════════════════════
+     v7.2 · 실제 주문 검증형 별점 후기 (가짜·더미 0개 · 공개 시 마스킹 닉네임만)
+     · #stateResult : orderId(+phone) 로 바로 등록 (1주문 1회 · localStorage 중복 폼 숨김)
+     · #stepWelcome : 휴대폰 번호로 COMPLETED 주문 확인 후 등록 (토글 폼)
+     · GET ?action=reviews → { count, avgRating, totalCompleted, reviews[] }
+     · 모든 후기 텍스트는 textContent 로만 렌더 (XSS 방지)
+     ══════════════════════════════════════════════════════════════════════ */
+  var LS_REVIEWS = 'dalbit_reviews_v1';
+  var REVIEW_STAR_WORDS = { 1: '많이 아쉬웠어요', 2: '조금 아쉬웠어요', 3: '괜찮았어요', 4: '좋았어요', 5: '정말 최고였어요 🌙' };
+  var reviewState = { rating: 0, busy: false, reviewsLoaded: false, reviewsData: null };
+  var welcomeReviewState = { rating: 0, busy: false };
+
+  var reviewCard = $('reviewCard'), rvStars = $('rvStars'), rvStarsLabel = $('rvStarsLabel');
+  var rvComment = $('rvComment'), rvCommentCount = $('rvCommentCount'), rvNick = $('rvNick');
+  var reviewMsg = $('reviewMsg'), reviewSubmit = $('reviewSubmit'), reviewFormBody = $('reviewFormBody');
+  var reviewThanks = $('reviewThanks'), reviewThanksText = $('reviewThanksText');
+  var welcomeReviewToggle = $('welcomeReviewToggle'), welcomeReviewForm = $('welcomeReviewForm');
+  var wvPhone = $('wvPhone'), wvStars = $('wvStars'), wvStarsLabel = $('wvStarsLabel');
+  var wvComment = $('wvComment'), wvCommentCount = $('wvCommentCount'), wvNick = $('wvNick');
+  var wvReviewMsg = $('wvReviewMsg'), wvReviewSubmit = $('wvReviewSubmit');
+  var welcomeReviewThanks = $('welcomeReviewThanks'), welcomeReviewThanksText = $('welcomeReviewThanksText');
+
+  function reviewRecords() {
+    try { return JSON.parse(localStorage.getItem(LS_REVIEWS) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function savedReviewRecord(orderId) {
+    var map = reviewRecords();
+    return map[String(orderId || '').toUpperCase()] || null;
+  }
+  function saveReviewRecord(orderId, rec) {
+    try {
+      var map = reviewRecords();
+      map[String(orderId || '').toUpperCase()] = rec;
+      localStorage.setItem(LS_REVIEWS, JSON.stringify(map));
+    } catch (e) { /* ignore */ }
+  }
+  function reviewStarWord(rating) {
+    return rating ? (REVIEW_STAR_WORDS[rating] || '') : '별을 눌러 점수를 골라 주세요';
+  }
+  function setStarButtons(box, rating) {
+    if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('.rv-star'), function (b) {
+      var n = Number(b.dataset.star) || 0;
+      b.classList.toggle('on', n <= rating && rating > 0);
+      b.setAttribute('aria-checked', n === rating ? 'true' : 'false');
+    });
+  }
+  function bindStars(box, onPick) {
+    if (!box) return;
+    Array.prototype.forEach.call(box.querySelectorAll('.rv-star'), function (b) {
+      b.addEventListener('click', function () { onPick(Number(b.dataset.star) || 0); });
+    });
+  }
+  function bindReviewCommentCounter(inp, cnt) {
+    if (!inp || !cnt) return;
+    inp.addEventListener('input', function () { cnt.textContent = inp.value.length + ' / 200'; });
+  }
+
+  /* ── 첫 화면(웰컴) 후기란 ── */
+  function renderReviewItem(r) {
+    var item = el('article', 'wv-item');
+    var top = el('div', 'wv-item-top');
+    top.appendChild(el('span', 'wv-who', String((r && r.displayName) || '@달**')));
+    if (r && r.topic) top.appendChild(el('span', 'wv-topic', String(r.topic)));
+    var rating = Math.max(1, Math.min(5, Math.round(Number(r && r.rating) || 0)));
+    var stars = el('span', 'wv-stars');
+    stars.setAttribute('role', 'img');
+    stars.setAttribute('aria-label', '별점 5점 중 ' + rating + '점');
+    for (var i = 1; i <= 5; i++) {
+      var s = document.createElement('span');
+      s.textContent = '★';
+      s.setAttribute('aria-hidden', 'true');
+      if (i > rating) s.className = 'off';
+      stars.appendChild(s);
+    }
+    top.appendChild(stars);
+    if (r && r.date) top.appendChild(el('span', 'wv-date', String(r.date)));
+    item.appendChild(top);
+    item.appendChild(el('p', 'wv-comment', String((r && r.comment) || '')));
+    return item;
+  }
+  function welcomeReviewsEmpty(list, text) {
+    if (!list) return;
+    list.innerHTML = '';
+    var box = el('div', 'wv-empty');
+    var ico = el('span', 'wv-empty-ico', '✦');
+    ico.setAttribute('aria-hidden', 'true');
+    box.appendChild(ico);
+    box.appendChild(el('p', null, text));
+    list.appendChild(box);
+  }
+  function renderWelcomeReviews(data) {
+    var list = $('welcomeReviewsList');
+    if (!list) return;
+    var count = data && typeof data.count === 'number' ? data.count : 0;
+    var total = data && typeof data.totalCompleted === 'number' ? data.totalCompleted : 0;
+    var avg = data && typeof data.avgRating === 'number' ? data.avgRating : 0;
+    var reviews = (data && Array.isArray(data.reviews)) ? data.reviews : [];
+
+    /* 🌙 현재까지 사주 본 분 · 총 N명 — 주문 시트의 실제 COMPLETED 수 (정직한 실제 값) */
+    var totalEl = $('welcomeReviewsTotal'), totalNum = $('welcomeReviewsTotalNum');
+    if (totalEl && totalNum) {
+      totalNum.textContent = String(Math.max(0, Math.round(total)));
+      totalEl.hidden = !(total > 0);
+    }
+    var badge = $('welcomeReviewsBadge');
+    if (badge) {
+      if (count > 0) {
+        var avgEl = $('welcomeReviewsAvg'), cntEl = $('welcomeReviewsCount');
+        if (avgEl) avgEl.textContent = Number(avg).toFixed(1);
+        if (cntEl) cntEl.textContent = String(count);
+        badge.hidden = false;
+      } else {
+        badge.hidden = true;
+      }
+    }
+
+    if (!reviews.length) {
+      welcomeReviewsEmpty(list, '아직 남겨진 후기가 없어요 — 첫 번째 후기의 주인공이 되어 주세요 🌙');
+      return;
+    }
+    list.innerHTML = '';
+    reviews.slice(0, 6).forEach(function (r) { list.appendChild(renderReviewItem(r)); });
+  }
+  function refreshReviews(force) {
+    var list = $('welcomeReviewsList');
+    if (DEMO_MODE || !API) {
+      welcomeReviewsEmpty(list, '아직 남겨진 후기가 없어요 — 첫 번째 후기의 주인공이 되어 주세요 🌙');
+      return Promise.resolve(null);
+    }
+    if (reviewState.reviewsLoaded && !force) return Promise.resolve(reviewState.reviewsData);
+    var url = API + (API.indexOf('?') >= 0 ? '&' : '?') + 'action=reviews&_=' + Date.now();
+    return fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' })
+      .then(function (res) { return res.text(); })
+      .then(function (txt) {
+        var data = null;
+        try { data = JSON.parse(txt); } catch (e) { data = null; }
+        if (!data || data.status !== 'ok') throw new Error('bad_reviews_response');
+        reviewState.reviewsLoaded = true;
+        reviewState.reviewsData = data;
+        renderWelcomeReviews(data);
+        return data;
+      })
+      .catch(function () {
+        if (list) welcomeReviewsEmpty(list, '후기를 잠시 불러오지 못했어요. 잠시 후 다시 확인해 주세요.');
+        return null;
+      });
+  }
+
+  /* ── 결과 화면 후기 폼 (orderId + phone) ── */
+  function setResultStars(n) {
+    reviewState.rating = n;
+    setStarButtons(rvStars, n);
+    if (rvStarsLabel) rvStarsLabel.textContent = reviewStarWord(n);
+  }
+  function showReviewMsg(msg) {
+    if (!reviewMsg) return;
+    reviewMsg.textContent = msg || '';
+    reviewMsg.hidden = !msg;
+  }
+  function showReviewThanks(rating) {
+    if (!reviewFormBody || !reviewThanks) return;
+    reviewFormBody.hidden = true;
+    reviewThanks.hidden = false;
+    var r = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+    if (reviewThanksText) {
+      var stars = '';
+      for (var i = 1; i <= 5; i++) stars += i <= r ? '★' : '☆';
+      reviewThanksText.textContent = (r ? (stars + ' ' + r + '점 · ') : '') + '소중한 후기 감사합니다 🌙';
+    }
+  }
+  function initReviewCard(order) {
+    if (!reviewCard) return;
+    showReviewMsg('');
+    var oid = order && order.orderId ? String(order.orderId).toUpperCase() : '';
+    var valid = !!(order && !order.demo && !DEMO_MODE && /^DB-[A-Z0-9]{4}$/.test(oid));
+    if (!valid) { reviewCard.hidden = true; return; }
+    reviewCard.hidden = false;
+    var rec = savedReviewRecord(oid);
+    if (rec) { showReviewThanks(rec.rating); return; }
+    if (reviewFormBody) reviewFormBody.hidden = false;
+    if (reviewThanks) reviewThanks.hidden = true;
+    reviewState.rating = 0;
+    setStarButtons(rvStars, 0);
+    if (rvStarsLabel) rvStarsLabel.textContent = reviewStarWord(0);
+    if (rvComment) rvComment.value = '';
+    if (rvCommentCount) rvCommentCount.textContent = '0 / 200';
+    if (rvNick) rvNick.value = '';
+    if (reviewSubmit) { reviewSubmit.disabled = false; reviewSubmit.textContent = '후기 남기기'; }
+  }
+  function submitReview() {
+    if (!reviewCard || reviewCard.hidden || reviewState.busy) return;
+    var order = state.currentOrder;
+    if (!order || !order.orderId) return;
+    var oid = String(order.orderId).toUpperCase();
+    var rating = reviewState.rating;
+    var comment = (rvComment && rvComment.value ? rvComment.value : '').trim();
+    var nickname = rvNick && rvNick.value ? rvNick.value.trim() : '';
+    showReviewMsg('');
+    if (!rating) { showReviewMsg('별점을 먼저 눌러 주세요 ⭐'); toast('별점을 먼저 눌러 주세요 ⭐'); return; }
+    if (comment.length < 5) { showReviewMsg('한 줄평은 5자 이상 적어 주세요.'); try { rvComment.focus(); } catch (e) {} return; }
+    if (comment.length > 200) { showReviewMsg('한 줄평은 200자 이하로 적어 주세요.'); return; }
+    var phoneDigits = digitsOnly((state.info && state.info.phone) || savedPhone() || '');
+    var payload = { action: 'submitReview', orderId: oid, rating: rating, comment: comment };
+    if (nickname) payload.nickname = nickname;
+    if (phoneDigits.length === 10 || phoneDigits.length === 11) payload.phone = phoneDigits;
+
+    reviewState.busy = true;
+    if (reviewSubmit) { reviewSubmit.disabled = true; reviewSubmit.textContent = '후기 등록 중…'; }
+    apiPost(payload).then(function (res) {
+      reviewState.busy = false;
+      if (res && res.ok === true) {
+        saveReviewRecord(oid, { rating: rating, reviewId: res.reviewId || '', ts: Date.now() });
+        showReviewThanks(rating);
+        toast('소중한 후기가 등록되었어요. 감사합니다 🌙', 3200);
+        refreshReviews(true);
+        return;
+      }
+      if (res && res.reason === 'review_submitted') {
+        saveReviewRecord(oid, { rating: rating, ts: Date.now() });
+        showReviewThanks(rating);
+        toast('이미 후기를 남기셨어요. 감사합니다 🌙', 3200);
+        refreshReviews(true);
+        return;
+      }
+      if (reviewSubmit) { reviewSubmit.disabled = false; reviewSubmit.textContent = '후기 남기기'; }
+      showReviewMsg((res && res.message) || '후기를 등록하지 못했어요. 잠시 후 다시 시도해 주세요.');
+    }).catch(function () {
+      reviewState.busy = false;
+      if (reviewSubmit) { reviewSubmit.disabled = false; reviewSubmit.textContent = '후기 남기기'; }
+      showReviewMsg('인터넷 연결을 확인하고 다시 시도해 주세요.');
+    });
+  }
+
+  /* ── 첫 화면 후기 남기기 폼 (휴대폰 번호로 COMPLETED 주문 확인) ── */
+  function setWelcomeStars(n) {
+    welcomeReviewState.rating = n;
+    setStarButtons(wvStars, n);
+    if (wvStarsLabel) wvStarsLabel.textContent = reviewStarWord(n);
+  }
+  function showWelcomeReviewMsg(msg) {
+    if (!wvReviewMsg) return;
+    wvReviewMsg.textContent = msg || '';
+    wvReviewMsg.hidden = !msg;
+  }
+  function toggleWelcomeReviewForm(open) {
+    if (!welcomeReviewForm || !welcomeReviewToggle) return;
+    var isOpen = (typeof open === 'boolean') ? open : welcomeReviewForm.hidden;
+    welcomeReviewForm.hidden = !isOpen;
+    welcomeReviewToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (isOpen) {
+      if (welcomeReviewThanks) welcomeReviewThanks.hidden = true;
+      showWelcomeReviewMsg('');
+      if (wvPhone && !wvPhone.value && savedPhone()) wvPhone.value = formatPhone(savedPhone());
+      try { if (wvPhone) wvPhone.focus(); } catch (e) {}
+    }
+  }
+  function submitWelcomeReview() {
+    if (welcomeReviewState.busy) return;
+    var digits = digitsOnly(wvPhone ? wvPhone.value : '');
+    var rating = welcomeReviewState.rating;
+    var comment = (wvComment ? wvComment.value : '').trim();
+    var nickname = wvNick ? wvNick.value.trim() : '';
+    showWelcomeReviewMsg('');
+    if (digits.length !== 10 && digits.length !== 11) {
+      showWelcomeReviewMsg('휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)');
+      try { wvPhone.focus(); } catch (e) {}
+      return;
+    }
+    if (!rating) { showWelcomeReviewMsg('별점을 먼저 눌러 주세요 ⭐'); return; }
+    if (comment.length < 5) { showWelcomeReviewMsg('한 줄평은 5자 이상 적어 주세요.'); try { wvComment.focus(); } catch (e) {} return; }
+    if (comment.length > 200) { showWelcomeReviewMsg('한 줄평은 200자 이하로 적어 주세요.'); return; }
+    var payload = { action: 'submitReview', phone: digits, rating: rating, comment: comment };
+    if (nickname) payload.nickname = nickname;
+
+    welcomeReviewState.busy = true;
+    if (wvReviewSubmit) { wvReviewSubmit.disabled = true; wvReviewSubmit.textContent = '후기 등록 중…'; }
+    apiPost(payload).then(function (res) {
+      welcomeReviewState.busy = false;
+      if (wvReviewSubmit) { wvReviewSubmit.disabled = false; wvReviewSubmit.textContent = '후기 등록하기'; }
+      if (res && res.ok === true) {
+        safeSet(LS_PHONE, digits);
+        if (welcomeReviewThanksText) welcomeReviewThanksText.textContent = '⭐ ' + rating + '점으로 후기를 남겨 주셨어요. 정말 고마워요 🌙';
+        if (welcomeReviewForm) welcomeReviewForm.hidden = true;
+        if (welcomeReviewToggle) welcomeReviewToggle.setAttribute('aria-expanded', 'false');
+        if (welcomeReviewThanks) welcomeReviewThanks.hidden = false;
+        toast('소중한 후기가 등록되었어요. 감사합니다 🌙', 3200);
+        refreshReviews(true);
+        return;
+      }
+      showWelcomeReviewMsg((res && res.message) || '후기를 등록하지 못했어요. 잠시 후 다시 시도해 주세요.');
+    }).catch(function () {
+      welcomeReviewState.busy = false;
+      if (wvReviewSubmit) { wvReviewSubmit.disabled = false; wvReviewSubmit.textContent = '후기 등록하기'; }
+      showWelcomeReviewMsg('인터넷 연결을 확인하고 다시 시도해 주세요.');
+    });
+  }
+
   function renderResult(order) {
     if (!order || !order.report || !order.saju) throw new Error('결과 데이터가 비어 있어요');
     state.currentOrder = order;
@@ -1811,6 +2109,7 @@
     }
 
     renderReport(report, saju, cards);
+    initReviewCard(order);
     showState('result');
     if (state.step !== 4) goStep(4);
     try {
@@ -2309,6 +2608,26 @@
   $('backToWelcome').addEventListener('click', function () { goStep(0); });
   $('welcomePhoneLookup').addEventListener('click', function () { openLookup('', 'phone'); });
   $('welcomeOrderLookup').addEventListener('click', function () { openLookup('', 'order'); });
+  /* v7.2 · 별점 후기 폼 이벤트 (결과 화면 + 웰컴 토글 폼) */
+  bindStars(rvStars, setResultStars);
+  bindStars(wvStars, setWelcomeStars);
+  bindReviewCommentCounter(rvComment, rvCommentCount);
+  bindReviewCommentCounter(wvComment, wvCommentCount);
+  if (reviewSubmit) reviewSubmit.addEventListener('click', submitReview);
+  if (welcomeReviewToggle) welcomeReviewToggle.addEventListener('click', function () { toggleWelcomeReviewForm(); });
+  if (wvReviewSubmit) wvReviewSubmit.addEventListener('click', submitWelcomeReview);
+  if (wvPhone) {
+    wvPhone.addEventListener('input', function () {
+      var d = digitsOnly(wvPhone.value).slice(0, 11);
+      wvPhone.value = formatPhone(d);
+      wvPhone.classList.remove('invalid');
+    });
+    wvPhone.addEventListener('blur', function () {
+      var d = digitsOnly(wvPhone.value).slice(0, 11);
+      wvPhone.value = formatPhone(d);
+      if (d.length >= 10) safeSet(LS_PHONE, d);
+    });
+  }
   if ($('recentResumeBtn')) $('recentResumeBtn').addEventListener('click', openRecentLatest);
   if ($('resumeContinue')) $('resumeContinue').addEventListener('click', function () {
     hideResumePrompt();
@@ -2488,9 +2807,11 @@
   spreadDeck();
   setProduct('1500');
   refreshFreeConfig(); /* v7 · 무료 오픈 모드 ping 확인 → 배지·버튼·단계 표시 갱신 */
+  refreshReviews(); /* v7.2 · 실제 후기·총 이용자 수 불러오기 (후기 0건이면 정직한 빈 상태) */
 
   /* 기억해 둔 휴대폰 번호 복원 · 최근 본 풀이 배너 · 이어하기 확인 · v6 첫 진입 오프닝 */
   if (savedPhone() && phoneEl) phoneEl.value = formatPhone(savedPhone());
+  if (savedPhone() && wvPhone) wvPhone.value = formatPhone(savedPhone());
   renderConcernUI();
   resumeCandidate = loadProgress();
   var urlHandled = handleUrlEntry();
@@ -2560,6 +2881,14 @@
     mapCustomTopic: customBaseTopic,
     freeConfig: FREE_CONFIG,
     refreshFreeConfig: refreshFreeConfig,
+    refreshReviews: refreshReviews,
+    renderWelcomeReviews: renderWelcomeReviews,
+    initReviewCard: initReviewCard,
+    submitReview: submitReview,
+    submitWelcomeReview: submitWelcomeReview,
+    toggleWelcomeReviewForm: toggleWelcomeReviewForm,
+    reviewState: reviewState,
+    welcomeReviewState: welcomeReviewState,
     getDeviceId: getDeviceId,
     openResultById: openResultById,
     showFreeLimit: showFreeLimit,

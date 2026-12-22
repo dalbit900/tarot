@@ -1,7 +1,17 @@
-# 🌙 달빛사주방 — 실시간 웹 올인원 (v7 · 무료 오픈 체험 모드 + v6 오프닝 스토리·직접 고민 입력·실사 도령 영상·보이스·컷신)
+# 🌙 달빛사주방 — 실시간 웹 올인원 (v7.2 · 실제 주문 검증형 별점 후기 + v7 무료 오픈 체험 모드 + v6 오프닝 스토리·직접 고민 입력·실사 도령 영상·보이스·컷신)
 
 > 이 폴더는 `dalbit900/tarot` GitHub Pages로 올리는 프런트엔드입니다.
 > 백엔드와 배포 안내는 `downloads/dalbit-saju/apps-script/` 에만 두세요. (이 저장소에 올리지 않습니다)
+
+## v7.2 · 실제 주문 검증형 별점 후기 (100% 실제 COMPLETED 주문만 · 가짜·더미 0개)
+- **첫 화면(`#stepWelcome`) 하단 — `🌙 다녀가신 분들의 이야기` 금박 카드**: `GET ?action=reviews`로 공개 후기를 불러옵니다.
+  - 상단 금박 배지 **`🌙 현재까지 사주 본 분 · 총 N명`** — 서버가 `주문` 시트에서 센 실제 `COMPLETED` 주문 수(`totalCompleted`, 부풀리기·가짜 금지). 후기가 0건이어도 실제 이용자 수를 정직하게 보여 줍니다.
+  - 평균 별점·총 후기 건수 배지(`★ 4.9 · 후기 7건`, 후기 0건이면 숨김) + 최근 후기 **최대 6개** 슬림 리스트(마스킹 닉네임 · 운세 카테고리 · 별점 · 한 줄평 · `YYYY.MM.DD`).
+  - 후기가 0건이면 **`아직 남겨진 후기가 없어요 — 첫 번째 후기의 주인공이 되어 주세요 🌙`** 정직한 빈 상태. (가짜·예시 후기 0개)
+  - **`후기 남기기` 토글 폼**: **휴대폰 번호**(필수, 10~11자리 자동 하이픈) + 별점 1~5 + 한 줄평(5~200자) + 닉네임(선택) → `POST { action:'submitReview', phone, rating, comment, nickname? }`. 서버가 `주문` 시트 22번째 열(`연락처(전화번호)`)에서 그 번호의 **COMPLETED 주문**을 찾아(최근 주문 중 아직 후기가 없는 주문) 등록합니다. 완료 내역이 없으면 **`풀이 완료 내역이 확인되는 번호만 후기를 남길 수 있어요!`** 안내.
+- **풀이 결과(`#stateResult`) 하단 — `⭐ 이번 풀이, 어떠셨나요?` 금박 카드**: 별 1~5 터치 + 한 줄평(5~200자) + 닉네임(선택) + **`후기 남기기`** 버튼 → `POST { action:'submitReview', orderId, phone?, rating, comment, nickname? }` 즉시 전송(1주문 1회 · 완료된 주문만). 등록되면 **감사 배지**로 바뀌고 같은 `orderId`는 `localStorage('dalbit_reviews_v1')`로 중복 폼을 숨깁니다.
+- **개인정보 보호**: 공개 `reviews` 응답은 `{ displayName(앞 1글자+`**`), topic, rating, comment, date }` 5필드만 — 전화번호·`orderId`·실명·생년월일 절대 비노출. `submitReview` 응답은 `{ ok:true, reviewId }`만 반환.
+- **XSS 방지**: 모든 후기·오류 문구는 `textContent` 로만 렌더링(HTML 주입 불가).
 
 ## v7 · 무료 오픈 체험 모드 (1일 1회 · 정식 오픈 전)
 - 앱이 로드되면 `GET ?action=ping`으로 서버의 무료 모드를 확인합니다(`freeMode`, `freeDailyLimit`, `freeTodayCount`, `freeRemaining`). **`freeMode: true`일 때만** 아래 무료 UI가 켜지고, `false`(유료 복귀)면 기존 결제·캡처 화면이 100% 그대로 동작합니다.
@@ -50,6 +60,7 @@
 | `dalbit_voice_v1` | 보이스 켜짐/음소거 (`1`/`0`, 기본 켜짐) |
 | `dalbit_intro_seen_v1` | v6 첫 진입 오프닝 시청/건너뛰기 완료 (`1`이면 재방문 시 생략) |
 | `dalbit_device_id_v1` | v7 익명 기기 ID (`dev-…`, 1일 1회 무료 중복 차단용) |
+| `dalbit_reviews_v1` | v7.2 후기 등록 기록 (`{ [orderId]: { rating, reviewId?, ts } }` — 같은 주문 중복 폼 숨김) |
 
 - **다시 보기 모달 탭 2개**: `주문번호로 찾기` (기존) / `휴대폰 번호로 찾기` (`?action=lookupByPhone&phone=010xxxxxxxx` + 이 기기에 저장된 내역 병합 표시 — 서버 배포 전에도 로컬 내역으로 즉시 동작).
 - 개인정보(전화번호)는 결과 다시 보기 용도로만 사용됩니다.
@@ -70,4 +81,6 @@ var API_ENDPOINT = "";   // ← Google Apps Script 웹 앱 URL을 여기에 붙�
 ## 배포 전 체크
 - 백엔드 파일(`apps-script/` 등)이 이 폴더에 없는지 확인
 - `js/app.js` 의 `API_ENDPOINT` 에 `/exec` 로 끝나는 웹 앱 URL이 들어갔는지 확인
+- `GET {API}?action=reviews` → `{ status:'ok', count, avgRating, totalCompleted, reviews:[{displayName, topic, rating, comment, date}] }` (v7.2)
+- `POST {API}` `{ action:'submitReview', orderId | phone, rating, comment, nickname? }` → `{ ok:true, reviewId }` (v7.2)
 - 업로드 대상: `index.html`, `css/`, `js/`, `cards/`, `assets/`(scholar·voice), `README.md`
