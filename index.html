@@ -280,16 +280,24 @@
     </div>
 
     <div class="summary-card">
-      <div class="fc-title" style="margin-bottom:8px;"><span class="ico">🏦</span>입금 계좌 <span class="opt">탭하면 복사</span></div>
+      <div class="fc-title" style="margin-bottom:8px;"><span class="ico">🏦</span>입금 계좌 · 송금 <span class="opt">둘 중 편한 방법으로</span></div>
       <button type="button" class="acct-btn" id="acctCopy" aria-label="토스뱅크 1001-9152-6392 (예금주 김*혁) 계좌번호 복사">
         <span class="acct-ico" aria-hidden="true">🏦</span>
         <span class="acct-txt">
-          <span class="acct-label">토스뱅크 · 계좌번호</span>
+          <span class="acct-label">토스뱅크 · 계좌번호 (탭하면 복사)</span>
           <span class="acct-num">1001-9152-6392 (예금주 김*혁)</span>
         </span>
         <span class="acct-copy" id="acctCopyLabel" aria-hidden="true">복사</span>
       </button>
-      <p class="fc-hint">위 상품 금액과 <b>똑같이</b> 입금해 주세요. 금액이 다르면 자동 확인이 보류돼요.</p>
+      <div class="pay-or" aria-hidden="true"><span>또는</span></div>
+      <a class="kakaopay-btn" id="kakaoPayBtn" href="https://qr.kakaopay.com/FHK5gZbmd" target="_blank" rel="noopener noreferrer" aria-label="카카오페이로 1,500원 바로 보내기">
+        <span class="kp-txt">
+          <span class="kp-main" id="kakaoPayLabel">💛 카카오페이로 1,500원 바로 보내기</span>
+          <span class="kp-sub">송금 후 완료 화면 캡처를 아래에 올려 주세요</span>
+        </span>
+        <span class="kp-arrow" aria-hidden="true">›</span>
+      </a>
+      <p class="fc-hint">위 상품 금액과 <b>똑같이</b> 보내 주세요. 금액이 다르면 자동 확인이 보류돼요.</p>
     </div>
 
     <div class="summary-card">
@@ -298,7 +306,7 @@
         <input type="file" id="captureInput" accept="image/*" aria-label="입금 캡처 사진 선택">
         <div class="upload-idle">
           <button type="button" class="upload-btn" id="uploadChoose">📸 입금 캡처 사진 선택 / 촬영</button>
-          <p class="upload-note">송금 완료 화면의 <b>받는 분·계좌·금액</b>이 모두 보이게 캡처해 주세요.<br>사진은 자동으로 900px 이하 JPEG로 압축돼요.</p>
+          <p class="upload-note">송금 완료 화면의 <b>받는 분·금액</b>(계좌이체는 <b>계좌</b>도)이 모두 보이게 캡처해 주세요.<br>사진은 자동으로 900px 이하 JPEG로 압축돼요.</p>
         </div>
         <div class="cap-preview" id="capPreview">
           <div class="cap-img-wrap"><img id="capImg" alt="입금 캡처 미리보기"></div>

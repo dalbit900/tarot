@@ -30,8 +30,8 @@
   var REASON_TEXT = {
     duplicate: '이미 사용된 입금 캡처예요. 새 입금이라면 방금 받은 캡처로 다시 올려주세요.',
     amount_mismatch: '입금 금액이 선택한 상품 금액과 달라요. 금액을 확인한 뒤 다시 올려주세요.',
-    account_mismatch: '입금 캡처의 받는 계좌가 달라요. 토스뱅크 1001-9152-6392 로 입금해 주세요.',
-    name_mismatch: '입금 캡처의 받는 분(예금주)이 달라요. 예금주 김*혁 로 입금해 주세요.',
+    account_mismatch: '입금 캡처의 받는 계좌가 달라요. 토스뱅크 1001-9152-6392 로 입금하거나 카카오페이 버튼으로 다시 보내 주세요.',
+    name_mismatch: '입금 캡처의 받는 분이 달라요. 받는 분 김*혁 로 보내 주세요.',
     tamper_suspected: '캡처에서 조작이 의심되는 부분이 보여 담당자가 직접 확인할게요.',
     vision_rejected: '입금 캡처를 자동으로 확인하지 못했어요. 담당자가 직접 확인할게요.',
     vision_error: 'AI 입금 확인이 잠시 지연되고 있어요. 담당자가 직접 확인할게요.',
@@ -542,8 +542,11 @@
     chips.push('<span class="sum-chip">일간 <b>' + saju.day_han + saju.day_kr + ' ' + saju.day_oh + '</b></span>');
     $('sumInfo').innerHTML = chips.join('');
     var pd = PRODUCTS[info.product] || PRODUCTS['1500'];
+    var priceTxt = pd.price.toLocaleString('ko-KR');
     $('amountLabel').textContent = pd.label;
-    $('amountValue').textContent = pd.price.toLocaleString('ko-KR') + '원';
+    $('amountValue').textContent = priceTxt + '원';
+    $('kakaoPayLabel').textContent = '💛 카카오페이로 ' + priceTxt + '원 바로 보내기';
+    $('kakaoPayBtn').setAttribute('aria-label', '카카오페이로 ' + priceTxt + '원 바로 보내기');
     submitBtn.disabled = !state.capture;
   }
 
