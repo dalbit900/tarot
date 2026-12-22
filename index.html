@@ -7,15 +7,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
-<title>🌙 달빛사주방 · 타로 3카드 × 사주 실시간 풀이</title>
-<meta name="description" content="🌙 달빛사주방 — 78장 중 끌리는 타로 3장을 뽑고, 생년월일·고민을 입력하고, 입금 캡처를 올리면 그 자리에서 사주 요약표 카드와 초정밀 풀이 리포트가 바로 열려요. 1회 1,500원 / 3회권 3,000원 (+1회 무료 = 총 4회)">
-<meta property="og:title" content="🌙 달빛사주방 · 타로 3카드 × 사주 실시간 풀이">
-<meta property="og:description" content="타로 3장 뽑기 → 정보 입력 → 입금 캡처 → 그 자리에서 바로 초정밀 사주·타로 풀이 오픈! 1회 1,500원 / 3회권 3,000원 (+1회 무료)">
+<title>🌙 달빛사주방 · 달토끼의 심야 달빛 찻집 — 타로 3카드 × 사주 실시간 풀이</title>
+<meta name="description" content="🌙 달빛사주방 — 달빛 아래 심야 찻집의 달토끼가 따뜻한 차를 우려 주며 맞이해요. 78장 중 끌리는 타로 3장을 뽑고, 생년월일·고민을 입력하면 그 자리에서 사주 요약표 카드와 초정밀 풀이 리포트, 오늘의 달빛 차(茶) 처방이 열려요. 1회 1,500원 / 3회권 3,000원 (+1회 무료 = 총 4회)">
+<meta property="og:title" content="🌙 달빛사주방 · 달토끼의 심야 달빛 찻집 — 타로 3카드 × 사주 실시간 풀이">
+<meta property="og:description" content="왜 이제야 왔어? 따뜻한 차 한 잔 마시면서 잠깐 숨 좀 돌려. 타로 3장 뽑기 → 사주 정보 → 그 자리에서 바로 초정밀 사주·타로 풀이 + 달토끼의 오늘의 달빛 차 처방!">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Crect width='60' height='60' rx='13' fill='%23070910'/%3E%3Cpath d='M29.79 15 A17 17 0 1 0 45.12 39.77 A15 15 0 0 1 29.79 15 Z' fill='%23F5C76B'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@400;500;600;700;900&family=Song+Myung&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@400;500;600;700;900&family=Song+Myung&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -43,39 +43,47 @@
   </defs>
 </svg>
 
+<div id="skyAura" aria-hidden="true"></div>
 <div id="stars" aria-hidden="true"></div>
+<div id="shootingStars" aria-hidden="true"></div>
 <div id="embers" aria-hidden="true"></div>
 <div id="hanji" aria-hidden="true"></div>
-<div id="skyAura" aria-hidden="true"></div>
 
-<!-- ═══════════════════ v6 · 첫 진입 사주·타로 소개 오프닝 컷신 ═══════════════════ -->
-<section class="intro-story" id="introStory" aria-hidden="true" aria-label="달빛사주방 이야기">
-  <video class="intro-video" id="introVideo" muted loop playsinline preload="auto" poster="assets/scholar/scholar-welcome.webp" aria-hidden="true">
-    <source src="assets/scholar/scholar-welcome.mp4" type="video/mp4">
-    <img src="assets/scholar/scholar-welcome.webp" alt="">
+<!-- ═══════════════════ v8 · 심야 달빛 찻집 시네마틱 오프닝 컷신 ═══════════════════ -->
+<section class="intro-story" id="introStory" aria-hidden="true" aria-label="달빛사주방 달토끼 이야기">
+  <video class="intro-video" id="introVideo" muted loop playsinline preload="auto" poster="assets/bunny/bunny-welcome.webp" aria-hidden="true">
+    <source src="assets/bunny/bunny-welcome.mp4" type="video/mp4">
+    <img src="assets/bunny/bunny-welcome.webp" alt="">
   </video>
+  <span class="intro-steam" aria-hidden="true">
+    <svg viewBox="0 0 80 110" fill="none">
+      <path class="st1" d="M24 102 C13 84 34 74 22 55 C12 39 31 28 25 10"/>
+      <path class="st2" d="M45 102 C36 82 56 71 44 51 C34 35 53 24 47 6"/>
+      <path class="st3" d="M63 99 C54 83 71 69 61 53 C53 41 67 28 63 14"/>
+    </svg>
+  </span>
   <span class="intro-vignette" aria-hidden="true"></span>
   <span class="intro-grain" aria-hidden="true"></span>
   <span class="intro-glow" aria-hidden="true"></span>
-  <div class="intro-brand" aria-hidden="true">月 下 辭 說 房</div>
+  <div class="intro-brand" aria-hidden="true">月 下 茶 房 · 달빛사주방</div>
   <div class="intro-scenes" id="introScenes">
     <div class="intro-scene" data-scene="1">
-      <span class="intro-kicker" aria-hidden="true">第 一 · 四柱</span>
-      <h2 class="intro-title">사주(四柱)</h2>
+      <span class="intro-kicker" aria-hidden="true">第 一 · 月下茶房</span>
+      <h2 class="intro-title">왜 이제야 왔어?</h2>
       <span class="intro-rule" aria-hidden="true"></span>
-      <p class="intro-sub">태어난 순간의 하늘과 땅이 새긴, 당신만의 계절입니다.</p>
+      <p class="intro-sub">따뜻한 차 한 잔 마시면서 잠깐 숨 좀 돌려.</p>
     </div>
     <div class="intro-scene" data-scene="2">
-      <span class="intro-kicker" aria-hidden="true">第 二 · 塔羅</span>
-      <h2 class="intro-title">타로(Tarot)</h2>
+      <span class="intro-kicker" aria-hidden="true">第 二 · 四柱 × 塔羅</span>
+      <h2 class="intro-title sm">사주(지도) × 타로(사진)</h2>
       <span class="intro-rule" aria-hidden="true"></span>
-      <p class="intro-sub">지금 이 순간 당신의 마음이 꺼내 든, 세 장의 거울이죠.</p>
+      <p class="intro-sub">태어난 날의 지도와, 지금 마음이 꺼내 든 세 장의 사진.</p>
     </div>
     <div class="intro-scene" data-scene="3">
-      <span class="intro-kicker" aria-hidden="true">第 三 · 月下辭說房</span>
-      <h2 class="intro-title">달빛사주방</h2>
+      <span class="intro-kicker" aria-hidden="true">第 三 · 月下茶房</span>
+      <h2 class="intro-title">달빛사주방 달토끼</h2>
       <span class="intro-rule" aria-hidden="true"></span>
-      <p class="intro-sub">두 지혜가 만나는 곳, 달빛사주방에 오신 것을 환영합니다.</p>
+      <p class="intro-sub">차 우러나는 동안, 달토끼가 네 이야기를 다 들어줄게.</p>
     </div>
   </div>
   <div class="intro-progress" id="introProgress" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -83,21 +91,21 @@
   <button type="button" class="intro-skip" id="introSkip" aria-label="오프닝 건너뛰고 바로 시작하기">건너뛰기 <span aria-hidden="true">›</span></button>
 </section>
 
-<!-- ═══════════════════ 0단계 · 꼬마도령 웰컴 인트로 ═══════════════════ -->
-<section class="page active" id="stepWelcome" data-step="0" aria-label="달빛사주방 웰컴">
+<!-- ═══════════════════ 0단계 · 달토끼 웰컴 찻집 ═══════════════════ -->
+<section class="page active" id="stepWelcome" data-step="0" aria-label="달빛사주방 달토끼 웰컴">
 
   <!-- 보이스 토글 (우측 상단 금박 알약) -->
   <button type="button" class="voice-toggle" id="voiceToggle" aria-pressed="true" aria-label="소리 끄기(음소거)">
     <span class="vt-ico" id="voiceToggleIco" aria-hidden="true">🔊</span><span class="vt-txt" id="voiceToggleTxt">소리</span>
   </button>
 
-  <!-- 최근 본 풀이 바로 이어보기 배너 -->
+  <!-- 최근 본 풀이 금박 배너 -->
   <div class="recent-wrap">
     <button type="button" class="recent-banner" id="recentResumeBtn" hidden aria-label="최근 본 풀이 바로 이어보기">
       <span class="rb-glow" aria-hidden="true"></span>
       <span class="rb-txt">
         <span class="rb-kicker">✨ 최근 본 풀이 이어보기</span>
-        <span class="rb-sub">그날의 이야기가 그대로 남아 있어요</span>
+        <span class="rb-sub">그날의 찻잔이 그대로 남아 있어요</span>
       </span>
       <span class="rb-id" id="recentOrderId">DB-0000</span>
       <span class="rb-arr" aria-hidden="true">›</span>
@@ -106,10 +114,11 @@
 
   <div class="welcome-wrap">
     <header class="welcome-brand">
-      <div class="wb-kicker" aria-hidden="true">月 下 辭 說 房</div>
+      <div class="wb-kicker" aria-hidden="true">月 下 茶 房</div>
       <h1 class="wb-title">달빛사주방</h1>
-      <div class="wb-sub">타로 三枝 × 四柱 命理</div>
-      <button type="button" class="intro-replay" id="introReplayBtn" aria-label="사주·타로 소개 이야기 다시 보기">↻ 이야기 다시 보기</button>
+      <div class="wb-sub">심야 달빛 찻집 · 타로 三枝 × 四柱 命理</div>
+      <div class="wb-moon" id="wbMoon" aria-hidden="true"><span class="wb-moon-ico" id="wbMoonIco">🌕</span><span class="wb-moon-txt" id="wbMoonTxt">오늘은 보름달</span></div>
+      <button type="button" class="intro-replay" id="introReplayBtn" aria-label="달토끼 이야기 다시 보기">↻ 달토끼 이야기 다시 보기</button>
     </header>
 
     <!-- v7 · 무료 오픈 체험 금박 배지 (ping 응답 freeMode=true 일 때만 표시) -->
@@ -117,8 +126,8 @@
       <span class="fb-gift" aria-hidden="true">🎁</span><span class="fb-main">정식 오픈 전 · 1일 1회 무료 체험 중</span><span class="fb-rem" id="freeBadgeRem" hidden></span>
     </div>
 
-    <!-- 꼬마도령 + 말풍선 -->
-    <div class="doryeong-stage">
+    <!-- 달토끼 + 말풍선 -->
+    <div class="bunny-stage">
       <span class="petal p1" aria-hidden="true"></span>
       <span class="petal p2" aria-hidden="true"></span>
       <span class="petal p3" aria-hidden="true"></span>
@@ -130,46 +139,79 @@
       <span class="spark s4" aria-hidden="true">✦</span>
       <span class="spark s5" aria-hidden="true">✧</span>
 
-      <div class="speech-bubble" id="welcomeSpeech" aria-label="어서 오세요, 달빛사주방입니다. 오늘은 어떤 마음을 비춰 볼까요?">
+      <div class="speech-bubble" id="welcomeSpeech" aria-label="왜 이제야 왔어? 따뜻한 차 한 잔 내려놨어. 오늘은 뭘 우려줄까?">
         <p class="speech-line l1" id="speechLine1" aria-hidden="true"></p>
         <p class="speech-line l2" id="speechLine2" aria-hidden="true"></p>
         <span class="speech-tail" aria-hidden="true"></span>
       </div>
 
-      <div class="scholar-frame" id="welcomeScholar">
-        <video class="scholar-video" id="welcomeScholarVideo" autoplay muted loop playsinline preload="auto" poster="assets/scholar/scholar-welcome.webp" aria-label="복건을 쓴 젊은 조선 도령이 청사초롱과 접부채를 들고 반갑게 맞이해요">
-          <source src="assets/scholar/scholar-welcome.mp4" type="video/mp4">
-          <img src="assets/scholar/scholar-welcome.webp" alt="청사초롱과 접부채를 든 젊은 조선 도령">
+      <div class="bunny-frame" id="welcomeBunny">
+        <video class="bunny-video" id="welcomeBunnyVideo" autoplay muted loop playsinline preload="auto" poster="assets/bunny/bunny-welcome.webp" aria-label="달빛 아래에서 따뜻한 차 한 잔을 들고 반갑게 맞이하는 달토끼">
+          <source src="assets/bunny/bunny-welcome.mp4" type="video/mp4">
+          <img src="assets/bunny/bunny-welcome.webp" alt="따뜻한 차 한 잔을 든 달토끼">
         </video>
+        <span class="tea-steam" aria-hidden="true">
+          <svg viewBox="0 0 80 110" fill="none">
+            <path class="st1" d="M24 102 C13 84 34 74 22 55 C12 39 31 28 25 10"/>
+            <path class="st2" d="M45 102 C36 82 56 71 44 51 C34 35 53 24 47 6"/>
+            <path class="st3" d="M63 99 C54 83 71 69 61 53 C53 41 67 28 63 14"/>
+          </svg>
+        </span>
+        <span class="bunny-name" aria-hidden="true">달토끼 · 月 兎</span>
       </div>
     </div>
 
-    <!-- 운세 선택 -->
+    <!-- 오늘의 달빛 찻잎 메뉴판 -->
     <div class="fortune-head">
-      <div class="fh-kicker" aria-hidden="true">問 — 오늘의 이야기</div>
-      <h2 class="fh-title">마음이 가는 이야기를 골라 주세요</h2>
+      <div class="fh-kicker" aria-hidden="true">茶 — 오늘의 달빛 찻잎</div>
+      <h2 class="fh-title">오늘은 뭘 우려줄까?</h2>
+      <p class="fh-sub">찻집 메뉴를 고르듯, 지금 마음에 닿는 차 한 잔을 골라.</p>
     </div>
-    <div class="fortune-grid" id="fortuneGrid" role="group" aria-label="운세 선택">
-      <button type="button" class="fortune-btn" data-topic="연애운" aria-pressed="false"><span class="fb-ico" aria-hidden="true">💘</span><span class="fb-txt"><span class="fb-name">연애운</span><span class="fb-sub">설레는 마음의 흐름</span></span><span class="fb-shine" aria-hidden="true"></span></button>
-      <button type="button" class="fortune-btn" data-topic="재물운" aria-pressed="false"><span class="fb-ico" aria-hidden="true">💰</span><span class="fb-txt"><span class="fb-name">재물운</span><span class="fb-sub">돈과 기회의 길</span></span><span class="fb-shine" aria-hidden="true"></span></button>
-      <button type="button" class="fortune-btn" data-topic="진로운" aria-pressed="false"><span class="fb-ico" aria-hidden="true">🧭</span><span class="fb-txt"><span class="fb-name">진로운</span><span class="fb-sub">앞으로의 방향</span></span><span class="fb-shine" aria-hidden="true"></span></button>
-      <button type="button" class="fortune-btn" data-topic="종합운" aria-pressed="false"><span class="fb-ico" aria-hidden="true">🌟</span><span class="fb-txt"><span class="fb-name">종합운</span><span class="fb-sub">전체 흐름 한눈에</span></span><span class="fb-shine" aria-hidden="true"></span></button>
-      <button type="button" class="fortune-btn" data-topic="신년운세" aria-pressed="false"><span class="fb-ico" aria-hidden="true">🌙</span><span class="fb-txt"><span class="fb-name">신년운세</span><span class="fb-sub">새해의 달빛 길</span></span><span class="fb-shine" aria-hidden="true"></span></button>
-      <button type="button" class="fortune-btn" data-topic="재회운" aria-pressed="false"><span class="fb-ico" aria-hidden="true">🔮</span><span class="fb-txt"><span class="fb-name">재회운</span><span class="fb-sub">다시 이어질 인연</span></span><span class="fb-shine" aria-hidden="true"></span></button>
+    <div class="fortune-grid menu-board" id="fortuneGrid" role="group" aria-label="오늘의 달빛 찻잎 메뉴판">
+      <button type="button" class="fortune-btn menu-item" data-topic="연애운" aria-pressed="false">
+        <span class="mi-no" aria-hidden="true">一</span><span class="fb-ico" aria-hidden="true">💘</span>
+        <span class="fb-txt"><span class="fb-name">복숭아꽃차</span><span class="fb-sub">연애운 · 답장 기다리는 밤</span></span>
+        <span class="mi-arrow" aria-hidden="true">›</span><span class="mi-stamp" aria-hidden="true">주문</span><span class="fb-shine" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="fortune-btn menu-item" data-topic="재물운" aria-pressed="false">
+        <span class="mi-no" aria-hidden="true">二</span><span class="fb-ico" aria-hidden="true">💰</span>
+        <span class="fb-txt"><span class="fb-name">황금보리차</span><span class="fb-sub">재물운 · 통장 보다 한숨</span></span>
+        <span class="mi-arrow" aria-hidden="true">›</span><span class="mi-stamp" aria-hidden="true">주문</span><span class="fb-shine" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="fortune-btn menu-item" data-topic="진로운" aria-pressed="false">
+        <span class="mi-no" aria-hidden="true">三</span><span class="fb-ico" aria-hidden="true">🧭</span>
+        <span class="fb-txt"><span class="fb-name">새벽박하차</span><span class="fb-sub">진로운 · 나만 멈춘 것 같아</span></span>
+        <span class="mi-arrow" aria-hidden="true">›</span><span class="mi-stamp" aria-hidden="true">주문</span><span class="fb-shine" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="fortune-btn menu-item" data-topic="종합운" aria-pressed="false">
+        <span class="mi-no" aria-hidden="true">四</span><span class="fb-ico" aria-hidden="true">🌟</span>
+        <span class="fb-txt"><span class="fb-name">달빛모둠차</span><span class="fb-sub">종합운 · 그냥 다 궁금해</span></span>
+        <span class="mi-arrow" aria-hidden="true">›</span><span class="mi-stamp" aria-hidden="true">주문</span><span class="fb-shine" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="fortune-btn menu-item" data-topic="신년운세" aria-pressed="false">
+        <span class="mi-no" aria-hidden="true">五</span><span class="fb-ico" aria-hidden="true">🌙</span>
+        <span class="fb-txt"><span class="fb-name">첫눈유자차</span><span class="fb-sub">신년운세 · 올해는 좀 다르게</span></span>
+        <span class="mi-arrow" aria-hidden="true">›</span><span class="mi-stamp" aria-hidden="true">주문</span><span class="fb-shine" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="fortune-btn menu-item" data-topic="재회운" aria-pressed="false">
+        <span class="mi-no" aria-hidden="true">六</span><span class="fb-ico" aria-hidden="true">🔮</span>
+        <span class="fb-txt"><span class="fb-name">식은 홍차</span><span class="fb-sub">재회운 · 아직 못 지운 이름</span></span>
+        <span class="mi-arrow" aria-hidden="true">›</span><span class="mi-stamp" aria-hidden="true">주문</span><span class="fb-shine" aria-hidden="true"></span>
+      </button>
     </div>
 
-    <!-- ✍️ 직접 고민 입력 (운세 그리드 아래 · 휴대폰 조회 위) -->
+    <!-- ✍️ 메뉴에 없는 차 부탁하기 (직접 고민 입력) -->
     <div class="custom-concern" id="customConcernBox">
       <div class="cc-head">
         <span class="cc-ico" aria-hidden="true">✍️</span>
         <div class="cc-head-txt">
-          <div class="cc-kicker" aria-hidden="true">問 — 직접 묻기</div>
-          <label class="cc-title" for="customConcernInput">다른 고민도 직접 적어 보세요</label>
+          <div class="cc-kicker" aria-hidden="true">茶 — 메뉴에 없는 차</div>
+          <label class="cc-title" for="customConcernInput">메뉴에 없는 차 부탁하기</label>
         </div>
       </div>
-      <textarea class="cc-input" id="customConcernInput" rows="2" maxlength="120" autocomplete="off" placeholder="다른 고민이 있으신가요? (궁합·시험·이사·이직·건강·사업 등)" aria-label="직접 고민 입력"></textarea>
+      <textarea class="cc-input" id="customConcernInput" rows="2" maxlength="120" autocomplete="off" placeholder="토끼만 들을게. 뭐가 걸려? (궁합·시험·이사·이직·건강·사업 등)" aria-label="직접 고민 입력"></textarea>
       <p class="cc-msg" id="customConcernMsg" role="alert" aria-live="polite" hidden></p>
-      <button type="button" class="cc-btn" id="customConcernBtn"><span>이 고민으로 시작하기</span><span class="cc-arrow" aria-hidden="true">→</span></button>
+      <button type="button" class="cc-btn" id="customConcernBtn"><span>이 차로 우려내기</span><span class="cc-arrow" aria-hidden="true">→</span></button>
     </div>
 
     <!-- 하단 보조 버튼 -->
@@ -242,12 +284,12 @@
   </div>
 </section>
 
-<!-- ═══════════════════ 1단계 · 타로 3장 뽑기 ═══════════════════ -->
+<!-- ═══════════════════ 1단계 · 찻잔 밑에 깔 타로 3장 ═══════════════════ -->
 <section class="page" id="page1" data-step="1">
 
-  <!-- 선택한 고민 배지 + 운세 다시 고르기 -->
+  <!-- 선택한 고민 배지 + 메뉴판으로 -->
   <div class="concern-bar" id="step1ConcernBar" hidden>
-    <button type="button" class="topbar-back" id="backToWelcome">← 운세 다시 고르기</button>
+    <button type="button" class="topbar-back" id="backToWelcome">← 메뉴판으로</button>
     <span class="concern-badge" id="step1ConcernBadge" aria-live="polite"></span>
   </div>
 
@@ -260,10 +302,10 @@
       <div class="moon-wrap">
         <svg class="moon-svg" viewBox="0 0 60 60" aria-hidden="true"><use href="#moonMark"/></svg>
       </div>
-      <div class="sign-kicker" aria-hidden="true">月 下 辭 說 房</div>
+      <div class="sign-kicker" aria-hidden="true">月 下 茶 房</div>
       <h1>달빛사주방</h1>
       <div class="rule" aria-hidden="true"><span class="rule-line"></span><span class="rule-gem">✦</span><span class="rule-line"></span></div>
-      <div class="sub-logo">타로 三枝 × 四柱 命理</div>
+      <div class="sub-logo">심야 달빛 찻집 · 타로 三枝 × 四柱 命理</div>
     </div>
     <div class="badges">
       <span class="badge paid-only">1회 1,500원</span>
@@ -271,7 +313,7 @@
       <span class="badge free-only">🎁 오픈 무료 이벤트</span>
       <span class="badge free free-only">1일 1회 무료 · 결제 없음</span>
     </div>
-    <p class="lead"><span class="paid-only">손끝이 끌리는 카드 3장을 고른 뒤 정보와 입금 캡처를 올려주세요.</span><span class="free-only">손끝이 끌리는 카드 3장을 고른 뒤 간단한 정보만 적어 주세요.</span><br>그 자리에서 <b>사주 요약표 카드 + 초정밀 풀이</b>가 바로 열려요.</p>
+    <p class="lead"><span class="paid-only">찻잔 밑에 깔 카드 3장을 고른 뒤 정보와 입금 캡처를 올려주세요.</span><span class="free-only">찻잔 밑에 깔 카드 3장을 고른 뒤 간단한 정보만 적어 주세요.</span><br>그 자리에서 <b>사주 요약표 카드 + 초정밀 풀이</b>가 바로 열려요.</p>
     <div class="steps paid-only" aria-hidden="true">
       <span><b>一</b> 카드 3장</span><span class="arr">·</span>
       <span><b>二</b> 정보 입력</span><span class="arr">·</span>
@@ -329,14 +371,14 @@
           </div>
         </div>
       </div>
-      <div class="status" id="statusText" aria-live="polite">자, 마음이 끌리는 카드 세 장도 한 번 골라 보셔요. <span class="cnt">0 / 3</span></div>
+      <div class="status" id="statusText" aria-live="polite">착석했네. 찻잔 밑에 깔 마음이 끌리는 카드 세 장 골라 봐. <span class="cnt">0 / 3</span></div>
       <div class="picked-nums" id="pickedNums" aria-label="선택한 번호"></div>
     </div>
   </section>
 
   <main class="deck-wrap">
     <div class="deck-head">
-      <div class="deck-title"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-spark"/></svg>78장의 카드</div>
+      <div class="deck-title"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-spark"/></svg>찻잔 밑에 깔 카드 78장</div>
       <div class="deck-sub">촤르르 펼쳐진 부채에서 3장</div>
     </div>
     <div class="velvet-mat">
@@ -348,8 +390,8 @@
         <div class="fan-track" id="fanTrack" role="group" aria-label="타로 카드 78장 뒷면"></div>
       </div>
     </div>
-    <div class="fan-hint" aria-hidden="true"><span class="arr">◀</span><span>좌우로 밀며 끌리는 카드를 골라보세요</span><span class="arr r">▶</span></div>
-    <p class="note">카드는 <b>1번 ~ 78번</b> · 메이저 22장 + 완드·컵·소드·펜타클 각 14장<br>뽑은 번호 3개가 그대로 타로 결과가 돼요.</p>
+    <div class="fan-hint" aria-hidden="true"><span class="arr">◀</span><span>좌우로 밀며 끌리는 카드를 골라 보세요</span><span class="arr r">▶</span></div>
+    <p class="note">카드는 <b>1번 ~ 78번</b> · 메이저 22장 + 완드·컵·소드·펜타클 각 14장<br>뽑은 번호 3개가 그대로 타로 결과가 돼.</p>
   </main>
 
   <footer class="site-foot">
@@ -368,7 +410,7 @@
   </div>
 </section>
 
-<!-- ═══════════════════ 2단계 · 정보 입력 ═══════════════════ -->
+<!-- ═══════════════════ 2단계 · 태어난 날의 달 (사주 정보) ═══════════════════ -->
 <section class="page" id="page2" data-step="2" aria-label="사주 정보 입력">
   <div class="topbar">
     <button type="button" class="topbar-back" id="backToStep1">← 카드</button>
@@ -383,10 +425,10 @@
   </div>
 
   <div class="wrap">
-    <div class="page-kicker" aria-hidden="true">命 — 여쭙는 곳</div>
-    <h2 class="page-h">사주 정보 입력</h2>
+    <div class="page-kicker" aria-hidden="true">命 — 生 年 月 日</div>
+    <h2 class="page-h">태어난 날의 달</h2>
     <div class="title-rule" aria-hidden="true"><span></span>✦<span></span></div>
-    <p class="page-sub">정확한 풀이를 위해 <b>생년월일·시간·성별</b>을 알려주세요.<br>입력 즉시 사주 원국을 계산해 미리 보여드려요.</p>
+    <p class="page-sub">정확한 풀이를 위해 <b>생년월일·시간·성별</b>을 알려줘.<br>입력하는 순간 여덟 글자 찻잎을 미리 우려볼게.</p>
 
     <div class="picked-strip" id="pickedStrip2" aria-label="뽑은 카드 3장"></div>
 
@@ -481,7 +523,7 @@
 
     <div class="preview" id="sajuPreview" aria-live="polite">
       <div class="pv-head">
-        <span class="pv-title"><span class="ico seal sm">命</span>실시간 사주 원국 미리보기</span>
+        <span class="pv-title"><span class="ico seal sm">命</span>너의 여덟 글자 찻잎</span>
         <span class="pv-day" id="pvDay"></span>
       </div>
       <div class="pv-grid" id="pvGrid"></div>
@@ -489,12 +531,12 @@
     </div>
 
     <div style="margin-top:14px;">
-      <button type="button" class="btn-gold" id="toStep3">다음 · 입금 안내 보기 →</button>
+      <button type="button" class="btn-gold" id="toStep3">다음 · 찻값 보내기 →</button>
     </div>
   </div>
 </section>
 
-<!-- ═══════════════════ 3단계 · 입금 & 캡처 업로드 ═══════════════════ -->
+<!-- ═══════════════════ 3단계 · 찻값 보내기 & 캡처 ═══════════════════ -->
 <section class="page" id="page3" data-step="3" aria-label="입금 및 입금 캡처 업로드">
   <div class="topbar">
     <button type="button" class="topbar-back" id="backToStep2">← 정보</button>
@@ -508,10 +550,10 @@
   </div>
 
   <div class="wrap">
-    <div class="page-kicker" aria-hidden="true">奉 — 정성을 담는 곳</div>
-    <h2 class="page-h">입금 &amp; 캡처 업로드</h2>
+    <div class="page-kicker" aria-hidden="true">奉 — 茶 價</div>
+    <h2 class="page-h">찻값 보내기 · 캡처</h2>
     <div class="title-rule" aria-hidden="true"><span></span>✦<span></span></div>
-    <p class="page-sub">아래 계좌로 <b>금액을 입금</b>하고, 송금 완료 <b>캡처 사진</b>을 올려주세요.<br>AI가 입금 내역을 확인하고 바로 풀이를 시작해요.</p>
+    <p class="page-sub">아래 계좌로 <b>찻값을 보내고</b>, 송금 완료 <b>캡처 사진</b>을 올려줘.<br>달토끼가 입금 내역을 확인하고 바로 차를 우려낼게.</p>
 
     <div class="demo-notice" id="demoNotice"><b>데모 모드</b> — 지금은 실시간 풀이 서버(API_ENDPOINT)가 아직 연결되지 않아 실제 결제 없이 화면을 미리 볼 수 있어요. 연결 후에는 실제 입금 확인이 자동 진행돼요.</div>
 
@@ -522,7 +564,7 @@
     </div>
 
     <div class="amount-box">
-      <div class="ab-l">입금하실 금액<b id="amountLabel">1회 풀이 · 1,500원</b></div>
+      <div class="ab-l">보내실 찻값<b id="amountLabel">1회 풀이 · 1,500원</b></div>
       <div class="ab-v" id="amountValue">1,500원</div>
     </div>
 
@@ -567,13 +609,13 @@
     </div>
 
     <div style="margin-top:14px;">
-      <button type="button" class="btn-gold" id="submitBtn" disabled>입금 확인 및 실시간 풀이 시작 ✨</button>
+      <button type="button" class="btn-gold" id="submitBtn" disabled>찻값 확인하고 차 우려내기 ✨</button>
     </div>
-    <p class="fc-hint" style="text-align:center;margin-top:9px;">보통 <b>10~40초</b> 안에 입금 확인과 풀이가 끝나요.<br>입금 확인이 어려우면 담당자가 확인 후 순서대로 처리해 드려요.</p>
+    <p class="fc-hint" style="text-align:center;margin-top:9px;">보통 <b>10~40초</b> 안에 입금 확인과 풀이가 끝나요.<br>입금 확인이 어려우면 달토끼가 확인 후 순서대로 처리해 드려요.</p>
   </div>
 </section>
 
-<!-- ═══════════════════ 4단계 · 실시간 검증 & 결과 ═══════════════════ -->
+<!-- ═══════════════════ 4단계 · 차 우려내는 중 & 결과 ═══════════════════ -->
 <section class="page" id="page4" data-step="4" aria-label="실시간 입금 확인 및 풀이 결과">
   <div class="topbar">
     <button type="button" class="topbar-back" id="backToStep3from4">← 입금</button>
@@ -588,11 +630,11 @@
   </div>
 
   <div class="wrap">
-    <!-- 로딩 : 점술가의 몰입형 연출 -->
+    <!-- 로딩 : 달밤의 찻집 — 달토끼가 차를 우려내는 중 -->
     <div id="stateLoading">
       <div class="oracle-loading" aria-live="polite">
-        <div class="oracle-kicker">달빛사주방 · 審 命</div>
-        <h2 class="oracle-title">달빛 아래, 점괘를 펼치는 중</h2>
+        <div class="oracle-kicker">달빛사주방 · 茶 우려내는 중</div>
+        <h2 class="oracle-title">달토끼가 차를 우려내는 중</h2>
 
         <div class="oracle-stage" id="oracleStage" data-scene="deposit" aria-hidden="true">
           <div class="oracle-aura"></div>
@@ -613,41 +655,41 @@
             </g>
           </svg>
 
-          <!-- 금빛 달 · 갓과 도포를 두른 점술가 · 수정구 · 촛불 · 향연기 -->
-          <!-- 실사 도령 장면 영상 3종 — 데이터 장면에 따라 0.7s 크로스페이드 -->
+          <!-- 달토끼 장면 영상 3종 — 데이터 장면에 따라 0.7s 크로스페이드 -->
           <div class="oracle-scene" id="oracleScene">
-            <video class="oracle-video" data-video="deposit" autoplay muted loop playsinline preload="auto" poster="assets/scholar/scholar-deposit.webp" aria-hidden="true">
-              <source src="assets/scholar/scholar-deposit.mp4" type="video/mp4">
-              <img src="assets/scholar/scholar-deposit.webp" alt="">
+            <video class="oracle-video" data-video="deposit" autoplay muted loop playsinline preload="auto" poster="assets/bunny/bunny-deposit.webp" aria-hidden="true">
+              <source src="assets/bunny/bunny-deposit.mp4" type="video/mp4">
+              <img src="assets/bunny/bunny-deposit.webp" alt="">
             </video>
-            <video class="oracle-video" data-video="read" autoplay muted loop playsinline preload="auto" poster="assets/scholar/scholar-reading.webp" aria-hidden="true">
-              <source src="assets/scholar/scholar-reading.mp4" type="video/mp4">
-              <img src="assets/scholar/scholar-reading.webp" alt="">
+            <video class="oracle-video" data-video="read" autoplay muted loop playsinline preload="auto" poster="assets/bunny/bunny-reading.webp" aria-hidden="true">
+              <source src="assets/bunny/bunny-reading.mp4" type="video/mp4">
+              <img src="assets/bunny/bunny-reading.webp" alt="">
             </video>
-            <video class="oracle-video" data-video="seal" autoplay muted loop playsinline preload="auto" poster="assets/scholar/scholar-welcome.webp" aria-hidden="true">
-              <source src="assets/scholar/scholar-welcome.mp4" type="video/mp4">
-              <img src="assets/scholar/scholar-welcome.webp" alt="">
+            <video class="oracle-video" data-video="seal" autoplay muted loop playsinline preload="auto" poster="assets/bunny/bunny-welcome.webp" aria-hidden="true">
+              <source src="assets/bunny/bunny-welcome.mp4" type="video/mp4">
+              <img src="assets/bunny/bunny-welcome.webp" alt="">
             </video>
           </div>
           <span class="oracle-seal-glyph" aria-hidden="true">吉</span>
         </div>
 
+        <div class="oracle-progress" id="oracleProgress" aria-hidden="true"><i></i></div>
         <div class="oracle-narration">
           <span class="on-q" aria-hidden="true">“</span>
           <p class="oracle-line" id="oracleLine"></p>
           <span class="on-q r" aria-hidden="true">”</span>
         </div>
         <div class="oracle-dots" id="oracleDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <p class="oracle-note">보통 10~40초 걸려요 · 창을 닫지 말고 잠시만 기다려 주세요</p>
+        <p class="oracle-note">보통 10~40초 걸려요 · 달토끼가 차를 다 우려낼 때까지 잠시만 기다려 줘</p>
       </div>
     </div>
 
     <!-- 보류 -->
     <div id="statePending" style="display:none;">
       <div class="state-box">
-        <div class="doryeong-mini" aria-hidden="true"><img class="doryeong-mini-img" src="assets/scholar/scholar-welcome.webp" alt=""></div>
-        <div class="sb-kicker">접수 완료 · 입금 확인 중</div>
-        <h2>달빛이 한 번 더 살피고 있어요</h2>
+        <div class="bunny-mini" aria-hidden="true"><img class="bunny-mini-img" src="assets/bunny/bunny-welcome.webp" alt=""></div>
+        <div class="sb-kicker">접수 완료 · 찻값 확인 중</div>
+        <h2>달토끼가 등롱 불빛으로 한 번 더 살펴보고 있어</h2>
         <div class="sb-order">주문번호 · <span id="pendOrder">DB-0000</span></div>
         <p id="pendReason">접수는 잘 되었지만 입금이 아직 자동 확인되지 않았어요. 이미 보내셨다면 다시 입금하지 말고 잠시 기다려 주세요.</p>
         <div class="reason-box" id="pendReasonBox"></div>
@@ -661,8 +703,8 @@
     <!-- v7 · 무료 체험 1일 1회 / 일일 한도 안내 -->
     <div id="stateFreelimit" style="display:none;">
       <div class="state-box">
-        <div class="doryeong-mini" aria-hidden="true"><img class="doryeong-mini-img" src="assets/scholar/scholar-welcome.webp" alt=""></div>
-        <div class="sb-kicker" id="flKicker">오늘의 무료 풀이 완료</div>
+        <div class="bunny-mini" aria-hidden="true"><img class="bunny-mini-img" src="assets/bunny/bunny-welcome.webp" alt=""></div>
+        <div class="sb-kicker" id="flKicker">오늘의 무료 찻잔 완료</div>
         <h2 id="flTitle">오늘의 무료 풀이를 이미 받으셨어요!</h2>
         <p id="flText">오늘의 무료 풀이를 이미 받으셨어요! 내일 다시 들러 주세요 🌙</p>
         <div class="sb-actions">
@@ -675,9 +717,9 @@
     <!-- 오류 -->
     <div id="stateError" style="display:none;">
       <div class="state-box">
-        <div class="doryeong-mini" aria-hidden="true"><img class="doryeong-mini-img" src="assets/scholar/scholar-welcome.webp" alt=""></div>
+        <div class="bunny-mini" aria-hidden="true"><img class="bunny-mini-img" src="assets/bunny/bunny-welcome.webp" alt=""></div>
         <div class="sb-kicker">연결 · 잠시 끊김</div>
-        <h2>전하던 이야기가 문 앞에 멈췄어요</h2>
+        <h2>달토끼가 차를 따르던 손이 잠깐 멈췄어</h2>
         <p id="errText">서버와 통신하지 못했어요. 잠시 후 다시 시도해 주세요.</p>
         <div class="sb-actions">
           <button type="button" class="btn-gold" id="errRetry">다시 전하기</button>
@@ -696,15 +738,14 @@
         <button type="button" class="chip-btn" id="openLookupFromResult">다시 보기</button>
       </div>
 
-      <div class="result-hero">
+      <div class="result-hero reveal">
         <p class="rh-greet" id="resGreet"></p>
         <h2 class="rh-headline" id="resHeadline"></h2>
         <div class="rh-one" id="resOne"></div>
       </div>
 
-      <div class="res-cards" id="resCards" aria-label="공개된 타로 카드 3장"></div>
-
-      <div class="sajucard-block" id="sajuCardBlock">
+      <!-- v8 · 사주 요약표 카드 (1080×1920) -->
+      <div class="sajucard-block reveal" id="sajuCardBlock">
         <div class="scb-head">
           <span class="scb-title"><span class="ico seal sm">符</span>초정밀 사주 요약표</span>
           <span class="scb-sub" id="scbSub">1080 × 1920 · 저장용</span>
@@ -719,10 +760,39 @@
         <p class="scb-note" id="scbNote">이미지가 안 저장되면 버튼을 길게 누르거나 새 창에서 길게 눌러 저장해 주세요.</p>
       </div>
 
-      <div id="reportRoot"></div>
+      <!-- v8 · 타로 3장 + 핵심 키워드 1줄씩 -->
+      <div class="res-cards reveal" id="resCards" aria-label="공개된 타로 카드 3장"></div>
+
+      <!-- v8 · 오늘 바로 할 일 3가지 (한 줄 요약) -->
+      <section class="quick-actions reveal" id="quickActions" aria-label="오늘 바로 할 일 3가지" hidden></section>
+
+      <!-- v8 · 오늘의 달빛 차(茶) 처방 (약봉투 처방전 · JS 렌더) -->
+      <div id="teaRx"></div>
+
+      <!-- v8 · 인스타 스토리 공유용 달빛 처방전 카드 (9:16 PNG) -->
+      <section class="story-card-block reveal" id="storyBlock" aria-labelledby="storyBlockTitle">
+        <div class="scb-head">
+          <span class="scb-title" id="storyBlockTitle"><span class="ico seal sm">月</span>달토끼의 달빛 처방전 카드</span>
+          <span class="scb-sub">9:16 · 스토리 공유용</span>
+        </div>
+        <div class="story-frame">
+          <canvas id="storyCanvas" width="1080" height="1920" aria-label="인스타 스토리 공유용 달빛 처방전 카드 미리보기"></canvas>
+        </div>
+        <div class="stb-actions">
+          <button type="button" class="btn-gold" id="saveStoryBtn">스토리 카드 저장 (9:16 PNG)</button>
+          <button type="button" class="btn-ghost" id="shareStoryBtn">공유하기</button>
+        </div>
+        <p class="scb-note" id="storyNote">오늘의 차 한 잔과 한마디만 담았어요. 이름·생년월일은 들어가지 않아요.</p>
+      </section>
+
+      <!-- v8 · 자세한 풀이는 아코디언에 접어 두어 기본 화면은 짧고 한눈에 -->
+      <details class="more-details reveal" id="detailAccordion">
+        <summary><span class="md-title"><span class="ico seal sm">詳</span>자세한 풀이 펼쳐 보기</span><span class="md-arrow" aria-hidden="true">▾</span></summary>
+        <div class="md-body" id="reportRoot"></div>
+      </details>
 
       <!-- ═══════════════════ v7.2 · 이번 풀이 별점 후기 (실제 COMPLETED 주문 1건당 1회 · orderId 즉시 등록) ═══════════════════ -->
-      <section class="review-card" id="reviewCard" hidden aria-labelledby="reviewCardTitle">
+      <section class="review-card reveal" id="reviewCard" hidden aria-labelledby="reviewCardTitle">
         <div class="rv-head">
           <span class="rv-kicker" aria-hidden="true">月 下 後 記</span>
           <h3 class="rv-title" id="reviewCardTitle"><span aria-hidden="true">⭐</span> 이번 풀이, 어떠셨나요?</h3>
@@ -775,7 +845,7 @@
 <div class="scrim" id="lookupScrim" aria-hidden="true">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="lookupTitle">
     <div class="modal-handle" aria-hidden="true"></div>
-    <div class="page-kicker" aria-hidden="true">再 — 照 見</div>
+    <div class="page-kicker" aria-hidden="true">再 — 맡겨둔 찻잔 찾기</div>
     <h2 id="lookupTitle">지난 풀이 다시 보기</h2>
     <p class="modal-sub">주문번호(<b>DB-XXXX</b>) 또는 신청하신 <b>휴대폰 번호</b>로<br>사주 요약표와 풀이 리포트를 다시 열어드려요.</p>
 
@@ -822,14 +892,40 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<!-- ═══════════════════ 운세 선택 컷신 브리지 (비주얼노벨 전환) ═══════════════════ -->
-<div class="cutscene" id="cutscene" aria-hidden="true">
+<!-- ═══════════════════ v8 · 달토끼 스토리 컷신 (모든 단계 전환) ═══════════════════ -->
+<div class="cutscene" id="cutscene" aria-hidden="true" data-kind="" data-open="false" role="dialog" aria-label="달토끼 이야기 전환">
+  <span class="cutscene-goldflash" aria-hidden="true"></span>
+  <div class="cutscene-stage" aria-hidden="true">
+    <video class="cutscene-video" data-cv="fortune" muted loop playsinline preload="auto" poster="assets/bunny/bunny-reading.webp">
+      <source src="assets/bunny/bunny-reading.mp4" type="video/mp4">
+    </video>
+    <video class="cutscene-video" data-cv="door" muted loop playsinline preload="auto" poster="assets/bunny/bunny-deposit.webp">
+      <source src="assets/bunny/bunny-deposit.mp4" type="video/mp4">
+    </video>
+    <video class="cutscene-video" data-cv="seal" muted loop playsinline preload="auto" poster="assets/bunny/bunny-welcome.webp">
+      <source src="assets/bunny/bunny-welcome.mp4" type="video/mp4">
+    </video>
+    <span class="cutscene-stage-fade" aria-hidden="true"></span>
+  </div>
+  <div class="cutscene-doors" aria-hidden="true">
+    <span class="door door-l"><i class="lattice"></i></span>
+    <span class="door door-r"><i class="lattice"></i></span>
+  </div>
   <span class="cutscene-glow" aria-hidden="true"></span>
-  <span class="cutscene-kicker" id="cutsceneKicker">月下 辭說房</span>
-  <p class="cutscene-line" id="cutsceneLine"></p>
-  <span class="cutscene-sub" id="cutsceneSub" hidden></span>
-  <span class="cutscene-rule" aria-hidden="true"></span>
+  <span class="cutscene-sparks" id="cutsceneSparks" aria-hidden="true"></span>
+  <div class="seal-stamp" id="sealStamp" aria-hidden="true"><span>吉</span></div>
+  <div class="cutscene-copy">
+    <span class="cutscene-kicker" id="cutsceneKicker">月下茶房</span>
+    <p class="cutscene-line" id="cutsceneLine"></p>
+    <p class="cutscene-line2" id="cutsceneLine2"></p>
+    <span class="cutscene-sub" id="cutsceneSub" hidden></span>
+    <span class="cutscene-rule" aria-hidden="true"></span>
+  </div>
+  <button type="button" class="cutscene-skip" id="cutsceneSkip">건너뛰기 <span aria-hidden="true">›</span></button>
 </div>
+
+<div id="burstLayer" aria-hidden="true"></div>
+<div id="moonFlash" aria-hidden="true"></div>
 
 <script src="js/saju.js"></script>
 <script src="js/sajucard.js"></script>

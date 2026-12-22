@@ -1,6 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════
-   🌙 달빛사주방 — 실시간 웹 올인원 (v2) 앱 로직
-   · 1단계 타로 3장 → 2단계 정보 입력 → 3단계 입금·캡처 업로드 → 4단계 실시간 검증·결과
+   🐰 달빛사주방 v8 — 달토끼의 심야 달빛 찻집 (月下茶房) 앱 로직
+   · 0단계 찻집 웰컴 → 1단계 타로 3장 → 2단계 정보 입력 → 3단계 입금·캡처 → 4단계 검증·결과
+   · 모든 단계 전환마다 달토끼 스토리 컷신(2~3초 · 우상단 건너뛰기)
    · 백엔드: Google Apps Script 웹 앱 연동 — 인증 정보·키는 프런트에 없음
    ═══════════════════════════════════════════════════════════════════════ */
 (function () {
@@ -19,17 +20,17 @@
     '1500': { name: '1회 풀이', price: 1500, label: '1회 풀이 · 1,500원' },
     '3000': { name: '3회권 (+1회 무료)', price: 3000, label: '3회권 · 3,000원 (+1회 무료)' }
   };
-  /* 웰컴 화면 운세 선택 → 2단계 고민 주제 자동 선택 */
+  /* 웰컴 화면 '오늘의 달빛 찻잎 메뉴판' → 2단계 고민 주제 자동 선택 (v8: 차 이름·감성 태그) */
   var FORTUNE_META = {
-    '연애운': { ico: '💘' },
-    '재물운': { ico: '💰' },
-    '진로운': { ico: '🧭' },
-    '종합운': { ico: '🌟' },
-    '신년운세': { ico: '🌙' },
-    '재회운': { ico: '🔮' },
-    '궁합': { ico: '💞' },
-    '합격·직장운': { ico: '🍀' },
-    '오늘의 운세': { ico: '☀️' }
+    '연애운': { ico: '💘', tea: '복숭아꽃차', tag: '답장 기다리는 밤' },
+    '재물운': { ico: '💰', tea: '황금보리차', tag: '통장 보다 한숨' },
+    '진로운': { ico: '🧭', tea: '새벽박하차', tag: '나만 멈춘 것 같아' },
+    '종합운': { ico: '🌟', tea: '달빛모둠차', tag: '그냥 다 궁금해' },
+    '신년운세': { ico: '🌙', tea: '첫눈유자차', tag: '올해는 좀 다르게' },
+    '재회운': { ico: '🔮', tea: '식은 홍차', tag: '아직 못 지운 이름' },
+    '궁합': { ico: '💞', tea: '쌍화차', tag: '두 사람의 온도' },
+    '합격·직장운': { ico: '🍀', tea: '대추단호박차', tag: '가고 싶은 자리' },
+    '오늘의 운세': { ico: '☀️', tea: '국화꽃차', tag: '오늘 하루의 달빛' }
   };
   var DEMO_ORDER_ID = 'DB-DEMO';
   var LS_KEY = 'dalbit_orders_v1';
@@ -42,20 +43,20 @@
   /* v7 · 무료 오픈 전환 — 서버 ping(action=ping) 응답으로 결정. 기본 false(유료 UI 유지) */
   var FREE_CONFIG = { mode: false, dailyLimit: 50, todayCount: 0, remaining: null, loaded: false };
   var RECENT_MAX = 10;
-  var INTRO_SCENE_MS = 2600;
-  var CUSTOM_CONCERN_REPLY = '말씀하신 이야기, 세 장의 카드로 함께 비춰 보겠습니다.';
+  var INTRO_SCENE2_MS = 6800, INTRO_SCENE3_MS = 13400, INTRO_MAX_MS = 20600;
+  var CUSTOM_CONCERN_REPLY = '토끼만 들을게. 그 고민, 세 장의 카드에 우려 볼게.';
   var CUSTOM_TOPICS = ['연애운', '재물운', '진로운', '종합운', '궁합', '신년운세', '재회운', '합격·직장운', '오늘의 운세'];
-  /* 운세별 꼬마도령 맞춤 반응 대사 (웰컴 말풍선 즉시 교체 + 컷신 브리지) */
+  /* 달토끼 운세별 맞춤 반응 대사 (웰컴 말풍선 즉시 교체 + 스토리 컷신) */
   var FORTUNE_REPLY = {
-    '연애운': '설레는 인연의 결이 느껴집니다. 카드로 비춰 볼게요.',
-    '재물운': '재물의 물길을 찬찬히 따라가 보겠습니다.',
-    '진로운': '앞길에 놓인 선택지를 함께 펼쳐 보죠.',
-    '종합운': '올해의 전체 결을 한지 위에 엮어 드리겠습니다.',
-    '신년운세': '다가오는 새해의 달빛을 먼저 열어 보겠습니다.',
-    '재회운': '아직 이어진 실마리가 있는지, 조용히 살펴보겠습니다.',
-    '궁합': '두 사람 사이의 결을 살며시 비춰 보겠습니다.',
-    '합격·직장운': '가고 싶은 자리의 기운을 함께 살펴보겠습니다.',
-    '오늘의 운세': '오늘 하루의 달빛을 조용히 열어 보겠습니다.'
+    '연애운': '또 폰 봤지? …괜찮아. 마음이 간 자리는 티가 나는 법이야.',
+    '재물운': '일단 앉아. 찻값 걱정부터 덜자.',
+    '진로운': '멈춘 거 아니야. 우리는 우려나는 중이야.',
+    '종합운': '욕심쟁이. 좋아, 다 보여줄게.',
+    '신년운세': '새 잔 꺼낼게. 올해는 좀 다르게.',
+    '재회운': '…천천히 말해도 돼. 지금 온도부터 같이 볼게.',
+    '궁합': '두 사람 사이의 온도를 살며시 비춰 볼게.',
+    '합격·직장운': '가고 싶은 자리의 기운을 함께 살펴보자.',
+    '오늘의 운세': '오늘 하루의 달빛을 조용히 열어 볼게.'
   };
   var REVERSE_RATE = 0.3; // 타로뽑기.py 와 동일: 30% 역방향
   var REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -150,7 +151,7 @@
       }
     }
     var to3 = $('toStep3');
-    if (to3) to3.textContent = on ? '🎁 무료로 사주·타로 풀이 열기 →' : '다음 · 입금 안내 보기 →';
+    if (to3) to3.textContent = on ? '🎁 무료로 사주·타로 풀이 열기 →' : '다음 · 찻값 보내기 →';
     var t2 = document.querySelector('#page2 .topbar-title');
     if (t2) t2.textContent = on ? '2 / 3' : '2 / 4';
     var t4 = document.querySelector('#page4 .topbar-title');
@@ -174,7 +175,7 @@
     }).catch(function () { applyFreeModeUI(); return FREE_CONFIG; });
   }
 
-  /* ── 꼬마도령 보이스 (GitHub Pages 정적 MP3 · 운영 중 API 비용 0원) ──
+  /* ── v8 · 달토끼 보이스 (GitHub Pages 정적 MP3 · 운영 중 API 비용 0원) ──
      · 기본 켜짐(localStorage 'dalbit_voice_v1') · 자동재생 정책상 첫 사용자 터치/🔊 탭에서 시작
      · 장면(deposit/read/seal) 진입 시 1회 · 겹침 방지(이전 오디오 pause) · 음소거 즉시 정지 ── */
   var voiceToggle = $('voiceToggle');
@@ -275,10 +276,10 @@
     };
   })();
 
-  /* ── v6 · 첫 진입 사주·타로 소개 오프닝 컷신 (#introStory) ──
-     · 기존 scholar-welcome.mp4를 다크 비네팅 배경으로 재활용 (추가 영상 생성 0)
-     · Song Myung 금빛 자막 3장면(각 2.6초) · intro.mp3 자동 재생(차단 시 첫 탭) · 건너뛰기 ›
-     · localStorage('dalbit_intro_seen_v1')로 재방문 스킵 · ?orderId= / ?phone= 진입 시 완전 생략 ── */
+  /* ── v8 · 첫 진입 달토끼 심야 달빛 찻집 오프닝 컷신 (#introStory) ──
+     · bunny-welcome.mp4 풀화면 시네마틱 + 찻잔 김 + 자막 3장면 (intro.mp3 19.75초 타임라인)
+     · 0~6.8s "왜 이제야 왔어?" → 6.8~13.4s 사주(지도)×타로(사진) → 13.4~19.8s 달빛사주방 달토끼
+     · intro.mp3 자동 재생(차단 시 첫 탭) · 건너뛰기 › · localStorage('dalbit_intro_seen_v1')로 재방문 스킵 ── */
   var introEl = $('introStory');
   var introVideoEl = $('introVideo');
   var introAudio = null;
@@ -386,10 +387,10 @@
     paintIntroScene(0);
     try { if (introVideoEl) { introVideoEl.currentTime = 0; var vp = introVideoEl.play(); if (vp && vp.catch) vp.catch(function () {}); } } catch (e) { /* ignore */ }
     startIntroAudioAuto();
-    introState.timers.push(setTimeout(function () { if (introState.active) paintIntroScene(1); }, INTRO_SCENE_MS));
-    introState.timers.push(setTimeout(function () { if (introState.active) paintIntroScene(2); }, INTRO_SCENE_MS * 2));
-    introState.timers.push(setTimeout(function () { introFinishCheck(); }, INTRO_SCENE_MS * 3 + 260));
-    introState.timers.push(setTimeout(function () { finishIntro(false); }, INTRO_SCENE_MS * 3 + 4200));
+    introState.timers.push(setTimeout(function () { if (introState.active) paintIntroScene(1); }, INTRO_SCENE2_MS));
+    introState.timers.push(setTimeout(function () { if (introState.active) paintIntroScene(2); }, INTRO_SCENE3_MS));
+    introState.timers.push(setTimeout(function () { introFinishCheck(); }, INTRO_SCENE3_MS + 900));
+    introState.timers.push(setTimeout(function () { finishIntro(false); }, INTRO_MAX_MS));
   }
   function introFinishCheck() {
     if (!introState.active) return;
@@ -465,6 +466,49 @@
       elayer.appendChild(efrag);
     }
   })();
+
+  /* ── v8 · 금빛 별똥별(유성) + 달빛 입자 ── */
+  (function makeShootingStars() {
+    var layer = $('shootingStars');
+    if (!layer || REDUCE) return;
+    function spawn() {
+      if (document.hidden) return;
+      var s = document.createElement('i');
+      s.className = 'shooting-star';
+      s.style.top = (Math.random() * 44).toFixed(1) + '%';
+      s.style.left = (6 + Math.random() * 72).toFixed(1) + '%';
+      s.style.animationDuration = (0.85 + Math.random() * 0.7).toFixed(2) + 's';
+      layer.appendChild(s);
+      setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 2400);
+    }
+    setTimeout(spawn, 2200);
+    setInterval(spawn, 6200);
+  })();
+
+  /* ── v8 · 시간대별 달토끼 인사 + 오늘의 달 위상 ── */
+  function nightGreeting() {
+    var h = new Date().getHours();
+    if (h >= 22 || h < 2) return ['왜 이제야 왔어?', '따뜻한 차 한 잔 내려놨어. 오늘은 뭘 우려줄까?'];
+    if (h < 5) return ['아직 안 잤어? 불 켜뒀어.', '따뜻한 차 한 잔 내려놨어. 오늘은 뭘 우려줄까?'];
+    if (h < 11) return ['밤새운 거야, 일찍 깬 거야?', '따뜻한 차 한 잔 우려줄게. 오늘은 뭘 우려줄까?'];
+    if (h < 17) return ['낮달 뜬 시간에 웬일이야.', '따뜻한 차 한 잔 내려놨어. 오늘은 뭘 우려줄까?'];
+    return ['오늘 고생했지. 물 올릴게.', '따뜻한 차 한 잔 내려놨어. 오늘은 뭘 우려줄까?'];
+  }
+  function moonPhaseInfo(d) {
+    d = d || new Date();
+    var ref = Date.UTC(2000, 0, 6, 18, 14);
+    var age = (((d.getTime() - ref) / 86400000) % 29.530588 + 29.530588) % 29.530588;
+    var idx = Math.floor((age / 29.530588) * 8 + 0.5) % 8;
+    var icos = ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'];
+    var names = ['삭', '초승달', '상현달', '차오르는 달', '보름달', '기우는 달', '하현달', '그믐달'];
+    return { idx: idx, ico: icos[idx], name: names[idx], age: age };
+  }
+  function paintMoonPhase() {
+    var m = moonPhaseInfo(new Date());
+    var ico = $('wbMoonIco'), txt = $('wbMoonTxt');
+    if (ico) ico.textContent = m.ico;
+    if (txt) txt.textContent = '오늘은 ' + m.name;
+  }
 
   /* ────────── 화면 전환 ────────── */
   function goStep(n, opts) {
@@ -823,6 +867,7 @@
       saveProgress();
       picking = false;
       requestAnimationFrame(function () { requestAnimationFrame(function () { slot.classList.add('revealed'); }); });
+      setTimeout(function () { sparkleAt(slot.querySelector('.slot-card')); }, 330);
       if (state.picks.length === 3) {
         toInfoBtn.classList.remove('ready');
         void toInfoBtn.offsetWidth;
@@ -868,17 +913,65 @@
     }, 190);
   }
 
+  /* ── v8 · 꽃잎·별빛 버스트 + 금빛 스파클 링 ── */
+  function burstAtPoint(cx, cy, spread) {
+    var layer = $('burstLayer');
+    if (!layer || REDUCE) return;
+    var glyphs = ['✦', '✧', '❀', '✦', '✿', '✧', '❀', '✦', '✧', '❀', '✦', '✧'];
+    for (var i = 0; i < 12; i++) {
+      var s = document.createElement('span');
+      s.className = 'burst-petal' + (i % 2 ? ' pink' : '');
+      s.textContent = glyphs[i % glyphs.length];
+      var ang = (Math.PI * 2 * i / 12) + Math.random() * 0.4;
+      var dist = spread + Math.random() * spread * 0.8;
+      s.style.left = cx + 'px';
+      s.style.top = cy + 'px';
+      s.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+      s.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(1) + 'px');
+      s.style.setProperty('--rot', ((Math.random() * 280 - 140) | 0) + 'deg');
+      s.style.animationDelay = (Math.random() * 70) + 'ms';
+      layer.appendChild(s);
+      (function (n) { setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 1150); })(s);
+    }
+  }
+  function burstAt(btn) {
+    if (!btn || REDUCE) return;
+    var r = btn.getBoundingClientRect();
+    burstAtPoint(r.left + r.width / 2, r.top + r.height / 2, Math.min(r.width, 320) * 0.55);
+  }
+  function sparkleAt(el) {
+    var layer = $('burstLayer');
+    if (!layer || !el || REDUCE) return;
+    var r = el.getBoundingClientRect();
+    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    for (var i = 0; i < 9; i++) {
+      var s = document.createElement('span');
+      s.className = 'burst-petal' + (i % 2 ? ' pink' : '');
+      s.textContent = i % 3 === 0 ? '✧' : (i % 3 === 1 ? '✦' : '❀');
+      var ang = (Math.PI * 2 * i / 9) - Math.PI / 2;
+      var rx = r.width * 0.72, ry = r.height * 0.62;
+      s.style.left = (cx + Math.cos(ang) * rx * 0.4) + 'px';
+      s.style.top = (cy + Math.sin(ang) * ry * 0.4) + 'px';
+      s.style.setProperty('--dx', (Math.cos(ang) * rx).toFixed(1) + 'px');
+      s.style.setProperty('--dy', (Math.sin(ang) * ry).toFixed(1) + 'px');
+      s.style.setProperty('--rot', ((Math.random() * 240 - 120) | 0) + 'deg');
+      s.style.animationDelay = (i * 26) + 'ms';
+      layer.appendChild(s);
+      (function (n) { setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 1100); })(s);
+    }
+  }
+
   function updateUI() {
     var c = state.picks.length;
     if (c === 0) {
       statusEl.classList.remove('done');
-      statusEl.innerHTML = '자, 마음이 끌리는 카드 세 장도 한 번 골라 보셔요. <span class="cnt">0 / 3</span>';
+      statusEl.innerHTML = '착석했네. 찻잔 밑에 깔 마음이 끌리는 카드 세 장 골라 봐. <span class="cnt">0 / 3</span>';
     } else if (c < 3) {
       statusEl.classList.remove('done');
-      statusEl.innerHTML = '좋아요, <b>' + POS[c - 1] + '</b> 카드 확인 완료! 이어서 다음 카드를 골라 보셔요 <span class="cnt">' + c + ' / 3</span>';
+      statusEl.innerHTML = '좋아, <b>' + POS[c - 1] + '</b> 카드 확인! 이어서 다음 카드도 골라 봐 <span class="cnt">' + c + ' / 3</span>';
     } else {
       statusEl.classList.add('done');
-      statusEl.innerHTML = '좋아요, 이제 이야기를 적어 주셔요 <span class="cnt">3 / 3</span>';
+      statusEl.innerHTML = '좋아, 세 장 다 골랐어. 이제 달토끼 따라 찻집 안쪽으로 가자 <span class="cnt">3 / 3</span>';
     }
     pickedNumsEl.innerHTML = '';
     if (c > 0) {
@@ -900,8 +993,8 @@
     if (c === 3) {
       toInfoBtn.disabled = false;
       toInfoBtn.classList.add('ready');
-      toInfoBtn.textContent = '이 카드로 정보 입력하러 가기 →';
-      toInfoBtn.setAttribute('aria-label', '정보 입력하러 가기');
+      toInfoBtn.textContent = '이야기 적으러 가기 →';
+      toInfoBtn.setAttribute('aria-label', '이야기 적으러 가기');
     } else {
       toInfoBtn.disabled = true;
       toInfoBtn.classList.remove('ready');
@@ -954,7 +1047,7 @@
   var customConcernBox = $('customConcernBox'), customConcernInput = $('customConcernInput');
   var customConcernBtn = $('customConcernBtn'), customConcernMsg = $('customConcernMsg');
 
-  /* 웰컴 화면 — 꼬마도령 말풍선 타이핑 · 운세 선택 */
+  /* 웰컴 화면 — 달토끼 말풍선 타이핑 · 오늘의 달빛 찻잎 메뉴판 */
   var fortuneBusy = false;
   var speechTimers = [];
   function fortuneIco(t) { return (FORTUNE_META[t] && FORTUNE_META[t].ico) || '🔮'; }
@@ -1038,53 +1131,149 @@
     setTopic(raw, { custom: true });
     Voice.unlockOnce();
     speechReaction(raw, { custom: true });
-    showCutscene(raw, { custom: true });
-    setTimeout(function () {
-      hideCutscene();
+    burstAt(customConcernBtn);
+    playStory('fortune', {
+      kicker: '✍️ 직접 고민 · 月下茶房',
+      line1: '그 고민, 달토끼가 다 들었어.',
+      line2: '세 장의 카드에 우려 볼게. 따라와 ✨',
+      sub: '“' + concernSummary(raw) + '”',
+      ms: 2400, speed: 46
+    }).then(function () {
       fortuneBusy = false;
       goStep(1);
-    }, REDUCE ? 120 : CUTSCENE_MS);
+    });
   }
-  /* ── 운세 선택 컷신 브리지 (비주얼노벨 전환) + 도령 맞춤 반응 대사 ── */
-  var CUTSCENE_MS = 1000;
+  /* ───────────────────────────────────────────────────────────────────
+     v8 · 달토끼 스토리 컷신 엔진 — 모든 단계 전환 (2~3초 · 우상단 건너뛰기)
+     · fortune : 운세/직접고민 선택 → #page1 (bunny-reading.mp4 + 카드 스파클)
+     · door    : 카드 3/3 → #page2 (bunny-deposit.mp4 + 한옥 창살문 좌우 슬라이딩)
+     · loading : 제출 → #stateLoading (bunny-reading.mp4 · 회전 별자리 링 연결)
+     · seal    : 풀이 완료 → #stateResult (낙관 吉 봉인 해제 + 금빛 보름달 플래시 + seal.mp3)
+     ─────────────────────────────────────────────────────────────────── */
+  var cutEl = $('cutscene');
+  var cutVideos = cutEl ? Array.prototype.slice.call(cutEl.querySelectorAll('.cutscene-video')) : [];
+  var cutState = { active: false, kind: '', shownAt: 0, t1: null, t2: null, tOpen: null, tEnd: null, resolve: null };
+
+  function cutVideo(kind) {
+    var key = kind === 'door' ? 'door' : (kind === 'seal' ? 'seal' : 'fortune');
+    var found = null;
+    cutVideos.forEach(function (x) { if (x.dataset.cv === key) found = x; });
+    return found;
+  }
+  function spawnCutSparks(kind) {
+    var host = $('cutsceneSparks');
+    if (!host) return;
+    host.innerHTML = '';
+    if (REDUCE) return;
+    if (kind !== 'fortune' && kind !== 'seal') return;
+    var n = kind === 'fortune' ? 12 : 8;
+    for (var i = 0; i < n; i++) {
+      var s = document.createElement('span');
+      s.className = 'cutscene-spark';
+      s.textContent = i % 3 === 0 ? '✧' : (i % 3 === 1 ? '✦' : '✶');
+      s.style.left = (14 + Math.random() * 72).toFixed(1) + '%';
+      s.style.top = (12 + Math.random() * 58).toFixed(1) + '%';
+      s.style.setProperty('--dx', ((Math.random() * 30) - 15).toFixed(0) + 'px');
+      s.style.animationDelay = (Math.random() * 1.4).toFixed(2) + 's';
+      s.style.animationDuration = (1.5 + Math.random() * 1.1).toFixed(2) + 's';
+      host.appendChild(s);
+    }
+  }
+  function typeCutLine(el, text, speed, done) {
+    var i = 0;
+    el.textContent = '';
+    el.classList.add('typing');
+    (function tick() {
+      if (!cutState.active) return;
+      if (i <= text.length) {
+        el.textContent = text.slice(0, i);
+        i++;
+        cutState.t2 = setTimeout(tick, speed);
+      } else {
+        el.classList.remove('typing');
+        if (done) done();
+      }
+    })();
+  }
+  function finishCutscene(skipped) {
+    if (!cutState.active) return;
+    cutState.active = false;
+    clearTimeout(cutState.t1); clearTimeout(cutState.t2); clearTimeout(cutState.tOpen); clearTimeout(cutState.tEnd);
+    cutState.t1 = cutState.t2 = cutState.tOpen = cutState.tEnd = null;
+    var res = cutState.resolve; cutState.resolve = null;
+    if (cutEl) {
+      cutEl.classList.remove('show');
+      cutEl.setAttribute('aria-hidden', 'true');
+      cutEl.setAttribute('data-open', 'false');
+    }
+    var st = document.querySelector('.bunny-stage');
+    if (st) st.classList.remove('reacting');
+    cutVideos.forEach(function (v) { try { v.pause(); } catch (e) { /* ignore */ } });
+    if (res) res({ skipped: !!skipped });
+  }
+  function hideCutscene() { if (cutState.active) finishCutscene(true); }
+  function playStory(kind, opts, done) {
+    opts = opts || {};
+    if (!cutEl) { if (done) done({ skipped: true }); return Promise.resolve({ skipped: true }); }
+    if (cutState.active) finishCutscene(true);
+    cutState.active = true;
+    cutState.kind = kind;
+    cutState.shownAt = Date.now();
+    var line1 = $('cutsceneLine'), line2 = $('cutsceneLine2'), kick = $('cutsceneKicker'), subEl = $('cutsceneSub');
+    cutEl.setAttribute('data-kind', kind);
+    cutEl.setAttribute('data-open', 'false');
+    if (kick) kick.textContent = opts.kicker || '月下茶房';
+    if (line1) { line1.textContent = ''; line1.classList.remove('typing'); }
+    if (line2) { line2.textContent = ''; line2.classList.remove('in'); }
+    if (subEl) {
+      if (opts.sub) { subEl.textContent = opts.sub; subEl.hidden = false; }
+      else { subEl.textContent = ''; subEl.hidden = true; }
+    }
+    spawnCutSparks(kind);
+    var v = cutVideo(kind);
+    cutVideos.forEach(function (x) { if (x !== v) { try { x.pause(); } catch (e) { /* ignore */ } } });
+    if (v) { try { v.currentTime = 0; var vp = v.play(); if (vp && vp.catch) vp.catch(function () {}); } catch (e) { /* ignore */ } }
+    if (kind === 'seal' && Voice.isEnabled()) { try { Voice.play('seal'); } catch (e) { /* ignore */ } }
+    cutEl.classList.add('show');
+    cutEl.setAttribute('aria-hidden', 'false');
+    if (kind === 'fortune') { var st0 = document.querySelector('.bunny-stage'); if (st0) st0.classList.add('reacting'); }
+    var ms = REDUCE ? 360 : (opts.ms || 2200);
+    var l1 = opts.line1 || '', l2 = opts.line2 || '';
+    if (REDUCE) {
+      if (line1) line1.textContent = l1;
+      if (line2) { line2.textContent = l2; line2.classList.add('in'); }
+      cutState.tEnd = setTimeout(function () { finishCutscene(false); }, ms);
+    } else {
+      if (line1) typeCutLine(line1, l1, opts.speed || 44, function () {
+        if (!l2) return;
+        cutState.t1 = setTimeout(function () {
+          if (!cutState.active || !line2) return;
+          line2.textContent = l2;
+          line2.classList.remove('in'); void line2.offsetWidth; line2.classList.add('in');
+        }, 220);
+      });
+      if (kind === 'door') {
+        cutState.tOpen = setTimeout(function () { if (cutState.active) cutEl.setAttribute('data-open', 'true'); }, Math.max(700, ms - 1150));
+      }
+      cutState.tEnd = setTimeout(function () { finishCutscene(false); }, ms + 200);
+    }
+    return new Promise(function (resolve) {
+      cutState.resolve = function (r) { resolve(r); if (done) done(r); };
+    });
+  }
   function speechReaction(topic, opts) {
     opts = opts || {};
     var line = $('speechLine1'), l2 = $('speechLine2');
     if (!line || !l2) return;
     clearSpeechTimers();
     line.classList.remove('typing'); l2.classList.remove('typing');
-    line.textContent = opts.custom ? CUSTOM_CONCERN_REPLY : (FORTUNE_REPLY[topic] || ('말씀하신 ' + topic + '의 결을 비춰 볼게요.'));
+    line.textContent = opts.custom ? CUSTOM_CONCERN_REPLY : (FORTUNE_REPLY[topic] || ('말한 고민의 결을 카드로 비춰 볼게.'));
     l2.textContent = '';
     var bub = $('welcomeSpeech');
     if (bub) {
       bub.classList.remove('reacting'); void bub.offsetWidth; bub.classList.add('reacting');
       bub.setAttribute('aria-label', line.textContent);
     }
-  }
-  function showCutscene(topic, opts) {
-    opts = opts || {};
-    var c = $('cutscene'); if (!c) return;
-    var lineEl = $('cutsceneLine'), kick = $('cutsceneKicker'), subEl = $('cutsceneSub');
-    if (lineEl) lineEl.textContent = opts.custom ? CUSTOM_CONCERN_REPLY : (FORTUNE_REPLY[topic] || ('말씀하신 ' + topic + '의 결을 비춰 볼게요.'));
-    if (kick) kick.textContent = opts.custom ? '✍️ 직접 고민 · 月下 辭說房' : (topic + ' · 月下 辭說房');
-    if (subEl) {
-      if (opts.custom) {
-        subEl.textContent = '“' + concernSummary(topic) + '”';
-        subEl.hidden = false;
-      } else {
-        subEl.textContent = '';
-        subEl.hidden = true;
-      }
-    }
-    c.classList.add('show'); c.setAttribute('aria-hidden', 'false');
-    var st = document.querySelector('.doryeong-stage');
-    if (st) st.classList.add('reacting');
-  }
-  function hideCutscene() {
-    var c = $('cutscene'); if (!c) return;
-    c.classList.remove('show'); c.setAttribute('aria-hidden', 'true');
-    var st = document.querySelector('.doryeong-stage');
-    if (st) st.classList.remove('reacting');
   }
   function chooseFortune(topic, btn) {
     if (fortuneBusy || !topic) return;
@@ -1095,16 +1284,22 @@
       btn.classList.remove('chosen');
       void btn.offsetWidth;
       btn.classList.add('chosen');
+      burstAt(btn);
     }
     Voice.unlockOnce();
     speechReaction(topic);
-    showCutscene(topic);
-    setTimeout(function () {
-      hideCutscene();
+    var meta = FORTUNE_META[topic] || {};
+    var tea = meta.tea || '달빛차';
+    playStory('fortune', {
+      kicker: '月下茶房 · ' + tea,
+      line1: topic + '! 좋아, 마음이 끌리는 카드 세 장을 꺼내 봐 ✨',
+      line2: FORTUNE_REPLY[topic] || '말한 고민의 결을 카드로 비춰 볼게.',
+      ms: 2300, speed: 42
+    }).then(function () {
       if (btn) btn.classList.remove('chosen');
       fortuneBusy = false;
       goStep(1);
-    }, REDUCE ? 120 : CUTSCENE_MS);
+    });
   }
   function clearSpeechTimers() {
     speechTimers.forEach(function (id) { clearTimeout(id); });
@@ -1133,11 +1328,13 @@
     if (bub) bub.classList.remove('reacting');
     l1.classList.remove('typing');
     l2.textContent = ''; l2.classList.remove('typing');
-    var t1 = '어서 오세요, 달빛사주방입니다.';
-    var t2 = '오늘은 어떤 마음을 비춰 볼까요?';
+    var g = nightGreeting();
+    var t1 = g[0];
+    var t2 = g[1];
+    if (bub) bub.setAttribute('aria-label', t1 + ' ' + t2);
     if (REDUCE) { l1.textContent = t1; l2.textContent = t2; l1.classList.remove('typing'); return; }
-    typeSpeechLine(l1, t1, 21, function () {
-      speechTimers.push(setTimeout(function () { typeSpeechLine(l2, t2, 23); }, 140));
+    typeSpeechLine(l1, t1, 46, function () {
+      speechTimers.push(setTimeout(function () { typeSpeechLine(l2, t2, 32); }, 160));
     });
   }
   var sajuPreviewEl = $('sajuPreview'), pvDayEl = $('pvDay'), pvGridEl = $('pvGrid'), pvFootEl = $('pvFoot');
@@ -1424,18 +1621,18 @@
   /* ══════════════════════════════════════════════════════════════════════
      4단계 — 제출 · 로딩 · 결과
      ══════════════════════════════════════════════════════════════════════ */
-  /* 점술가의 몰입형 로딩 — 천천히 페이드인/아웃하는 내레이션 (약 3.6초 간격) */
+  /* 달토끼의 몰입형 로딩 — 천천히 페이드인/아웃하는 내레이션 (약 3.6초 간격) */
   var ORACLE_LINES = [
-    '청사초롱 밝혀 입금 쪽지를 살피고 있어요…',
-    '태어난 해와 달, 날을 한지에 펼칩니다…',
-    '오행의 빈자리와 십성의 결을 짚어 봅니다…',
-    '세 장의 카드가 품은 속뜻을 읽고 있어요…',
-    '2026~2027년의 길목에 조언을 적습니다…',
-    '마지막 매듭을 짓고, 곧 문을 열어 드릴게요…'
+    '찻잔에 달빛을 천천히 따르고 있어…',
+    '태어난 해와 달, 날을 찻잎 위에 펼쳐 봐…',
+    '오행의 빈자리와 십성의 결을 우려내는 중…',
+    '세 장의 카드가 품은 속뜻을 읽고 있어…',
+    '2026~2027년의 길목에 달토끼의 조언을 적을게…',
+    '마지막 매듭을 짓고 있어. 곧 문 열어 줄게…'
   ];
   var ORACLE_INTERVAL = 3600;
   /* v7 무료 모드: 입금 확인 장면(deposit) 없이 read → seal 컷신으로 */
-  var ORACLE_LINES_FREE = ['청사초롱 밝혀 세 장의 카드와 사주의 결을 펼칩니다…'].concat(ORACLE_LINES.slice(1));
+  var ORACLE_LINES_FREE = ['달토끼가 세 장의 카드와 사주의 결을 찻잔에 우려내는 중…'].concat(ORACLE_LINES.slice(1));
   function oracleLines() { return FREE_CONFIG.mode ? ORACLE_LINES_FREE : ORACLE_LINES; }
   var oracleTimer = null, oracleSwapTimer = null, oracleIdx = 0;
 
@@ -1443,7 +1640,7 @@
     var dots = document.querySelectorAll('#oracleDots i');
     for (var k = 0; k < dots.length; k++) dots[k].classList.toggle('on', k === i);
   }
-  /* 6단계 내레이션에 맞춰 도령 장면 전환: 1=입금 쪽지 확인 / 2~5=부채·수정구·타로 읽기 / 6=낙관 吉 */
+  /* 6단계 내레이션에 맞춰 달토끼 장면 전환: 1=등롱 확인 / 2~5=카드·수정구 읽기 / 6=낙관 吉 */
   var oracleSceneSeen = null;
   function paintOracleScene(i) {
     var stage = $('oracleStage');
@@ -1474,10 +1671,19 @@
       el.classList.remove('fade');
     }, 420);
   }
+  function setOracleProgress(stateName) {
+    var bar = $('oracleProgress');
+    if (!bar) return;
+    bar.classList.remove('run', 'done');
+    void bar.offsetWidth;
+    if (stateName === 'run' && !REDUCE) bar.classList.add('run');
+    if (stateName === 'done') bar.classList.add('done');
+  }
   function startLoadingSim() {
     stopLoadingSim();
     Voice.resetScenes();
     oracleSceneSeen = null;
+    setOracleProgress('run');
     showOracleLine(0, true);
     oracleTimer = setInterval(function () {
       showOracleLine(oracleIdx + 1, false);
@@ -1488,7 +1694,7 @@
     clearTimeout(oracleSwapTimer);
     oracleTimer = null; oracleSwapTimer = null;
   }
-  function finishLoadingSim() { stopLoadingSim(); }
+  function finishLoadingSim() { stopLoadingSim(); setOracleProgress('done'); }
 
   function cardObjectsFromPicks() {
     return state.picks.map(function (p, i) {
@@ -1563,6 +1769,15 @@
     if (!state.info || !state.saju || (!freeOn && !state.capture)) { toast(freeOn ? '입력하신 정보를 다시 확인해 주세요' : '입금 캡처를 먼저 올려주세요'); return; }
     state.busy = true;
     state.pendingOrderId = null;
+    /* v8 · 제출 → 로딩 전 달토끼 스토리 컷신 (bunny-reading + 별자리 링) */
+    playStory('loading', {
+      kicker: '月下茶房 · 茶 우려내는 중',
+      line1: '잠깐만, 달빛 아래에서 네 사주랑 카드를 찬찬히 펼쳐 볼게!',
+      line2: '찻잔에 달빛을 따르는 동안, 잠깐만 기다려 줘 🌙',
+      ms: 2400, speed: 36
+    }).then(function () { beginOrderRequest(freeOn); });
+  }
+  function beginOrderRequest(freeOn) {
     showState('loading');
     goStep(4);
     startLoadingSim();
@@ -1571,7 +1786,14 @@
       setTimeout(function () {
         state.busy = false;
         finishLoadingSim();
-        setTimeout(function () { showDemoResult(); }, 380);
+        setTimeout(function () {
+          playStory('seal', {
+            kicker: '月下茶房 · 茶 方',
+            line1: '다 됐다! 천천히 읽어 봐.',
+            line2: '언제든 다시 놀러 와! 🌙',
+            ms: 2300, speed: 46
+          }).then(function () { showDemoResult(); flashMoon(); });
+        }, 380);
       }, 6000);
       return;
     }
@@ -1604,8 +1826,15 @@
       finishLoadingSim();
       if (res && res.status === 'completed') {
         setTimeout(function () {
-          try { renderResult({ orderId: res.orderId, cards: res.cards, saju: res.saju || state.saju, report: res.report, demo: false }); }
-          catch (e) { showError('결과를 표시하는 중 문제가 생겼어요: ' + e.message); }
+          playStory('seal', {
+            kicker: '月下茶房 · 茶 方',
+            line1: '다 됐다! 천천히 읽어 봐.',
+            line2: '언제든 다시 놀러 와! 🌙',
+            ms: 2300, speed: 46
+          }).then(function () {
+            try { renderResult({ orderId: res.orderId, cards: res.cards, saju: res.saju || state.saju, report: res.report, demo: false }); flashMoon(); }
+            catch (e) { showError('결과를 표시하는 중 문제가 생겼어요: ' + e.message); }
+          });
         }, 380);
       } else if (res && res.reason === 'free_limit_user') {
         setTimeout(function () { showFreeLimit('user', res); }, 380);
@@ -2058,6 +2287,478 @@
     });
   }
 
+  /* ══════════════════════════════════════════════════════════════════════
+     v8 · 오늘의 달빛 차(茶) 처방 + 타로 키워드 + 빠른 액션 + 9:16 스토리 카드
+     ══════════════════════════════════════════════════════════════════════ */
+  var MAJOR_KW = {
+    '바보': '새로운 첫걸음', '마법사': '의지로 빚는 시작', '여교황': '조용한 직관', '여황제': '풍요로운 결실',
+    '황제': '단단한 질서', '교황': '이어지는 가르침', '연인': '마음이 고르는 쪽', '전차': '앞으로 달리는 힘',
+    '힘': '부드러운 용기', '은둔자': '혼자 돌아보는 밤', '운명의 수레바퀴': '돌아오는 기회', '정의': '한 번의 균형',
+    '매달린 사람': '잠시 멈춰 보기', '죽음': '끝이자 새 시작', '절제': '사이를 맞추는 법', '악마': '놓아줄 것',
+    '탑': '무너져야 보이는 것', '별': '다시 빛나는 희망', '달': '흐릿해도 감이 맞는 밤', '태양': '가장 밝은 자신감',
+    '심판': '다시 일어설 때', '세계': '한 바퀴 완성'
+  };
+  var SUIT_KW = { '완드': '열정', '컵': '마음', '소드': '생각', '펜타클': '현실' };
+  var TAIL_KW = {
+    '에이스': '새 씨앗', '2': '둘의 균형', '3': '셋이 모여', '4': '흔들림 없는 자리', '5': '부딪혀 다듬기',
+    '6': '건너가는 다리', '7': '조용히 점검', '8': '빠르게 집중', '9': '거의 다 온 결실', '10': '한 바퀴 완성',
+    '페이지': '배우며 첫걸음', '나이트': '앞장서 달리기', '퀸': '품어 안기', '킹': '다스리는 완숙'
+  };
+  function cardKeyword(c) {
+    if (!c) return '';
+    var ko = String(c.ko || '');
+    var kw;
+    if (MAJOR_KW[ko]) kw = MAJOR_KW[ko];
+    else {
+      var m = /^(완드|컵|소드|펜타클)\s+(.+)$/.exec(ko);
+      if (m) kw = (SUIT_KW[m[1]] || '') + ' · ' + (TAIL_KW[m[2]] || m[2]);
+      else kw = ko;
+    }
+    return kw + (c.rev ? ' · 안쪽으로' : '');
+  }
+
+  function hashStr(s) {
+    var h = 2166136261;
+    s = String(s || '');
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function pickFrom(arr, seed, salt) {
+    var h = (seed + Math.imul(salt + 1, 2654435761)) >>> 0;
+    return arr[h % arr.length];
+  }
+
+  var TEA_RX = {
+    '연애운': {
+      tea: '복숭아꽃차', hanja: '桃 花 茶',
+      symptoms: ['괜찮은 척 과다', '답장 기다리다 목마름'],
+      lines: ['오늘은 먼저 연락 안 해도 돼. 너부터 데워.', '마음이 간 건 숨겨도 티가 나. 한 모금씩 천천히 가자.', '상대의 속도보다 네 마음의 온도부터 챙겨.'],
+      times: ['밤 11시 10분', '해 질 녘 6시 20분', '자정 직전 11시 50분'],
+      colors: [['살구색', '#F5B88A'], ['복숭아빛', '#F6A9A0'], ['저녁노을 주황', '#F0925C']],
+      items: ['립밤', '손편지 한 장', '동그란 머리끈'],
+      dose: ['깊은 숨 세 번', '따뜻한 물 한 모금 천천히', '좋아하는 노래 한 곡']
+    },
+    '재물운': {
+      tea: '황금보리차', hanja: '金 麥 茶',
+      symptoms: ['통장 보다 한숨', '월말만 되면 조급'],
+      lines: ['오늘은 큰 지출만 한 번 참아 보자. 그걸로 충분해.', '들어오는 것보다 새는 곳을 먼저 봐. 작은 구멍이 크다.', '한 번에 크게 말고, 이번 주에 하나만 줄여 보자.'],
+      times: ['오전 10시 20분', '점심 직후 1시 30분', '저녁 7시 40분'],
+      colors: [['황금빛', '#E8B84B'], ['보리색', '#D8C08A'], ['밤하늘 남색', '#2E3A6B']],
+      items: ['동전 한 닢', '가계부 메모', '새 저금통'],
+      dose: ['지출 한 번 적어 보기', '미뤄 둔 청구서 하나 확인', '커피 대신 물 한 잔']
+    },
+    '진로운': {
+      tea: '새벽박하차', hanja: '薄 荷 茶',
+      symptoms: ['나만 멈춘 것 같아', '방향을 묻는 밤'],
+      lines: ['멈춘 거 아니야. 우리는 우려나는 중이야.', '답은 멀리 있지 않아. 작은 선택 하나가 방향을 틀어.', '남과 속도를 비교하지 마. 네 계절은 네가 정해.'],
+      times: ['새벽 5시 40분', '해 뜨기 직전 6시 10분', '오후 4시 30분'],
+      colors: [['박하빛', '#9FE0D0'], ['새벽 남빛', '#4A6FA5'], ['연두빛', '#B8D68C']],
+      items: ['작은 메모지', '새 펜 하나', '좋아하는 책'],
+      dose: ['오늘 할 일 하나만 적기', '5분 밖 산책', '깊은 숨 세 번']
+    },
+    '종합운': {
+      tea: '달빛모둠차', hanja: '月 光 茶',
+      symptoms: ['그냥 다 궁금해', '한 번에 다 알고 싶어'],
+      lines: ['욕심쟁이. 좋아, 하나씩 다 보여줄게.', '모든 게 한꺼번에 바뀌지 않아. 제일 궁금한 것부터 봐.', '오늘은 잘한 것 세 가지만 세어 보자.'],
+      times: ['밤 10시 50분', '오후 8시 10분', '점심 12시 30분'],
+      colors: [['달빛 노랑', '#F2D58A'], ['새벽 하늘색', '#7C9ED9'], ['은은한 자주', '#9B7BB8']],
+      items: ['따뜻한 찻잔', '좋아하는 사진', '손거울'],
+      dose: ['깊은 숨 세 번', '감사한 일 세 가지 적기', '10분 일찍 눕기']
+    },
+    '신년운세': {
+      tea: '첫눈유자차', hanja: '柚 子 茶',
+      symptoms: ['올해는 좀 다르게', '새해만 되면 다짐'],
+      lines: ['새 잔 꺼낼게. 올해는 좀 다르게 가 보자.', '작심삼일도 세 번 하면 아흐레야. 그거면 충분해.', '큰 계획보다 이번 달에 지킬 것 하나만 정하자.'],
+      times: ['첫 해 7시 10분', '일요일 오전 11시', '한 해 마지막 밤 11시 30분'],
+      colors: [['유자빛', '#F4D35E'], ['첫눈 흰색', '#F4F1EA'], ['겨울 하늘', '#9DB4D6']],
+      items: ['새 달력', '따뜻한 장갑', '작은 화분'],
+      dose: ['올해의 다짐 한 줄 적기', '깊은 숨 세 번', '사진 한 장 남기기']
+    },
+    '재회운': {
+      tea: '다시 데운 홍차', hanja: '紅 茶',
+      symptoms: ['아직 못 지운 이름', '저녁마다 생각나는 얼굴'],
+      lines: ['…천천히 말해도 돼. 지금 온도부터 같이 보자.', '연락 충동은 24시간만 참아 봐. 그 뒤에 남으면 그때 해.', '그 사람을 묻기 전에, 너는 지금 따뜻한지 먼저 봐.'],
+      times: ['밤 11시 30분', '해 질 녘 6시 40분', '주말 아침 10시'],
+      colors: [['홍차 갈색', '#A0522D'], ['따뜻한 주황', '#E8935A'], ['고요한 회색', '#8C96A3']],
+      items: ['따뜻한 목도리', '오래된 편지', '새 찻잔'],
+      dose: ['깊은 숨 세 번', '그 사람 얘기 세 줄 적기', '따뜻한 물로 목욕']
+    },
+    '궁합': {
+      tea: '쌍화차', hanja: '雙 和 茶',
+      symptoms: ['두 사람의 온도가 궁금해', '겉도는 마음'],
+      lines: ['두 사람 사이의 온도를 살며시 비춰 볼게.', '다름을 맞추려 하기보다 사이의 여백을 봐.', '먼저 따뜻하게 말 한마디 건네는 쪽이 이겨.'],
+      times: ['저녁 8시', '주말 오후 3시', '밤 10시'],
+      colors: [['연분홍', '#F2B8C6'], ['쌍화 갈색', '#8B5E3C'], ['하늘색', '#9FD3E8']],
+      items: ['커플 머그컵', '같은 노래 한 곡', '작은 선물'],
+      dose: ['칭찬 한마디 건네기', '같이 사진 찍기', '깊은 숨 세 번']
+    },
+    '합격·직장운': {
+      tea: '대추단호박차', hanja: '棗 茶',
+      symptoms: ['가고 싶은 자리 앞에서', '의욕은 있는데 조급해'],
+      lines: ['가고 싶은 자리의 기운을 함께 살펴보자.', '오늘 준비한 것 하나면 충분해. 꾸준함이 이겨.', '면접·시험은 먼저 웃고 들어가는 사람이 기억에 남아.'],
+      times: ['오전 9시 30분', '점심 후 1시', '저녁 9시'],
+      colors: [['대추 갈색', '#8B4A2F'], ['단호박 주황', '#F2A541'], ['합격 노랑', '#F7D046']],
+      items: ['새 노트', '행운의 펜', '작은 초콜릿'],
+      dose: ['준비물 하나 챙기기', '좋은 문장 하나 소리내 읽기', '깊은 숨 세 번']
+    },
+    '오늘의 운세': {
+      tea: '국화꽃차', hanja: '菊 花 茶',
+      symptoms: ['아침부터 궁금한 하루', '오늘만 알면 돼'],
+      lines: ['오늘 하루의 달빛을 조용히 열어 볼게.', '작은 행운은 먼저 웃는 쪽으로 와.', '할 수 있는 것부터 천천히. 오늘은 충분히 잘 흐르고 있어.'],
+      times: ['아침 7시 20분', '점심 12시 40분', '저녁 6시 30분'],
+      colors: [['국화 노랑', '#F4D35E'], ['맑은 하늘', '#8FC1E3'], ['연한 초록', '#A8D5A2']],
+      items: ['따뜻한 차', '좋아하는 펜', '편한 신발'],
+      dose: ['물 한 잔', '기지개 세 번', '고맙다고 한 번 말하기']
+    }
+  };
+
+  function teaPrescription(order) {
+    var saju = (order && order.saju) || {};
+    var topic = saju.topic || '종합운';
+    if (!TEA_RX[topic]) topic = '종합운';
+    var base = TEA_RX[topic];
+    var cards = (order && order.cards) || [];
+    var d = new Date((order && order.ts) || Date.now());
+    var dateKey = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    var seed = hashStr(dateKey + '|' + topic + '|' + cards.map(function (c) { return c.n + (c.rev ? 'r' : 'u'); }).join(','));
+    var color = pickFrom(base.colors, seed, 3);
+    return {
+      topic: topic, tea: base.tea, hanja: base.hanja,
+      symptom: pickFrom(base.symptoms, seed, 1),
+      line: pickFrom(base.lines, seed, 2),
+      time: pickFrom(base.times, seed, 4),
+      colorName: color[0], colorHex: color[1],
+      item: pickFrom(base.items, seed, 5),
+      dose: pickFrom(base.dose, seed, 6),
+      dateLabel: (d.getMonth() + 1) + '월 ' + d.getDate() + '일',
+      dateKey: dateKey
+    };
+  }
+
+  function renderTeaPrescription(order) {
+    var host = $('teaRx');
+    if (!host) return;
+    var rx = teaPrescription(order);
+    host.innerHTML =
+      '<section class="tea-rx reveal" aria-label="오늘의 달빛 차 처방">' +
+        '<span class="trx-kicker" aria-hidden="true">月 下 茶 方</span>' +
+        '<h3 class="trx-title">달토끼의 오늘의 달빛 차 처방</h3>' +
+        '<div class="trx-main"><span class="trx-seal" aria-hidden="true">茶</span><div class="trx-tea-wrap"><span class="trx-hanja">' + esc(rx.hanja) + '</span><span class="trx-tea">' + esc(rx.tea) + '</span></div></div>' +
+        '<div class="trx-row"><span class="trx-lab">증 상</span><span class="trx-val">' + esc(rx.symptom) + '</span></div>' +
+        '<p class="trx-line">“' + esc(rx.line) + '”</p>' +
+        '<div class="trx-grid">' +
+          '<div class="trx-cell"><span class="cl">마시는 시간</span><span class="cv">' + esc(rx.time) + '</span></div>' +
+          '<div class="trx-cell"><span class="cl">곁에 둘 색</span><span class="cv"><i class="trx-dot" style="background:' + esc(rx.colorHex) + '"></i>' + esc(rx.colorName) + '</span></div>' +
+          '<div class="trx-cell"><span class="cl">주머니 속 물건</span><span class="cv">' + esc(rx.item) + '</span></div>' +
+          '<div class="trx-cell"><span class="cl">하루 복용</span><span class="cv">' + esc(rx.dose) + '</span></div>' +
+        '</div>' +
+        '<p class="trx-foot">재미와 위로를 위한 처방이에요 · ' + esc(rx.dateLabel) + '의 달빛</p>' +
+      '</section>';
+  }
+
+  /* 오늘 바로 할 일 3가지 (한 줄 요약) */
+  function shortenLine(s, n) {
+    s = String(s || '').replace(/\s+/g, ' ').trim();
+    if (s.length <= n) return s;
+    var cut = s.slice(0, n);
+    var sp = cut.lastIndexOf(' ');
+    if (sp > n * 0.55) cut = cut.slice(0, sp);
+    return cut.replace(/[\s,·.]+$/, '') + '…';
+  }
+  function renderQuickActions(order) {
+    var host = $('quickActions');
+    if (!host) return;
+    var acts = (order && order.report && order.report.actions && Array.isArray(order.report.actions.do)) ? order.report.actions.do : [];
+    if (!acts.length) { host.hidden = true; host.innerHTML = ''; return; }
+    host.hidden = false;
+    host.innerHTML = '<div class="qa-head"><span class="qa-kicker" aria-hidden="true">行 — 오늘의 한 수</span><h3 class="qa-title">오늘 바로 할 일 3가지</h3></div>' +
+      '<ol class="qa-list">' + acts.slice(0, 3).map(function (line, i) {
+        return '<li title="' + esc(line) + '"><i aria-hidden="true">' + (i + 1) + '</i><span>' + esc(shortenLine(line, 42)) + '</span></li>';
+      }).join('') + '</ol>' +
+      '<p class="qa-foot">전체 액션 플랜은 아래 <b>자세히 펼치기</b>에 있어 🌙</p>';
+  }
+
+  /* ── 9:16 인스타 스토리 공유용 「달빛 처방전」 카드 (1080×1920 PNG) ── */
+  var storyImgEl = null, storyImgPromise = null;
+  function whenStoryImg(cb) {
+    if (storyImgEl) { cb(storyImgEl); return; }
+    if (!storyImgPromise) {
+      storyImgPromise = new Promise(function (resolve) {
+        var img = new Image();
+        img.onload = function () { storyImgEl = img; resolve(img); };
+        img.onerror = function () { resolve(null); };
+        img.src = 'assets/bunny/bunny-welcome.webp';
+      });
+    }
+    storyImgPromise.then(function () { cb(storyImgEl); });
+  }
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function archPath(ctx, x, y, w, h) {
+    var r = w / 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y + h);
+    ctx.lineTo(x, y + r);
+    ctx.arc(x + r, y + r, r, Math.PI, 0);
+    ctx.lineTo(x + w, y + h);
+    ctx.closePath();
+  }
+  function wrapTextLines(ctx, text, maxWidth, maxLines) {
+    var words = String(text || '').split(/\s+/).filter(Boolean);
+    var lines = [], cur = '', overflow = false;
+    for (var i = 0; i < words.length; i++) {
+      var test = cur ? cur + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width <= maxWidth) { cur = test; continue; }
+      if (cur) {
+        if (lines.length === maxLines - 1) { overflow = true; break; }
+        lines.push(cur);
+      }
+      cur = words[i];
+      while (ctx.measureText(cur).width > maxWidth && cur.length > 2) { cur = cur.slice(0, -1); overflow = true; }
+    }
+    if (!overflow && cur) lines.push(cur);
+    else if (overflow && lines.length < maxLines) lines.push(cur + '…');
+    else if (overflow && lines.length) lines[lines.length - 1] += '…';
+    return lines;
+  }
+  function fitFontSize(ctx, text, weight, family, baseSize, maxWidth) {
+    var size = baseSize;
+    ctx.font = weight + ' ' + size + 'px ' + family;
+    while (ctx.measureText(text).width > maxWidth && size > 34) {
+      size -= 4;
+      ctx.font = weight + ' ' + size + 'px ' + family;
+    }
+    return size;
+  }
+  function drawStoryCard(cv, order, img) {
+    if (!cv || !order) return;
+    var ctx = cv.getContext('2d');
+    var W = 1080, H = 1920;
+    var rx = teaPrescription(order);
+    var moon = moonPhaseInfo(new Date((order && order.ts) || Date.now()));
+    var SERIF = '"Gowun Batang", "Noto Serif KR", serif';
+    var SANS = '"Gowun Dodum", "Noto Sans KR", sans-serif';
+    ctx.clearRect(0, 0, W, H);
+
+    /* 배경: 깊은 밤하늘 → 달빛 남색 */
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#070a16'); bg.addColorStop(0.42, '#12162f'); bg.addColorStop(1, '#06070f');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    /* 별 (고정 시드) */
+    var sd = hashStr(rx.dateKey + '|' + rx.topic + '|star');
+    function rnd() { sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; return sd / 4294967296; }
+    for (var i = 0; i < 110; i++) {
+      var sx = rnd() * W, sy = rnd() * H, sr = 1.2 + rnd() * 2.6;
+      ctx.globalAlpha = 0.25 + rnd() * 0.6;
+      ctx.fillStyle = (i % 6 === 0) ? '#F5C76B' : '#FFF3D4';
+      ctx.beginPath(); ctx.arc(sx, sy, sr, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    /* 달빛 후광 + 보름달 */
+    var mg = ctx.createRadialGradient(W / 2, 288, 24, W / 2, 288, 560);
+    mg.addColorStop(0, 'rgba(255,232,170,.42)'); mg.addColorStop(0.45, 'rgba(232,197,110,.16)'); mg.addColorStop(1, 'rgba(232,197,110,0)');
+    ctx.fillStyle = mg; ctx.fillRect(0, 0, W, 900);
+    ctx.fillStyle = '#F4DFA5'; ctx.beginPath(); ctx.arc(W / 2, 288, 126, 0, 6.283); ctx.fill();
+    ctx.fillStyle = 'rgba(210,170,90,.32)';
+    ctx.beginPath(); ctx.arc(W / 2 - 40, 250, 28, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.arc(W / 2 + 46, 316, 22, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.arc(W / 2 + 6, 352, 15, 0, 6.283); ctx.fill();
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(232,197,110,.82)';
+    ctx.font = '600 28px ' + SERIF;
+    ctx.fillText('月 下 茶 房 · 달 빛 사 주 방', W / 2, 118);
+
+    ctx.fillStyle = '#F7E3B0';
+    ctx.font = '700 40px ' + SANS;
+    ctx.fillText('달토끼의 오늘의 달빛 차 처방', W / 2, 486);
+    ctx.fillStyle = 'rgba(232,197,110,.85)';
+    ctx.font = '400 28px ' + SERIF;
+    ctx.fillText(rx.dateLabel + ' · ' + moon.name, W / 2, 534);
+
+    /* 차 이름 (주인공) */
+    fitFontSize(ctx, rx.tea, '700', SERIF, 84, W - 150);
+    ctx.fillStyle = '#FBF0D2';
+    ctx.shadowColor = 'rgba(245,199,107,.6)'; ctx.shadowBlur = 30;
+    ctx.fillText(rx.tea, W / 2, 650);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(232,197,110,.86)';
+    ctx.font = '400 30px ' + SERIF;
+    ctx.fillText(rx.hanja, W / 2, 708);
+
+    /* 달토끼 한마디 (최대 3줄) */
+    ctx.font = '700 56px ' + SERIF;
+    var lines = wrapTextLines(ctx, rx.line, W - 170, 3);
+    ctx.fillStyle = '#F7E6BE';
+    var qy = 800;
+    for (var li = 0; li < lines.length; li++) {
+      ctx.fillText(lines[li], W / 2, qy + li * 74);
+    }
+
+    /* 달토끼 아치 창문 */
+    var bw = 280, bh = 498, bx = (W - bw) / 2, by = 1012;
+    ctx.save();
+    archPath(ctx, bx, by, bw, bh);
+    ctx.clip();
+    if (img && img.naturalWidth) {
+      ctx.drawImage(img, bx, by, bw, bh);
+    } else {
+      ctx.fillStyle = '#141a33'; ctx.fillRect(bx, by, bw, bh);
+    }
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(245,199,107,.78)'; ctx.lineWidth = 4;
+    archPath(ctx, bx, by, bw, bh); ctx.stroke();
+
+    /* 마시는 시간 · 색 · 물건 (한 줄) */
+    var infoTxt = rx.time + ' · ' + rx.colorName + ' · ' + rx.item;
+    fitFontSize(ctx, infoTxt, '700', SANS, 34, W - 150);
+    ctx.fillStyle = '#F3E3BD';
+    ctx.fillText(infoTxt, W / 2, 1580);
+
+    /* 주소 필 */
+    ctx.fillStyle = 'rgba(245,199,107,.14)';
+    roundRectPath(ctx, 280, 1610, 520, 62, 31); ctx.fill();
+    ctx.strokeStyle = 'rgba(245,199,107,.6)'; ctx.lineWidth = 2;
+    roundRectPath(ctx, 280, 1610, 520, 62, 31); ctx.stroke();
+    ctx.fillStyle = '#F7E3B0';
+    ctx.font = '700 30px ' + SANS;
+    ctx.fillText('dalbit900.github.io/tarot', W / 2, 1652);
+  }
+  function renderStoryCard(order) {
+    var cv = $('storyCanvas');
+    if (!cv) return;
+    state.storyOrder = order;
+    drawStoryCard(cv, order, storyImgEl);
+    var redraw = function () { if (state.storyOrder === order) drawStoryCard(cv, order, storyImgEl); };
+    whenStoryImg(redraw);
+    try { if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw); } catch (e) { /* ignore */ }
+    try {
+      if (document.fonts && document.fonts.load) {
+        Promise.all([
+          document.fonts.load('700 84px "Gowun Batang"', '가'),
+          document.fonts.load('700 56px "Gowun Batang"', '가'),
+          document.fonts.load('700 40px "Gowun Dodum"', '가')
+        ]).then(redraw).catch(function () {});
+      }
+    } catch (e) { /* ignore */ }
+  }
+  function storyToBlob() {
+    var cv = $('storyCanvas');
+    return new Promise(function (resolve, reject) {
+      if (!cv) { reject(new Error('no canvas')); return; }
+      if (cv.toBlob) {
+        cv.toBlob(function (b) { if (b) resolve(b); else reject(new Error('blank')); }, 'image/png');
+      } else {
+        try {
+          var data = cv.toDataURL('image/png');
+          var bin = atob(data.split(',')[1]);
+          var arr = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          resolve(new Blob([arr], { type: 'image/png' }));
+        } catch (e) { reject(e); }
+      }
+    });
+  }
+  function storyFileName() {
+    var id = state.currentOrder ? state.currentOrder.orderId : 'card';
+    return '달빛사주방_달토끼처방_' + id + '.png';
+  }
+  function saveStoryImage() {
+    storyToBlob().then(function (blob) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = storyFileName(); a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+      toast('스토리 카드 저장 완료 (' + Math.round(blob.size / 1024) + 'KB · 1080×1920 PNG)');
+      var note = $('storyNote');
+      if (note) note.textContent = '저장이 안 됐다면 「공유하기」를 눌러 이미지를 길게 눌러 저장해 주세요.';
+    }).catch(function () { toast('스토리 카드 저장에 실패했어요. 잠시 후 다시 시도해 주세요'); });
+  }
+  function shareStoryImage() {
+    storyToBlob().then(function (blob) {
+      var name = storyFileName();
+      try {
+        var file = new File([blob], name, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: '🌙 달토끼의 달빛 처방전', text: '달빛사주방 · 오늘의 달빛 차 처방' })
+            .catch(function () { fallbackStoryOpen(blob); });
+          return;
+        }
+      } catch (e) { /* fallthrough */ }
+      fallbackStoryOpen(blob);
+    }).catch(function () { toast('스토리 카드 공유에 실패했어요'); });
+  }
+  function fallbackStoryOpen(blob) {
+    var url = URL.createObjectURL(blob);
+    var w = window.open(url, '_blank');
+    if (!w) {
+      var a = document.createElement('a');
+      a.href = url; a.download = storyFileName(); a.click();
+    } else {
+      toast('이미지를 길게 눌러서 저장해 주세요', 2600);
+    }
+    setTimeout(function () { URL.revokeObjectURL(url); }, 30000);
+  }
+
+  /* ── v8 · 스크롤 리빌 + 오행 게이지 차오름 + 보름달 플래시 ── */
+  var revealObserver = null;
+  function setupReveal() {
+    var root = $('stateResult');
+    if (!root) return;
+    var els = Array.prototype.slice.call(root.querySelectorAll('.reveal'));
+    if (revealObserver) { try { revealObserver.disconnect(); } catch (e) { /* ignore */ } revealObserver = null; }
+    if (REDUCE || typeof IntersectionObserver === 'undefined') {
+      els.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    els.forEach(function (el, i) { el.style.setProperty('--rvd', Math.min(i * 40, 200) + 'ms'); el.classList.remove('in'); });
+    revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); try { revealObserver.unobserve(en.target); } catch (e) { /* ignore */ } }
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.05 });
+    els.forEach(function (el) { revealObserver.observe(el); });
+    requestAnimationFrame(function () { els.slice(0, 3).forEach(function (el) { el.classList.add('in'); }); });
+  }
+  var ohObserver = null;
+  function animateOhGauges() {
+    var root = $('reportRoot');
+    if (!root) return;
+    var fills = Array.prototype.slice.call(root.querySelectorAll('.moh-fill'));
+    if (!fills.length) return;
+    fills.forEach(function (f) { f.style.width = '0%'; });
+    function run() {
+      fills.forEach(function (f, i) { setTimeout(function () { f.style.width = (f.dataset.w || 0) + '%'; }, 90 + i * 110); });
+    }
+    if (REDUCE || typeof IntersectionObserver === 'undefined') { run(); return; }
+    var host = root.querySelector('.mini-oh');
+    if (!host) { run(); return; }
+    if (ohObserver) { try { ohObserver.disconnect(); } catch (e) { /* ignore */ } }
+    var fired = false;
+    ohObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting && !fired) { fired = true; run(); try { ohObserver.disconnect(); } catch (e) { /* ignore */ } }
+      });
+    }, { threshold: 0.15 });
+    ohObserver.observe(host);
+  }
+  function flashMoon() {
+    var el = $('moonFlash');
+    if (!el || REDUCE) return;
+    el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+    setTimeout(function () { el.classList.remove('go'); }, 900);
+  }
+
   function renderResult(order) {
     if (!order || !order.report || !order.saju) throw new Error('결과 데이터가 비어 있어요');
     state.currentOrder = order;
@@ -2092,6 +2793,7 @@
           '<span class="rc-pos">' + esc(c.pos) + '</span>' +
           '<span class="rc-name">' + esc(c.ko) + '</span>' +
           '<span class="rc-ori ' + (c.rev ? 'rev' : 'up') + '">' + (c.rev ? '역방향' : '정방향') + '</span>' +
+          '<span class="rc-kw">' + esc(cardKeyword(c)) + '</span>' +
         '</div>' +
       '</div>';
     }).join('');
@@ -2108,9 +2810,16 @@
       $('scbSub').textContent = '카드 렌더 오류';
     }
 
+    renderTeaPrescription(order);
+    renderQuickActions(order);
+    renderStoryCard(order);
+    var det = $('detailAccordion');
+    if (det) det.open = false;
     renderReport(report, saju, cards);
     initReviewCard(order);
     showState('result');
+    setupReveal();
+    animateOhGauges();
     if (state.step !== 4) goStep(4);
     try {
       addRecent({ orderId: order.orderId || 'DB-????', cards: cards, saju: saju, report: report, demo: !!order.demo },
@@ -2142,7 +2851,7 @@
       var cnt = saju.oh_count[o], pct = saju.oh_pct[o];
       var w = Math.max(6, Math.round(cnt / Math.max(1, saju.maxc) * 100));
       out += '<div class="moh-row"><span class="moh-lab">' + o + '</span>' +
-        '<span class="moh-track"><span class="moh-fill" style="width:' + (cnt > 0 ? w : 0) + '%;background:' + ohColors[o] + ';"></span></span>' +
+        '<span class="moh-track"><span class="moh-fill" data-w="' + (cnt > 0 ? w : 0) + '" style="width:0%;background:' + ohColors[o] + ';"></span></span>' +
         '<span class="moh-val">' + cnt + '개 · ' + pct + '%</span></div>';
     });
     out += '</div>';
@@ -2563,7 +3272,18 @@
 
   toInfoBtn.addEventListener('click', function () {
     if (state.picks.length < 3) return;
-    goStep(2);
+    if (fortuneBusy) return;
+    /* v8 · 3/3 → 정보 입력 전 한옥 창살문 시네마틱 컷신 (bunny-deposit.mp4) */
+    fortuneBusy = true;
+    playStory('door', {
+      kicker: '月下茶房 · 三 枝',
+      line1: '흠… 이 세 개의 카드를 뽑다니!',
+      line2: '같이 보러 가자, 따라와! 🏮',
+      ms: 3000, speed: 50
+    }).then(function () {
+      fortuneBusy = false;
+      goStep(2);
+    });
   });
   resetBtn.addEventListener('click', function () { resetDeck({ scroll: true, toast: '카드를 새로 섞었어요' }); });
   shuffleBtn.addEventListener('click', function () { resetDeck({ scroll: false, toast: '카드를 다시 섞었어요' }); });
@@ -2676,7 +3396,7 @@
   }
   $('toStep3').addEventListener('click', function () {
     if (!validateInfo()) return;
-    if (FREE_CONFIG.mode) submitOrder(); /* v7 무료 모드: 3단계(결제·캡처) 생략 → 곧바로 도령 풀이 */
+    if (FREE_CONFIG.mode) submitOrder(); /* v7 무료 모드: 3단계(결제·캡처) 생략 → 곧바로 달토끼 풀이 */
     else goStep(3);
   });
   $('flOpen').addEventListener('click', function () { if (state.pendingOrderId) openResultById(state.pendingOrderId); });
@@ -2733,6 +3453,18 @@
   $('resultLookup').addEventListener('click', function () { openLookup(state.currentOrder ? state.currentOrder.orderId : ''); });
   $('saveCardBtn').addEventListener('click', saveCardImage);
   $('shareCardBtn').addEventListener('click', shareCardImage);
+  /* v8 · 스토리 카드 저장/공유 + 달토끼 스토리 컷신 건너뛰기 */
+  if ($('saveStoryBtn')) $('saveStoryBtn').addEventListener('click', saveStoryImage);
+  if ($('shareStoryBtn')) $('shareStoryBtn').addEventListener('click', shareStoryImage);
+  if ($('cutsceneSkip')) $('cutsceneSkip').addEventListener('click', function (e) {
+    e.stopPropagation();
+    finishCutscene(true);
+  });
+  if (cutEl) cutEl.addEventListener('click', function (e) {
+    if (!cutState.active) return;
+    if (e.target && e.target.closest && e.target.closest('#cutsceneSkip')) return;
+    if (Date.now() - cutState.shownAt > 420) finishCutscene(true);
+  });
 
   /* 조회 모달 */
   $('lookupSubmit').addEventListener('click', doLookup);
@@ -2807,6 +3539,7 @@
   spreadDeck();
   setProduct('1500');
   refreshFreeConfig(); /* v7 · 무료 오픈 모드 ping 확인 → 배지·버튼·단계 표시 갱신 */
+  paintMoonPhase(); /* v8 · 오늘의 달 위상 표시 */
   refreshReviews(); /* v7.2 · 실제 후기·총 이용자 수 불러오기 (후기 0건이면 정직한 빈 상태) */
 
   /* 기억해 둔 휴대폰 번호 복원 · 최근 본 풀이 배너 · 이어하기 확인 · v6 첫 진입 오프닝 */
@@ -2892,6 +3625,20 @@
     getDeviceId: getDeviceId,
     openResultById: openResultById,
     showFreeLimit: showFreeLimit,
+    /* v8 · 달토끼 찻집 */
+    playStory: playStory,
+    finishCutscene: finishCutscene,
+    teaPrescription: teaPrescription,
+    renderTeaPrescription: renderTeaPrescription,
+    renderQuickActions: renderQuickActions,
+    cardKeyword: cardKeyword,
+    renderStoryCard: renderStoryCard,
+    storyToBlob: storyToBlob,
+    setupReveal: setupReveal,
+    animateOhGauges: animateOhGauges,
+    nightGreeting: nightGreeting,
+    moonPhaseInfo: moonPhaseInfo,
+    getCutState: function () { return cutState; },
     intro: {
       show: showIntro,
       replay: replayIntro,
