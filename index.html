@@ -7,254 +7,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
-<title>🌙 달빛사주방 · 타로 3카드 뽑기</title>
-<meta name="description" content="🌙 달빛사주방 타로 3카드 뽑기 — 부채처럼 펼쳐진 78장 중 끌리는 카드 3장을 터치하고, 뽑은 번호를 인스타 DM @dalbit1900 으로 보내주세요. 1회 1,500원 / 3회권 3,000원 (+1회 무료 = 총 4회)">
-<meta property="og:title" content="🌙 달빛사주방 · 타로 3카드 뽑기">
-<meta property="og:description" content="끌리는 카드 3장을 터치해 뽑고, 번호를 복사해 인스타 DM으로 보내주세요. 1회 1,500원 / 3회권 3,000원 (+1회 무료 = 총 4회)">
+<title>🌙 달빛사주방 · 타로 3카드 × 사주 실시간 풀이</title>
+<meta name="description" content="🌙 달빛사주방 — 78장 중 끌리는 타로 3장을 뽑고, 생년월일·고민을 입력하고, 입금 캡처를 올리면 그 자리에서 사주 요약표 카드와 초정밀 풀이 리포트가 바로 열려요. 1회 1,500원 / 3회권 3,000원 (+1회 무료 = 총 4회)">
+<meta property="og:title" content="🌙 달빛사주방 · 타로 3카드 × 사주 실시간 풀이">
+<meta property="og:description" content="타로 3장 뽑기 → 정보 입력 → 입금 캡처 → 그 자리에서 바로 초정밀 사주·타로 풀이 오픈! 1회 1,500원 / 3회권 3,000원 (+1회 무료)">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Crect width='60' height='60' rx='13' fill='%230F172A'/%3E%3Cpath d='M29.79 15 A17 17 0 1 0 45.12 39.77 A15 15 0 0 1 29.79 15 Z' fill='%23FDE68A'/%3E%3C/svg%3E">
-<style>
-:root{
-  --navy:#0F172A;
-  --navy-2:#16223f;
-  --navy-3:#1e2d52;
-  --gold:#EAB308;
-  --gold-l:#FDE68A;
-  --gold-d:#CA8A04;
-  --cream:#F8FAFC;
-  --muted:#94A3B8;
-  --line:rgba(234,179,8,.35);
-  --rose:#FB7185;
-}
-*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html{background:var(--navy);-webkit-text-size-adjust:100%;}
-body{
-  margin:0;min-height:100vh;min-height:100dvh;position:relative;color:var(--cream);
-  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
-  background:var(--navy);
-  padding-bottom:calc(132px + env(safe-area-inset-bottom));
-  -webkit-font-smoothing:antialiased;
-  touch-action:manipulation;
-  overflow-x:hidden;
-}
-body::before{
-  content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
-  background:
-    radial-gradient(120% 58% at 50% -6%, rgba(234,179,8,.24) 0%, rgba(234,179,8,.07) 36%, transparent 64%),
-    radial-gradient(90% 46% at 50% 108%, rgba(37,68,140,.34) 0%, transparent 72%),
-    linear-gradient(180deg,#0a1124 0%, #0F172A 42%, #0b1327 100%);
-}
-#stars{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;}
-.star{position:absolute;border-radius:50%;background:#FDE68A;animation:tw 3s ease-in-out infinite;}
-@keyframes tw{0%,100%{opacity:.15;transform:scale(.8);}50%{opacity:.8;transform:scale(1.15);}}
-
-/* ── HERO ── */
-.hero{position:relative;max-width:440px;margin:0 auto;padding:20px 20px 2px;text-align:center;}
-.moon-wrap{position:relative;display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;}
-.moon-wrap::before{content:"";position:absolute;inset:-18px;border-radius:50%;background:radial-gradient(circle,rgba(253,230,138,.32) 0%,rgba(234,179,8,.10) 45%,transparent 70%);filter:blur(2px);}
-.moon-svg{width:50px;height:50px;color:var(--gold-l);filter:drop-shadow(0 0 12px rgba(253,230,138,.6));animation:float 5s ease-in-out infinite;}
-@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
-.hero h1{font-family:"AppleMyungjo","Nanum Myeongjo","Noto Serif KR","Times New Roman",serif;font-size:27px;font-weight:700;letter-spacing:2px;margin:0;color:var(--gold-l);text-shadow:0 0 26px rgba(253,230,138,.42);}
-.hero .sub-logo{display:inline-flex;align-items:center;gap:8px;margin-top:4px;font-size:14px;font-weight:700;letter-spacing:3.5px;color:var(--gold);text-indent:3.5px;}
-.hero .sub-logo::before,.hero .sub-logo::after{content:"";width:18px;height:1px;background:linear-gradient(90deg,transparent,rgba(234,179,8,.7));}
-.hero .sub-logo::after{background:linear-gradient(90deg,rgba(234,179,8,.7),transparent);}
-.badges{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:11px;}
-.badge{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid rgba(234,179,8,.5);background:rgba(234,179,8,.13);color:var(--gold-l);letter-spacing:-.1px;white-space:nowrap;}
-.badge.free{background:rgba(248,250,252,.06);border-color:rgba(248,250,252,.24);color:var(--cream);}
-.lead{margin:9px auto 0;font-size:12px;color:#B6C2D6;line-height:1.55;word-break:keep-all;}
-.steps{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 6px;margin:7px auto 0;font-size:11px;color:var(--muted);letter-spacing:-.1px;}
-.steps b{color:var(--gold-l);font-weight:700;}
-.steps .arr{color:rgba(234,179,8,.55);}
-
-/* ── STAGE (sticky slots) ── */
-.stage{position:sticky;top:0;z-index:30;padding:8px 0 6px;
-  background:linear-gradient(180deg,rgba(10,17,36,.975) 0%,rgba(10,17,36,.94) 78%,rgba(10,17,36,0) 100%);
-  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);}
-.stage-inner{max-width:420px;margin:0 auto;padding:0 16px;}
-.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:368px;margin:0 auto;}
-.slot{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:default;-webkit-user-select:none;user-select:none;}
-.slot-h{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:600;color:#B6C2D6;margin-bottom:5px;letter-spacing:.4px;}
-.slot-badge{display:inline-flex;width:16px;height:16px;align-items:center;justify-content:center;border-radius:50%;background:rgba(234,179,8,.2);color:var(--gold-l);font-size:9.5px;font-weight:800;border:1px solid rgba(234,179,8,.5);}
-.slot-card{position:relative;width:100%;aspect-ratio:340/583;perspective:1000px;}
-.slot-inner{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .95s cubic-bezier(.2,.72,.25,1.08);}
-.slot.revealed .slot-inner{transform:rotateY(180deg);}
-.slot-face{position:absolute;inset:0;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;}
-
-/* 빈 슬롯 뒷면 */
-.slot-back{border:1.5px dashed rgba(234,179,8,.42);background:rgba(234,179,8,.045);}
-.slot-back .empty-q{font-family:"AppleMyungjo","Nanum Myeongjo",serif;font-size:28px;font-weight:700;color:rgba(234,179,8,.5);line-height:1;}
-.slot-back .empty-t{font-size:9.5px;color:#7C8AA5;margin-top:5px;letter-spacing:1px;}
-.slot-back .slot-moon{display:none;width:44%;max-width:46px;height:auto;color:var(--gold-l);filter:drop-shadow(0 0 6px rgba(253,230,138,.55));}
-/* 카드가 날아와 채워진 뒷면 (부채 카드 뒷면과 동일한 디자인) */
-.slot.filled .slot-back{border:1.5px solid rgba(234,179,8,.68);
-  background:
-    radial-gradient(circle at 50% 42%, rgba(234,179,8,.30), transparent 56%),
-    repeating-linear-gradient(45deg, rgba(253,230,138,.055) 0 2px, transparent 2px 9px),
-    linear-gradient(155deg,#22335f 0%,#101b3a 55%,#1a2952 100%);
-  box-shadow:inset 0 0 0 3px #0c142b, inset 0 0 0 4.5px rgba(253,230,138,.38), 0 6px 18px rgba(0,0,0,.5);}
-.slot.filled .slot-back::before{content:"";position:absolute;inset:7px;border-radius:6px;border:1px solid rgba(253,230,138,.3);pointer-events:none;}
-.slot.filled .slot-back .empty-q,.slot.filled .slot-back .empty-t{display:none;}
-.slot.filled .slot-back .slot-moon{display:block;}
-
-/* 앞면 — 라이더-웨이트 원화가 카드 면적을 꽉 채움 */
-.slot-front{transform:rotateY(180deg);padding:0;background:#0b1327;color:#0F172A;
-  border:1.5px solid var(--gold);
-  box-shadow:0 10px 26px rgba(234,179,8,.26), 0 2px 10px rgba(0,0,0,.4);}
-.slot-front .sf-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#f1e7cf;transition:transform .55s ease;pointer-events:none;}
-.slot.rev .sf-art{transform:rotate(180deg);}
-.sf-num{position:absolute;top:6px;left:6px;z-index:4;font-size:clamp(12px,3.5vw,15px);font-weight:900;letter-spacing:.1px;line-height:1;
-  color:#0F172A;background:linear-gradient(135deg,#FDE68A,#EAB308);border:1.5px solid rgba(255,248,225,.92);border-radius:999px;padding:4px 8px;
-  box-shadow:0 2px 8px rgba(0,0,0,.55), 0 0 12px rgba(234,179,8,.45);font-variant-numeric:tabular-nums;white-space:nowrap;}
-.slot-front::before{content:"";position:absolute;top:0;bottom:0;left:0;width:62%;z-index:3;background:linear-gradient(108deg,transparent 20%,rgba(255,255,255,.62) 50%,transparent 80%);transform:translateX(-180%);pointer-events:none;}
-.slot.revealed .slot-front::before{animation:shine 1.05s .4s ease;}
-@keyframes shine{to{transform:translateX(230%);}}
-
-.status{margin:8px auto 0;text-align:center;font-size:12.5px;color:#B6C2D6;line-height:1.5;min-height:19px;letter-spacing:-.1px;word-break:keep-all;}
-.status b{color:var(--gold-l);font-weight:800;}
-.status .cnt{display:inline-block;margin-left:3px;color:var(--gold-l);font-weight:800;font-variant-numeric:tabular-nums;}
-.status.done{color:var(--gold-l);font-weight:700;}
-.picked-nums{display:none;justify-content:center;align-items:center;gap:5px;margin-top:5px;flex-wrap:wrap;}
-.picked-nums.show{display:flex;}
-.picked-nums .pn-label{font-size:10.5px;color:var(--muted);letter-spacing:.3px;margin-right:1px;}
-.num-chip{font-size:12px;font-weight:800;color:#0F172A;background:linear-gradient(135deg,#FDE68A,#EAB308);padding:2px 9px;border-radius:999px;box-shadow:0 2px 8px rgba(234,179,8,.32);font-variant-numeric:tabular-nums;animation:pop .3s ease;}
-@keyframes pop{0%{transform:scale(.6);opacity:0;}70%{transform:scale(1.08);}100%{transform:scale(1);opacity:1;}}
-
-/* ── FAN DECK (부채꼴 스프레드) ── */
-.deck-wrap{max-width:440px;margin:8px auto 0;padding:0;}
-.deck-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px;padding:0 18px;}
-.deck-title{font-size:13px;font-weight:800;color:var(--gold-l);letter-spacing:.2px;display:flex;align-items:center;gap:5px;}
-.deck-title svg{width:13px;height:13px;color:var(--gold);}
-.deck-sub{font-size:10.5px;color:#8b9ab4;letter-spacing:-.1px;}
-.fan-scroller{position:relative;width:100%;height:238px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
-  overscroll-behavior-x:contain;scrollbar-width:none;-ms-overflow-style:none;touch-action:pan-x pan-y;
-  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);
-  mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);}
-.fan-scroller::-webkit-scrollbar{display:none;}
-.fan-scroller.dragging{cursor:grabbing;}
-.fan-track{position:relative;height:100%;}
-.fcard{position:absolute;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;
-  -webkit-user-select:none;user-select:none;outline:none;transform-origin:50% 100%;will-change:transform;z-index:1;
-  border-radius:10px;}
-.fcard-inner{position:absolute;inset:0;display:block;border-radius:10px;transition:transform .18s ease, box-shadow .2s ease, opacity .12s ease;}
-.fcard .card-back{position:absolute;inset:0;}
-.card-back{border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;
-  border:1.5px solid rgba(234,179,8,.68);
-  background:
-    radial-gradient(circle at 50% 42%, rgba(234,179,8,.30), transparent 56%),
-    repeating-linear-gradient(45deg, rgba(253,230,138,.055) 0 2px, transparent 2px 9px),
-    linear-gradient(155deg,#22335f 0%,#101b3a 55%,#1a2952 100%);
-  box-shadow:inset 0 0 0 3px #0c142b, inset 0 0 0 4.5px rgba(253,230,138,.38), 0 5px 12px rgba(0,0,0,.45);}
-.card-back::before{content:"";position:absolute;inset:6px;border-radius:5px;border:1px solid rgba(253,230,138,.3);pointer-events:none;}
-.card-back::after{content:"";position:absolute;left:50%;top:50%;width:60%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(253,230,138,.2);pointer-events:none;}
-.card-back svg{width:44%;height:auto;color:var(--gold-l);opacity:.95;filter:drop-shadow(0 0 5px rgba(253,230,138,.55));position:relative;z-index:1;}
-@media (hover:hover){
-  .fcard:hover{z-index:1400 !important;}
-  .fcard:hover .fcard-inner{transform:translateY(-11px) scale(1.05);box-shadow:0 12px 22px rgba(0,0,0,.55), 0 0 18px rgba(253,230,138,.45);}
-  .fcard:hover .card-back{border-color:var(--gold-l);}
-}
-.fcard:active{z-index:1400 !important;}
-.fcard:active .fcard-inner{transform:translateY(-8px) scale(1.05);box-shadow:0 10px 18px rgba(0,0,0,.5), 0 0 16px rgba(253,230,138,.4);}
-.fcard:focus-visible .fcard-inner{box-shadow:0 0 0 2px var(--gold-l), 0 6px 14px rgba(0,0,0,.45);}
-.fcard.picking{z-index:1500 !important;}
-.fcard.picking .fcard-inner{transform:translateY(-16px) scale(1.07);box-shadow:0 16px 28px rgba(0,0,0,.62), 0 0 26px rgba(253,230,138,.55);}
-.fcard.picking .card-back{border-color:var(--gold-l);}
-.fcard.launched,.fcard.picked{pointer-events:none;}
-.fcard.launched .fcard-inner{opacity:0;}
-.fcard.picked .fcard-inner{opacity:.16;filter:saturate(.15);transform:none;transition:opacity .35s ease, transform .35s ease;}
-.fcard.picked::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:var(--gold-l);text-shadow:0 0 10px rgba(0,0,0,.9);}
-.fan-scroller.dealing .fcard{pointer-events:none;}
-.fan-hint{display:flex;align-items:center;justify-content:center;gap:8px;margin:2px 0 0;font-size:10.5px;color:#8b9ab4;letter-spacing:.2px;}
-.fan-hint .arr{display:inline-block;color:var(--gold);animation:nudgeL 1.8s ease-in-out infinite;font-size:12px;}
-.fan-hint .arr.r{animation-name:nudgeR;}
-@keyframes nudgeL{0%,100%{transform:translateX(0);opacity:.55;}50%{transform:translateX(-4px);opacity:1;}}
-@keyframes nudgeR{0%,100%{transform:translateX(0);opacity:.55;}50%{transform:translateX(4px);opacity:1;}}
-
-.fly-card{position:fixed;z-index:220;pointer-events:none;border-radius:10px;will-change:transform;
-  box-shadow:0 20px 38px rgba(0,0,0,.6), 0 0 26px rgba(253,230,138,.35);}
-.fly-card .card-back{position:absolute;inset:0;border-radius:10px;}
-
-.note{margin:14px auto 0;text-align:center;font-size:11px;color:#7C8AA5;line-height:1.75;padding:0 8px;word-break:keep-all;}
-.note b{color:var(--gold-l);font-weight:700;}
-.site-foot{max-width:440px;margin:16px auto 6px;padding:0 20px;text-align:center;font-size:11px;color:#64748B;line-height:1.85;}
-.site-foot b{color:var(--gold-l);font-weight:700;letter-spacing:.3px;}
-.site-foot .disc{font-size:10px;color:#526078;margin-top:3px;}
-
-/* ── CTA BAR ── */
-.cta-bar{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:12px 16px calc(8px + env(safe-area-inset-bottom));
-  background:linear-gradient(0deg,rgba(7,12,26,.99) 58%,rgba(7,12,26,.9) 82%,rgba(7,12,26,0) 100%);}
-.cta-inner{max-width:420px;margin:0 auto;}
-#copyBtn{width:100%;border-radius:16px;padding:15px 10px;font-size:15.5px;font-weight:800;letter-spacing:-.2px;font-family:inherit;line-height:1.3;
-  background:rgba(234,179,8,.10);color:#8b93a7;border:1px solid rgba(234,179,8,.28);transition:background .3s,color .3s,box-shadow .3s,transform .12s;cursor:default;}
-#copyBtn.ready{background:linear-gradient(135deg,#FDE68A 0%,#EAB308 50%,#D49F0A 100%);color:#0F172A;border-color:transparent;cursor:pointer;
-  box-shadow:0 8px 28px rgba(234,179,8,.42), inset 0 1px 0 rgba(255,255,255,.55);animation:ctaPulse 2.4s ease-in-out infinite;}
-#copyBtn.ready:active{transform:scale(.975);}
-@keyframes ctaPulse{0%,100%{box-shadow:0 8px 28px rgba(234,179,8,.38), inset 0 1px 0 rgba(255,255,255,.55);}50%{box-shadow:0 8px 36px rgba(253,230,138,.64), inset 0 1px 0 rgba(255,255,255,.55);}}
-.cta-sub{display:flex;justify-content:center;gap:8px;margin-top:8px;}
-.chip-btn{font:inherit;font-size:11.5px;font-weight:700;color:#CBD5E1;background:rgba(248,250,252,.06);border:1px solid rgba(248,250,252,.14);border-radius:999px;padding:6px 13px;cursor:pointer;transition:background .2s,color .2s,transform .1s;}
-.chip-btn:active{transform:scale(.95);background:rgba(234,179,8,.16);color:var(--gold-l);}
-
-/* ── SHEET ── */
-.scrim{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center;background:rgba(4,8,20,.74);
-  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;visibility:hidden;transition:opacity .25s ease,visibility .25s;}
-.scrim.show{opacity:1;visibility:visible;}
-.sheet{width:100%;max-width:440px;max-height:92dvh;overflow-y:auto;background:linear-gradient(180deg,#1b294c 0%,#101a33 100%);
-  border:1px solid rgba(234,179,8,.55);border-bottom:none;border-radius:24px 24px 0 0;padding:9px 18px calc(11px + env(safe-area-inset-bottom));
-  box-shadow:0 -12px 44px rgba(0,0,0,.62), inset 0 1px 0 rgba(253,230,138,.3);transform:translateY(26px);transition:transform .32s cubic-bezier(.2,.8,.25,1);}
-.scrim.show .sheet{transform:none;}
-.sheet-handle{width:40px;height:4px;border-radius:999px;background:rgba(248,250,252,.28);margin:0 auto 7px;}
-.sheet h2{font-size:17px;margin:0 0 2px;color:var(--gold-l);text-align:center;letter-spacing:-.2px;}
-.sheet-sub{font-size:11.5px;color:#CBD5E1;text-align:center;margin:0 0 6px;line-height:1.5;word-break:keep-all;}
-.sheet-sub b{color:var(--gold-l);}
-.sheet-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 6px;}
-.sc-card{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;}
-.sc-pos{font-size:10px;font-weight:700;color:#94A3B8;letter-spacing:.6px;}
-.sc-art{position:relative;display:block;width:100%;max-width:78px;aspect-ratio:340/583;border-radius:8px;overflow:hidden;border:1px solid rgba(234,179,8,.62);box-shadow:0 5px 14px rgba(0,0,0,.5);background:#0b1327;}
-.sc-art img{width:100%;height:100%;object-fit:cover;display:block;}
-.sc-art.rev img{transform:rotate(180deg);}
-.sc-no{position:absolute;top:4px;left:4px;z-index:2;font-size:10px;font-weight:900;line-height:1.1;color:#0F172A;background:linear-gradient(135deg,#FDE68A,#EAB308);
-  border:1px solid rgba(255,248,225,.9);border-radius:999px;padding:2px 5px;box-shadow:0 2px 6px rgba(0,0,0,.5);font-variant-numeric:tabular-nums;white-space:nowrap;}
-#sheetText{width:100%;border-radius:12px;border:1px solid rgba(234,179,8,.4);background:rgba(10,17,36,.9);color:var(--cream);font:inherit;font-size:12px;line-height:1.46;padding:8px 10px;resize:none;display:block;outline:none;-webkit-user-select:text;user-select:text;overflow:hidden;}
-#sheetText:focus{border-color:var(--gold-l);box-shadow:0 0 0 3px rgba(234,179,8,.2);}
-.acct-btn{display:flex;align-items:center;gap:9px;width:100%;margin-top:6px;padding:7px 9px;border-radius:13px;border:1px solid rgba(234,179,8,.4);
-  background:linear-gradient(135deg,rgba(234,179,8,.12),rgba(234,179,8,.05));color:inherit;font:inherit;text-align:left;cursor:pointer;
-  transition:background .2s,border-color .2s,transform .1s;}
-.acct-btn:active{transform:scale(.985);background:rgba(234,179,8,.2);border-color:rgba(253,230,138,.7);}
-.acct-ico{flex:none;width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;
-  background:rgba(234,179,8,.18);border:1px solid rgba(253,230,138,.45);}
-.acct-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;}
-.acct-label{font-size:10px;font-weight:700;color:var(--gold-l);letter-spacing:.2px;}
-.acct-num{font-size:12px;font-weight:800;color:var(--cream);letter-spacing:-.2px;line-height:1.3;font-variant-numeric:tabular-nums;word-break:keep-all;}
-.acct-copy{flex:none;font-size:10.5px;font-weight:800;color:#0F172A;white-space:nowrap;border-radius:999px;padding:5px 9px;
-  background:linear-gradient(135deg,#FDE68A,#EAB308);box-shadow:0 2px 8px rgba(234,179,8,.3);}
-.btn-gold{display:block;width:100%;text-align:center;text-decoration:none;margin-top:6px;border-radius:14px;padding:12px 12px;font-size:14.5px;font-weight:800;color:#0F172A;letter-spacing:-.2px;
-  background:linear-gradient(135deg,#FDE68A,#EAB308 55%,#D49F0A);box-shadow:0 6px 22px rgba(234,179,8,.38), inset 0 1px 0 rgba(255,255,255,.55);}
-.btn-gold:active{transform:scale(.98);}
-.btn-num{display:block;width:100%;margin-top:6px;border-radius:14px;padding:13px 10px;font:inherit;font-size:14.5px;font-weight:800;letter-spacing:-.2px;line-height:1.25;color:var(--gold-l);
-  background:linear-gradient(135deg,rgba(234,179,8,.22),rgba(234,179,8,.08));border:1.5px solid var(--gold);cursor:pointer;
-  box-shadow:0 4px 16px rgba(234,179,8,.22), inset 0 1px 0 rgba(253,230,138,.25);transition:background .2s,border-color .2s,transform .1s;}
-.btn-num:active{transform:scale(.985);background:rgba(234,179,8,.3);border-color:var(--gold-l);}
-.btn-num.copied{background:linear-gradient(135deg,#FDE68A,#EAB308);color:#0F172A;border-color:transparent;box-shadow:0 4px 20px rgba(253,230,138,.55);}
-.btn-ghost{display:block;width:100%;margin-top:5px;border-radius:14px;padding:10px;font:inherit;font-size:13px;font-weight:700;color:#CBD5E1;background:transparent;border:1px solid rgba(248,250,252,.18);cursor:pointer;}
-.btn-ghost:active{background:rgba(248,250,252,.06);}
-.dm-note{font-size:10.5px;color:#CBD5E1;text-align:center;margin:6px 0 0;line-height:1.45;word-break:keep-all;letter-spacing:-.1px;}
-.dm-note b{color:var(--gold-l);font-weight:800;}
-.pay-note{font-size:11px;font-weight:600;color:var(--cream);text-align:center;margin:6px 0 0;padding:6px 10px;border-radius:11px;border:1px solid rgba(234,179,8,.5);
-  background:linear-gradient(135deg,rgba(234,179,8,.18),rgba(234,179,8,.07));line-height:1.45;word-break:keep-all;letter-spacing:-.1px;}
-.pay-note b{color:var(--gold-l);font-weight:800;}
-.sheet-foot{font-size:10.5px;color:#7C8AA5;text-align:center;margin:6px 0 0;line-height:1.5;}
-.sheet-foot b{color:var(--gold-l);}
-
-.toast{position:fixed;left:50%;bottom:calc(126px + env(safe-area-inset-bottom));transform:translate(-50%,10px);z-index:120;
-  width:max-content;max-width:calc(100vw - 28px);background:rgba(253,230,138,.97);color:#0F172A;font-size:12.5px;font-weight:800;padding:9px 16px;border-radius:20px;
-  line-height:1.45;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;}
-.toast.show{opacity:1;transform:translate(-50%,0);}
-.scrim.show ~ .toast{bottom:auto;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-10px);}
-.scrim.show ~ .toast.show{transform:translate(-50%,0);}
-
-@media (prefers-reduced-motion: reduce){
-  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important;}
-}
-</style>
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
@@ -269,27 +28,6 @@ body::before{
       <circle cx="36.5" cy="50" r="1" fill="currentColor"/>
       <circle cx="15.5" cy="12.5" r="1" fill="currentColor"/>
     </symbol>
-    <symbol id="ico-major" viewBox="0 0 24 24">
-      <path d="M12 2 C12.7 8.3 15.7 11.3 22 12 C15.7 12.7 12.7 15.7 12 22 C11.3 15.7 8.3 12.7 2 12 C8.3 11.3 11.3 8.3 12 2 Z" fill="currentColor"/>
-    </symbol>
-    <symbol id="ico-wands" viewBox="0 0 24 24">
-      <path d="M4 20 L15.5 8.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-      <path d="M18 2.5 L19.2 5.3 L22 6.5 L19.2 7.7 L18 10.5 L16.8 7.7 L14 6.5 L16.8 5.3 Z" fill="currentColor"/>
-      <path d="M7.5 12.5 l3.5 -3.5 M11 21 l2 -2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
-    </symbol>
-    <symbol id="ico-cups" viewBox="0 0 24 24">
-      <path d="M6 3.5 H18 V8.5 A6 6 0 0 1 6 8.5 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-      <path d="M12 14.5 V19 M8 20.5 H16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-      <path d="M9.2 7.2 C9.6 9.3 10.6 10.4 12 10.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".65"/>
-    </symbol>
-    <symbol id="ico-swords" viewBox="0 0 24 24">
-      <path d="M12 2 L15 6 V14 H9 V6 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-      <path d="M5.5 15 H18.5 M12 15 V20.5 M10 20.5 H14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-    </symbol>
-    <symbol id="ico-pentacles" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
-      <path d="M12 5.6 L13.85 10.5 L19.1 10.7 L14.95 13.95 L16.4 19 L12 16.05 L7.6 19 L9.05 13.95 L4.9 10.7 L10.15 10.5 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
-    </symbol>
     <symbol id="ico-spark" viewBox="0 0 24 24">
       <path d="M12 3 C12.6 8.5 15.5 11.4 21 12 C15.5 12.6 12.6 15.5 12 21 C11.4 15.5 8.5 12.6 3 12 C8.5 11.4 11.4 8.5 12 3 Z" fill="currentColor"/>
     </symbol>
@@ -298,660 +36,422 @@ body::before{
 
 <div id="stars" aria-hidden="true"></div>
 
-<header class="hero">
-  <div class="moon-wrap">
-    <svg class="moon-svg" viewBox="0 0 60 60" aria-hidden="true"><use href="#moonMark"/></svg>
-  </div>
-  <h1>달빛사주방</h1>
-  <div class="sub-logo">타로 3카드 뽑기</div>
-  <div class="badges">
-    <span class="badge">💸 1회 1,500원</span>
-    <span class="badge free">🎁 3회권 3,000원 (+1회 무료 = 총 4회)</span>
-  </div>
-  <p class="lead">손끝이 끌리는 카드 3장을 골라주세요.<br>뽑은 번호를 인스타 DM으로 보내면 사주·타로 리포트를 보내드려요.</p>
-  <div class="steps" aria-hidden="true">
-    <span><b>①</b> 부채 펼친 카드 3장 터치</span><span class="arr">›</span>
-    <span><b>②</b> 결과 복사</span><span class="arr">›</span>
-    <span><b>③</b> DM에 붙여넣기</span>
-  </div>
-</header>
+<!-- ═══════════════════ 1단계 · 타로 3장 뽑기 ═══════════════════ -->
+<section class="page active" id="page1" data-step="1">
+  <header class="hero">
+    <div class="moon-wrap">
+      <svg class="moon-svg" viewBox="0 0 60 60" aria-hidden="true"><use href="#moonMark"/></svg>
+    </div>
+    <h1>달빛사주방</h1>
+    <div class="sub-logo">타로 3카드 × 사주 풀이</div>
+    <div class="badges">
+      <span class="badge">💸 1회 1,500원</span>
+      <span class="badge free">🎁 3회권 3,000원 (+1회 무료 = 총 4회)</span>
+    </div>
+    <p class="lead">손끝이 끌리는 카드 3장을 고른 뒤 정보와 입금 캡처를 올려주세요.<br>그 자리에서 <b>사주 요약표 카드 + 초정밀 풀이</b>가 바로 열려요.</p>
+    <div class="steps" aria-hidden="true">
+      <span><b>①</b> 카드 3장</span><span class="arr">›</span>
+      <span><b>②</b> 정보 입력</span><span class="arr">›</span>
+      <span><b>③</b> 입금·캡처</span><span class="arr">›</span>
+      <span><b>④</b> 실시간 풀이</span>
+    </div>
+    <div class="lookup-entry"><button type="button" class="chip-btn" id="openLookupFromStep1">🔎 주문번호로 다시 보기</button></div>
+  </header>
 
-<section class="stage" id="stage" aria-label="뽑은 카드 3장">
-  <div class="stage-inner">
-    <div class="slots">
-      <div class="slot" data-i="0">
-        <div class="slot-h"><span class="slot-badge">1</span><span>과거</span></div>
-        <div class="slot-card">
-          <div class="slot-inner">
-            <div class="slot-face slot-back">
-              <span class="empty-q">?</span>
-              <span class="empty-t">터치</span>
-              <svg class="slot-moon" viewBox="0 0 60 60" aria-hidden="true"><use href="#moonMark"/></svg>
+  <section class="stage" id="stage" aria-label="뽑은 카드 3장">
+    <div class="stage-inner">
+      <div class="slots">
+        <div class="slot" data-i="0">
+          <div class="slot-h"><span class="slot-badge">1</span><span>과거</span></div>
+          <div class="slot-card">
+            <div class="slot-inner">
+              <div class="slot-face slot-back">
+                <span class="empty-q">?</span>
+                <span class="empty-t">터치</span>
+                <svg class="slot-moon" viewBox="0 0 60 60" aria-hidden="true"><use href="#moonMark"/></svg>
+              </div>
+              <div class="slot-face slot-front"></div>
             </div>
-            <div class="slot-face slot-front"></div>
+          </div>
+        </div>
+        <div class="slot" data-i="1">
+          <div class="slot-h"><span class="slot-badge">2</span><span>현재</span></div>
+          <div class="slot-card">
+            <div class="slot-inner">
+              <div class="slot-face slot-back">
+                <span class="empty-q">?</span>
+                <span class="empty-t">터치</span>
+                <svg class="slot-moon" viewBox="0 0 60 60" aria-hidden="true"><use href="#moonMark"/></svg>
+              </div>
+              <div class="slot-face slot-front"></div>
+            </div>
+          </div>
+        </div>
+        <div class="slot" data-i="2">
+          <div class="slot-h"><span class="slot-badge">3</span><span>앞으로</span></div>
+          <div class="slot-card">
+            <div class="slot-inner">
+              <div class="slot-face slot-back">
+                <span class="empty-q">?</span>
+                <span class="empty-t">터치</span>
+                <svg class="slot-moon" viewBox="0 0 60 60" aria-hidden="true"><use href="#moonMark"/></svg>
+              </div>
+              <div class="slot-face slot-front"></div>
+            </div>
           </div>
         </div>
       </div>
-      <div class="slot" data-i="1">
-        <div class="slot-h"><span class="slot-badge">2</span><span>현재</span></div>
-        <div class="slot-card">
-          <div class="slot-inner">
-            <div class="slot-face slot-back">
-              <span class="empty-q">?</span>
-              <span class="empty-t">터치</span>
-              <svg class="slot-moon" viewBox="0 0 60 60" aria-hidden="true"><use href="#moonMark"/></svg>
-            </div>
-            <div class="slot-face slot-front"></div>
-          </div>
-        </div>
-      </div>
-      <div class="slot" data-i="2">
-        <div class="slot-h"><span class="slot-badge">3</span><span>앞으로</span></div>
-        <div class="slot-card">
-          <div class="slot-inner">
-            <div class="slot-face slot-back">
-              <span class="empty-q">?</span>
-              <span class="empty-t">터치</span>
-              <svg class="slot-moon" viewBox="0 0 60 60" aria-hidden="true"><use href="#moonMark"/></svg>
-            </div>
-            <div class="slot-face slot-front"></div>
-          </div>
-        </div>
+      <div class="status" id="statusText" aria-live="polite">끌리는 카드를 <b>3장</b> 터치해 주세요 <span class="cnt">0 / 3</span></div>
+      <div class="picked-nums" id="pickedNums" aria-label="선택한 번호"></div>
+    </div>
+  </section>
+
+  <main class="deck-wrap">
+    <div class="deck-head">
+      <div class="deck-title"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-spark"/></svg>78장의 카드</div>
+      <div class="deck-sub">촤르르 펼쳐진 부채에서 3장</div>
+    </div>
+    <div class="fan-scroller" id="fanScroller" aria-label="타로 카드 78장 부채">
+      <div class="fan-track" id="fanTrack" role="group" aria-label="타로 카드 78장 뒷면"></div>
+    </div>
+    <div class="fan-hint" aria-hidden="true"><span class="arr">◀</span><span>좌우로 밀며 끌리는 카드를 골라보세요</span><span class="arr r">▶</span></div>
+    <p class="note">카드는 <b>1번 ~ 78번</b> · 메이저 22장 + 완드·컵·소드·펜타클 각 14장<br>뽑은 번호 3개가 그대로 타로 결과가 돼요.</p>
+  </main>
+
+  <footer class="site-foot">
+    <b>@dalbit1900</b> · 🌙 달빛사주방<br>
+    <span class="disc">이 페이지는 재미·참고용 운세 콘텐츠이며, 의료·법률·투자 결정의 근거가 되지 않습니다.</span>
+  </footer>
+
+  <div class="cta-bar">
+    <div class="cta-inner">
+      <button type="button" id="toInfoBtn" disabled>카드를 3장 뽑아주세요 (0 / 3)</button>
+      <div class="cta-sub">
+        <button type="button" class="chip-btn" id="shuffleBtn">🔀 셔플하기</button>
+        <button type="button" class="chip-btn" id="resetBtn">↺ 다시 뽑기</button>
       </div>
     </div>
-    <div class="status" id="statusText" aria-live="polite">끌리는 카드를 <b>3장</b> 터치해 주세요 <span class="cnt">0 / 3</span></div>
-    <div class="picked-nums" id="pickedNums" aria-label="선택한 번호"></div>
   </div>
 </section>
 
-<main class="deck-wrap">
-  <div class="deck-head">
-    <div class="deck-title"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#ico-spark"/></svg>78장의 카드</div>
-    <div class="deck-sub">촤르르 펼쳐진 부채에서 3장</div>
+<!-- ═══════════════════ 2단계 · 정보 입력 ═══════════════════ -->
+<section class="page" id="page2" data-step="2" aria-label="사주 정보 입력">
+  <div class="topbar">
+    <button type="button" class="topbar-back" id="backToStep1">← 카드</button>
+    <div class="step-dots" aria-hidden="true">
+      <span class="sd done"><i>✓</i>타로</span><span class="sep">›</span>
+      <span class="sd on"><i>2</i>정보</span><span class="sep">›</span>
+      <span class="sd"><i>3</i>입금</span><span class="sep">›</span>
+      <span class="sd"><i>4</i>풀이</span>
+    </div>
+    <span class="topbar-title">2 / 4</span>
   </div>
-  <div class="fan-scroller" id="fanScroller" aria-label="타로 카드 78장 부채">
-    <div class="fan-track" id="fanTrack" role="group" aria-label="타로 카드 78장 뒷면"></div>
-  </div>
-  <div class="fan-hint" aria-hidden="true"><span class="arr">◀</span><span>좌우로 밀며 끌리는 카드를 골라보세요</span><span class="arr r">▶</span></div>
-  <p class="note">카드는 <b>1번 ~ 78번</b> · 메이저 22장 + 완드·컵·소드·펜타클 각 14장<br>뽑은 번호 3개가 그대로 타로 결과가 돼요.</p>
-</main>
 
-<footer class="site-foot">
-  <b>@dalbit1900</b> · 🌙 달빛사주방<br>
-  <span class="disc">이 페이지는 재미·참고용 운세 콘텐츠이며, 의료·법률·투자 결정의 근거가 되지 않습니다.</span>
-</footer>
+  <div class="wrap">
+    <h2 class="page-h">사주 정보 입력</h2>
+    <p class="page-sub">정확한 풀이를 위해 <b>생년월일·시간·성별</b>을 알려주세요.<br>입력 즉시 사주 원국을 계산해 미리 보여드려요.</p>
 
-<div class="cta-bar">
-  <div class="cta-inner">
-    <button type="button" id="copyBtn" disabled>카드를 3장 뽑아주세요 (0 / 3)</button>
-    <div class="cta-sub">
-      <button type="button" class="chip-btn" id="shuffleBtn">🔀 셔플하기</button>
-      <button type="button" class="chip-btn" id="resetBtn">↺ 다시 뽑기</button>
+    <div class="picked-strip" id="pickedStrip2" aria-label="뽑은 카드 3장"></div>
+
+    <form id="infoForm" novalidate autocomplete="off">
+      <div class="form-card">
+        <div class="fc-title"><span class="ico">🏷️</span>호칭 <span class="opt">선택</span></div>
+        <input class="field" id="nickname" type="text" maxlength="12" placeholder="결과지에서 불러드릴 닉네임 (예: 도토리)" aria-label="닉네임">
+        <p class="fc-hint">비워두면 <b>@신청자님</b>으로 호명해 드려요.</p>
+      </div>
+
+      <div class="form-card">
+        <div class="fc-title"><span class="ico">🎂</span>생년월일 · 태어난 시간 <span class="req">필수</span></div>
+        <div class="row2">
+          <input class="field" id="birth" type="date" min="1900-01-01" max="2030-12-31" aria-label="생년월일">
+          <div class="time-row">
+            <input class="field" id="birthTime" type="time" aria-label="태어난 시간">
+          </div>
+        </div>
+        <div style="margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <label class="chk" id="timeUnknownLbl"><input type="checkbox" id="timeUnknown"> 태어난 시간 모름</label>
+        </div>
+        <p class="fc-hint">시간을 모르면 <b>시간 모름</b>을 체크해 주세요. (시주 없이 3주로 풀이)</p>
+      </div>
+
+      <div class="form-card">
+        <div class="fc-title"><span class="ico">🗓️</span>양력 / 음력 <span class="req">필수</span></div>
+        <div class="seg" role="group" aria-label="양력 음력 선택">
+          <button type="button" class="on" id="calSolar" data-cal="solar" aria-pressed="true">☀️ 양력<small>기본</small></button>
+          <button type="button" id="calLunar" data-cal="lunar" aria-pressed="false">🌙 음력<small>음력 생일</small></button>
+        </div>
+        <div class="leap-row" id="leapRow">
+          <label class="chk" id="leapLbl"><input type="checkbox" id="leap"> 음력 윤달이에요</label>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="fc-title"><span class="ico">🧑</span>성별 <span class="req">필수</span></div>
+        <div class="seg" role="group" aria-label="성별 선택" id="genderSeg">
+          <button type="button" data-gender="남" aria-pressed="false">남성</button>
+          <button type="button" data-gender="여" aria-pressed="false">여성</button>
+          <button type="button" data-gender="기타" aria-pressed="false">기타</button>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="fc-title"><span class="ico">💭</span>고민 주제 <span class="req">필수</span></div>
+        <div class="topic-grid" id="topicGrid" role="group" aria-label="고민 주제 선택">
+          <button type="button" class="topic-chip" data-topic="연애운">연애운</button>
+          <button type="button" class="topic-chip" data-topic="재물운">재물운</button>
+          <button type="button" class="topic-chip" data-topic="진로운">진로운</button>
+          <button type="button" class="topic-chip" data-topic="종합운">종합운</button>
+          <button type="button" class="topic-chip" data-topic="궁합">궁합</button>
+          <button type="button" class="topic-chip" data-topic="신년운세">신년운세</button>
+          <button type="button" class="topic-chip" data-topic="재회운">재회운</button>
+          <button type="button" class="topic-chip" data-topic="합격·직장운">합격·직장운</button>
+          <button type="button" class="topic-chip" data-topic="오늘의 운세">오늘의 운세</button>
+        </div>
+        <div style="margin-top:10px;">
+          <textarea class="field" id="question" maxlength="200" placeholder="더 궁금한 점이 있으면 적어주세요 (선택, 예: 이번 달에 새 일을 시작해도 될까요?)" aria-label="상세 질문"></textarea>
+        </div>
+      </div>
+
+      <div class="form-card">
+        <div class="fc-title"><span class="ico">💳</span>이용 상품 <span class="req">필수</span></div>
+        <div class="prod-grid" role="radiogroup" aria-label="상품 선택">
+          <label class="prod-card on" id="prod1500">
+            <input type="radio" name="product" value="1500" checked>
+            <span class="pc-check">✓</span>
+            <span class="pc-name">1회 풀이</span>
+            <span class="pc-price">1,500원</span>
+            <span class="pc-sub">이번 고민 1건 · 초정밀 풀이</span>
+          </label>
+          <label class="prod-card" id="prod3000">
+            <input type="radio" name="product" value="3000">
+            <span class="pc-check">✓</span>
+            <span class="pc-name">3회권</span>
+            <span class="pc-price">3,000원</span>
+            <span class="pc-sub">3회 + 1회 무료</span>
+            <span class="pc-gift">🎁 총 4회 · 1회당 750원</span>
+          </label>
+        </div>
+      </div>
+    </form>
+
+    <div class="preview" id="sajuPreview" aria-live="polite">
+      <div class="pv-head">
+        <span class="pv-title">🔮 실시간 사주 원국 미리보기</span>
+        <span class="pv-day" id="pvDay"></span>
+      </div>
+      <div class="pv-grid" id="pvGrid"></div>
+      <div class="pv-foot" id="pvFoot"></div>
+    </div>
+
+    <div style="margin-top:14px;">
+      <button type="button" class="btn-gold" id="toStep3">다음 · 입금 안내 보기 →</button>
     </div>
   </div>
-</div>
+</section>
 
-<div class="scrim" id="scrim" aria-hidden="true">
-  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
-    <div class="sheet-handle" aria-hidden="true"></div>
-    <div class="sheet-cards" id="sheetCards" aria-label="뽑은 카드 3장"></div>
-    <h2 id="sheetTitle">📋 신청 양식이 복사됐어요!</h2>
-    <p class="sheet-sub" id="sheetSub">인스타 DM에 붙여넣고 <b>①~④</b>만 채워서 보내주세요.</p>
-    <textarea id="sheetText" rows="8" readonly spellcheck="false" aria-label="복사된 신청 양식"></textarea>
-    <button class="acct-btn" type="button" id="acctCopy" aria-label="토스뱅크 1001-9152-6392 (예금주 김*혁) 계좌번호 복사">
-      <span class="acct-ico" aria-hidden="true">🏦</span>
-      <span class="acct-txt">
-        <span class="acct-label">입금 계좌 · 탭해서 복사</span>
-        <span class="acct-num">토스뱅크 1001-9152-6392 (예금주 김*혁)</span>
-      </span>
-      <span class="acct-copy" aria-hidden="true">복사</span>
-    </button>
-    <a class="btn-gold" id="igLink" href="https://www.instagram.com/dalbit1900/">📩 인스타 앱에서 @dalbit1900 열기</a>
-    <button class="btn-num" type="button" id="numCopy">🔢 숫자카드번호 복사하기 (예: 66, 55, 64)</button>
-    <p class="pay-note" id="payNote">📌 카드 번호와 함께 <b>입금 완료 사진</b>을 DM으로 보내주시면, <b>확인 즉시 정밀 풀이</b>가 진행됩니다.</p>
-    <p class="dm-note" id="dmNote">이미 인스타 DM에서 오셨다면, <b>창을 닫고 DM에 바로 붙여넣기</b> 하세요!</p>
-    <button class="btn-ghost" type="button" id="sheetClose">닫기</button>
-    <p class="sheet-foot">DM이 안 열리면 인스타에서 <b>@dalbit1900</b> 을 검색해 주세요.<br>1회 1,500원 / 3회권 3,000원 (+1회 무료 = 총 4회) 🎁</p>
+<!-- ═══════════════════ 3단계 · 입금 & 캡처 업로드 ═══════════════════ -->
+<section class="page" id="page3" data-step="3" aria-label="입금 및 입금 캡처 업로드">
+  <div class="topbar">
+    <button type="button" class="topbar-back" id="backToStep2">← 정보</button>
+    <div class="step-dots" aria-hidden="true">
+      <span class="sd done"><i>✓</i>타로</span><span class="sep">›</span>
+      <span class="sd done"><i>✓</i>정보</span><span class="sep">›</span>
+      <span class="sd on"><i>3</i>입금</span><span class="sep">›</span>
+      <span class="sd"><i>4</i>풀이</span>
+    </div>
+    <span class="topbar-title">3 / 4</span>
+  </div>
+
+  <div class="wrap">
+    <h2 class="page-h">입금 &amp; 캡처 업로드</h2>
+    <p class="page-sub">아래 계좌로 <b>금액을 입금</b>하고, 송금 완료 <b>캡처 사진</b>을 올려주세요.<br>AI가 입금 내역을 확인하고 바로 풀이를 시작해요.</p>
+
+    <div class="demo-notice" id="demoNotice">🧪 <b>데모 모드</b> — 지금은 실시간 풀이 서버(API_ENDPOINT)가 아직 연결되지 않아 실제 결제 없이 화면을 미리 볼 수 있어요. 연결 후에는 실제 입금 확인이 자동 진행돼요.</div>
+
+    <div class="summary-card">
+      <div class="fc-title" style="margin-bottom:6px;"><span class="ico">🎴</span>뽑은 카드 3장</div>
+      <div class="picked-strip" id="pickedStrip3" style="margin:2px 0 4px;"></div>
+      <div class="sum-info" id="sumInfo"></div>
+    </div>
+
+    <div class="amount-box">
+      <div class="ab-l">입금하실 금액<b id="amountLabel">1회 풀이 · 1,500원</b></div>
+      <div class="ab-v" id="amountValue">1,500원</div>
+    </div>
+
+    <div class="summary-card">
+      <div class="fc-title" style="margin-bottom:8px;"><span class="ico">🏦</span>입금 계좌 <span class="opt">탭하면 복사</span></div>
+      <button type="button" class="acct-btn" id="acctCopy" aria-label="토스뱅크 1001-9152-6392 (예금주 김*혁) 계좌번호 복사">
+        <span class="acct-ico" aria-hidden="true">🏦</span>
+        <span class="acct-txt">
+          <span class="acct-label">토스뱅크 · 계좌번호</span>
+          <span class="acct-num">1001-9152-6392 (예금주 김*혁)</span>
+        </span>
+        <span class="acct-copy" id="acctCopyLabel" aria-hidden="true">복사</span>
+      </button>
+      <p class="fc-hint">위 상품 금액과 <b>똑같이</b> 입금해 주세요. 금액이 다르면 자동 확인이 보류돼요.</p>
+    </div>
+
+    <div class="summary-card">
+      <div class="fc-title" style="margin-bottom:8px;"><span class="ico">📸</span>입금 캡처 사진 <span class="req">필수</span></div>
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="captureInput" accept="image/*" aria-label="입금 캡처 사진 선택">
+        <div class="upload-idle">
+          <button type="button" class="upload-btn" id="uploadChoose">📸 입금 캡처 사진 선택 / 촬영</button>
+          <p class="upload-note">송금 완료 화면의 <b>받는 분·계좌·금액</b>이 모두 보이게 캡처해 주세요.<br>사진은 자동으로 900px 이하 JPEG로 압축돼요.</p>
+        </div>
+        <div class="cap-preview" id="capPreview">
+          <div class="cap-img-wrap"><img id="capImg" alt="입금 캡처 미리보기"></div>
+          <div class="cap-meta">
+            <span id="capMeta"></span>
+            <button type="button" class="cap-change" id="capChange">다른 사진으로 바꾸기</button>
+          </div>
+        </div>
+      </div>
+      <p class="fc-hint">같은 캡처 사진은 <b>재사용 방지</b>를 위해 한 번만 인정돼요.</p>
+    </div>
+
+    <div style="margin-top:14px;">
+      <button type="button" class="btn-gold" id="submitBtn" disabled>입금 확인 및 실시간 풀이 시작 ✨</button>
+    </div>
+    <p class="fc-hint" style="text-align:center;margin-top:9px;">보통 <b>10~40초</b> 안에 입금 확인과 풀이가 끝나요.<br>입금 확인이 어려우면 담당자가 확인 후 순서대로 처리해 드려요.</p>
+  </div>
+</section>
+
+<!-- ═══════════════════ 4단계 · 실시간 검증 & 결과 ═══════════════════ -->
+<section class="page" id="page4" data-step="4" aria-label="실시간 입금 확인 및 풀이 결과">
+  <div class="topbar">
+    <button type="button" class="topbar-back" id="backToStep3from4">← 입금</button>
+    <div class="step-dots" aria-hidden="true">
+      <span class="sd done"><i>✓</i>타로</span><span class="sep">›</span>
+      <span class="sd done"><i>✓</i>정보</span><span class="sep">›</span>
+      <span class="sd done"><i>✓</i>입금</span><span class="sep">›</span>
+      <span class="sd on"><i>4</i>풀이</span>
+    </div>
+    <span class="topbar-title">4 / 4</span>
+  </div>
+
+  <div class="wrap">
+    <!-- 로딩 -->
+    <div id="stateLoading">
+      <div class="loading-wrap">
+        <svg class="loading-moon" viewBox="0 0 60 60" aria-hidden="true"><use href="#moonMark"/></svg>
+        <h2 class="loading-title">🌙 달빛이 풀이를 준비하고 있어요</h2>
+        <p class="loading-sub">이 화면을 닫지 말고 잠시만 기다려 주세요…</p>
+        <div class="load-steps">
+          <div class="load-step active" data-load="1">
+            <span class="ls-ico">1</span>
+            <span>입금 내역 확인 중<span class="ls-sub">받는 분 · 계좌 · 금액 · 조작 여부 AI 검증</span></span>
+          </div>
+          <div class="load-step" data-load="2">
+            <span class="ls-ico">2</span>
+            <span>사주 원국 계산 중<span class="ls-sub">년·월·일·시주 · 십성 · 오행 분포</span></span>
+          </div>
+          <div class="load-step" data-load="3">
+            <span class="ls-ico">3</span>
+            <span>타로 3장 해석 중<span class="ls-sub">사주 × 타로 초정밀 리포트 집필</span></span>
+          </div>
+        </div>
+        <p class="loading-note">보통 10~40초 걸려요. 통신 상태에 따라 조금 더 걸릴 수 있어요.</p>
+      </div>
+    </div>
+
+    <!-- 보류 -->
+    <div id="statePending" style="display:none;">
+      <div class="state-box">
+        <div class="sb-ico">⏳</div>
+        <h2>입금 확인 보류 중</h2>
+        <div class="sb-order">주문번호 · <span id="pendOrder">DB-0000</span></div>
+        <p id="pendReason">자동 확인이 어려워 담당자가 직접 확인하고 있어요.</p>
+        <div class="reason-box" id="pendReasonBox"></div>
+        <div class="sb-actions">
+          <button type="button" class="btn-gold" id="pendLookup">🔄 이 주문번호로 결과 다시 확인</button>
+          <button type="button" class="btn-ghost" id="pendRestart">처음부터 다시 신청하기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 오류 -->
+    <div id="stateError" style="display:none;">
+      <div class="state-box">
+        <div class="sb-ico">📡</div>
+        <h2>연결에 문제가 생겼어요</h2>
+        <p id="errText">서버와 통신하지 못했어요. 잠시 후 다시 시도해 주세요.</p>
+        <div class="sb-actions">
+          <button type="button" class="btn-gold" id="errRetry">↻ 다시 시도하기</button>
+          <button type="button" class="btn-ghost" id="errRestart">처음으로 돌아가기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 결과 -->
+    <div id="stateResult" style="display:none;">
+      <div class="demo-banner" id="demoBanner"></div>
+
+      <div class="order-bar">
+        <span class="order-badge" id="orderBadge">주문번호 <b id="orderIdText">DB-0000</b></span>
+        <button type="button" class="chip-btn" id="orderCopy">📋 주문번호 복사</button>
+        <button type="button" class="chip-btn" id="openLookupFromResult">🔎 다시 보기</button>
+      </div>
+
+      <div class="result-hero">
+        <p class="rh-greet" id="resGreet"></p>
+        <h2 class="rh-headline" id="resHeadline"></h2>
+        <div class="rh-one" id="resOne"></div>
+      </div>
+
+      <div class="res-cards" id="resCards" aria-label="공개된 타로 카드 3장"></div>
+
+      <div class="sajucard-block" id="sajuCardBlock">
+        <div class="scb-head">
+          <span class="scb-title">🖼 초정밀 사주 요약표</span>
+          <span class="scb-sub" id="scbSub">1080 × 1920 · 저장용</span>
+        </div>
+        <div class="canvas-frame">
+          <canvas id="sajuCanvas" width="1080" height="1920" aria-label="사주 요약표 이미지"></canvas>
+        </div>
+        <div class="scb-actions">
+          <button type="button" class="btn-gold" id="saveCardBtn">💾 이미지 저장</button>
+          <button type="button" class="btn-ghost" id="shareCardBtn">🔗 공유 / 길게 눌러 저장</button>
+        </div>
+        <p class="scb-note" id="scbNote">이미지가 안 저장되면 버튼을 길게 누르거나 새 창에서 길게 눌러 저장해 주세요.</p>
+      </div>
+
+      <div id="reportRoot"></div>
+
+      <div class="result-foot">
+        <div class="rf-btns">
+          <button type="button" class="btn-outline" id="resultLookup">🔎 주문번호로 다시 보기</button>
+          <button type="button" class="btn-ghost" id="resultAgain">↺ 새 풀이 뽑기</button>
+        </div>
+        <p class="disclaimer">이 풀이는 재미·참고용 운세 콘텐츠이며, 의료·법률·투자 결정의 근거가 되지 않습니다.<br>🌙 달빛사주방 · @dalbit1900</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 주문번호 조회 모달 ═══════════════════ -->
+<div class="scrim" id="lookupScrim" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="lookupTitle">
+    <div class="modal-handle" aria-hidden="true"></div>
+    <h2 id="lookupTitle">🔎 주문번호로 다시 보기</h2>
+    <p class="modal-sub">결제 완료 때 받은 주문번호(<b>DB-XXXX</b>)를 입력하면<br>사주 요약표와 풀이 리포트를 다시 열어드려요.</p>
+    <div class="lookup-row">
+      <input class="field" id="lookupInput" type="text" maxlength="7" placeholder="DB-XXXX" inputmode="text" autocapitalize="characters" spellcheck="false" aria-label="주문번호">
+      <button type="button" class="btn-gold" id="lookupSubmit">조회</button>
+    </div>
+    <div class="lookup-msg" id="lookupMsg" role="status"></div>
+    <div class="lookup-result" id="lookupResult"></div>
+    <div class="lookup-actions">
+      <button type="button" class="btn-ghost" id="lookupClose">닫기</button>
+    </div>
   </div>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>
-(function(){
-'use strict';
-
-// ── 78장 덱 (downloads/dalbit-saju/타로뽑기.py 와 순서·이름 100% 일치) ──
-const DECK = [{"n":1,"ko":"바보","en":"The Fool","num":"0","suit":"major"},{"n":2,"ko":"마법사","en":"The Magician","num":"I","suit":"major"},{"n":3,"ko":"여교황","en":"The High Priestess","num":"II","suit":"major"},{"n":4,"ko":"여황제","en":"The Empress","num":"III","suit":"major"},{"n":5,"ko":"황제","en":"The Emperor","num":"IV","suit":"major"},{"n":6,"ko":"교황","en":"The Hierophant","num":"V","suit":"major"},{"n":7,"ko":"연인","en":"The Lovers","num":"VI","suit":"major"},{"n":8,"ko":"전차","en":"The Chariot","num":"VII","suit":"major"},{"n":9,"ko":"힘","en":"Strength","num":"VIII","suit":"major"},{"n":10,"ko":"은둔자","en":"The Hermit","num":"IX","suit":"major"},{"n":11,"ko":"운명의 수레바퀴","en":"Wheel of Fortune","num":"X","suit":"major"},{"n":12,"ko":"정의","en":"Justice","num":"XI","suit":"major"},{"n":13,"ko":"매달린 사람","en":"The Hanged Man","num":"XII","suit":"major"},{"n":14,"ko":"죽음","en":"Death","num":"XIII","suit":"major"},{"n":15,"ko":"절제","en":"Temperance","num":"XIV","suit":"major"},{"n":16,"ko":"악마","en":"The Devil","num":"XV","suit":"major"},{"n":17,"ko":"탑","en":"The Tower","num":"XVI","suit":"major"},{"n":18,"ko":"별","en":"The Star","num":"XVII","suit":"major"},{"n":19,"ko":"달","en":"The Moon","num":"XVIII","suit":"major"},{"n":20,"ko":"태양","en":"The Sun","num":"XIX","suit":"major"},{"n":21,"ko":"심판","en":"Judgement","num":"XX","suit":"major"},{"n":22,"ko":"세계","en":"The World","num":"XXI","suit":"major"},{"n":23,"ko":"완드 에이스","en":"Ace of Wands","num":"","suit":"wands"},{"n":24,"ko":"완드 2","en":"2 of Wands","num":"","suit":"wands"},{"n":25,"ko":"완드 3","en":"3 of Wands","num":"","suit":"wands"},{"n":26,"ko":"완드 4","en":"4 of Wands","num":"","suit":"wands"},{"n":27,"ko":"완드 5","en":"5 of Wands","num":"","suit":"wands"},{"n":28,"ko":"완드 6","en":"6 of Wands","num":"","suit":"wands"},{"n":29,"ko":"완드 7","en":"7 of Wands","num":"","suit":"wands"},{"n":30,"ko":"완드 8","en":"8 of Wands","num":"","suit":"wands"},{"n":31,"ko":"완드 9","en":"9 of Wands","num":"","suit":"wands"},{"n":32,"ko":"완드 10","en":"10 of Wands","num":"","suit":"wands"},{"n":33,"ko":"완드 페이지","en":"Page of Wands","num":"","suit":"wands"},{"n":34,"ko":"완드 나이트","en":"Knight of Wands","num":"","suit":"wands"},{"n":35,"ko":"완드 퀸","en":"Queen of Wands","num":"","suit":"wands"},{"n":36,"ko":"완드 킹","en":"King of Wands","num":"","suit":"wands"},{"n":37,"ko":"컵 에이스","en":"Ace of Cups","num":"","suit":"cups"},{"n":38,"ko":"컵 2","en":"2 of Cups","num":"","suit":"cups"},{"n":39,"ko":"컵 3","en":"3 of Cups","num":"","suit":"cups"},{"n":40,"ko":"컵 4","en":"4 of Cups","num":"","suit":"cups"},{"n":41,"ko":"컵 5","en":"5 of Cups","num":"","suit":"cups"},{"n":42,"ko":"컵 6","en":"6 of Cups","num":"","suit":"cups"},{"n":43,"ko":"컵 7","en":"7 of Cups","num":"","suit":"cups"},{"n":44,"ko":"컵 8","en":"8 of Cups","num":"","suit":"cups"},{"n":45,"ko":"컵 9","en":"9 of Cups","num":"","suit":"cups"},{"n":46,"ko":"컵 10","en":"10 of Cups","num":"","suit":"cups"},{"n":47,"ko":"컵 페이지","en":"Page of Cups","num":"","suit":"cups"},{"n":48,"ko":"컵 나이트","en":"Knight of Cups","num":"","suit":"cups"},{"n":49,"ko":"컵 퀸","en":"Queen of Cups","num":"","suit":"cups"},{"n":50,"ko":"컵 킹","en":"King of Cups","num":"","suit":"cups"},{"n":51,"ko":"소드 에이스","en":"Ace of Swords","num":"","suit":"swords"},{"n":52,"ko":"소드 2","en":"2 of Swords","num":"","suit":"swords"},{"n":53,"ko":"소드 3","en":"3 of Swords","num":"","suit":"swords"},{"n":54,"ko":"소드 4","en":"4 of Swords","num":"","suit":"swords"},{"n":55,"ko":"소드 5","en":"5 of Swords","num":"","suit":"swords"},{"n":56,"ko":"소드 6","en":"6 of Swords","num":"","suit":"swords"},{"n":57,"ko":"소드 7","en":"7 of Swords","num":"","suit":"swords"},{"n":58,"ko":"소드 8","en":"8 of Swords","num":"","suit":"swords"},{"n":59,"ko":"소드 9","en":"9 of Swords","num":"","suit":"swords"},{"n":60,"ko":"소드 10","en":"10 of Swords","num":"","suit":"swords"},{"n":61,"ko":"소드 페이지","en":"Page of Swords","num":"","suit":"swords"},{"n":62,"ko":"소드 나이트","en":"Knight of Swords","num":"","suit":"swords"},{"n":63,"ko":"소드 퀸","en":"Queen of Swords","num":"","suit":"swords"},{"n":64,"ko":"소드 킹","en":"King of Swords","num":"","suit":"swords"},{"n":65,"ko":"펜타클 에이스","en":"Ace of Pentacles","num":"","suit":"pentacles"},{"n":66,"ko":"펜타클 2","en":"2 of Pentacles","num":"","suit":"pentacles"},{"n":67,"ko":"펜타클 3","en":"3 of Pentacles","num":"","suit":"pentacles"},{"n":68,"ko":"펜타클 4","en":"4 of Pentacles","num":"","suit":"pentacles"},{"n":69,"ko":"펜타클 5","en":"5 of Pentacles","num":"","suit":"pentacles"},{"n":70,"ko":"펜타클 6","en":"6 of Pentacles","num":"","suit":"pentacles"},{"n":71,"ko":"펜타클 7","en":"7 of Pentacles","num":"","suit":"pentacles"},{"n":72,"ko":"펜타클 8","en":"8 of Pentacles","num":"","suit":"pentacles"},{"n":73,"ko":"펜타클 9","en":"9 of Pentacles","num":"","suit":"pentacles"},{"n":74,"ko":"펜타클 10","en":"10 of Pentacles","num":"","suit":"pentacles"},{"n":75,"ko":"펜타클 페이지","en":"Page of Pentacles","num":"","suit":"pentacles"},{"n":76,"ko":"펜타클 나이트","en":"Knight of Pentacles","num":"","suit":"pentacles"},{"n":77,"ko":"펜타클 퀸","en":"Queen of Pentacles","num":"","suit":"pentacles"},{"n":78,"ko":"펜타클 킹","en":"King of Pentacles","num":"","suit":"pentacles"}];
-
-const POS = ['과거','현재','앞으로'];
-const IG_USER = 'dalbit1900';
-const IG_APP_URL = 'instagram://user?username=' + IG_USER;          // 인스타 앱 직행 (웹 로그인 없음)
-const IG_WEB_URL = 'https://www.instagram.com/' + IG_USER + '/';   // 앱 미설치 시 폴백
-const IG_APP_FALLBACK_MS = 1500;
-const IS_MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-const ACCT_NUM = '1001-9152-6392';
-const REVERSE_RATE = 0.3; // 타로뽑기.py 와 동일: 30% 역방향
-const REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-
-// ── 부채꼴 기하 ──
-const FAN = { cardW:84, cardH:144, spacing:44, padX:32, top:32, maxAng:24, tiltRange:210, maxDrop:20 };
-
-// ── DOM ──
-const slots = Array.from(document.querySelectorAll('.slot'));
-const statusEl = document.getElementById('statusText');
-const pickedNumsEl = document.getElementById('pickedNums');
-const copyBtn = document.getElementById('copyBtn');
-const shuffleBtn = document.getElementById('shuffleBtn');
-const resetBtn = document.getElementById('resetBtn');
-const scrim = document.getElementById('scrim');
-const sheetTitle = document.getElementById('sheetTitle');
-const sheetSub = document.getElementById('sheetSub');
-const sheetText = document.getElementById('sheetText');
-const sheetCards = document.getElementById('sheetCards');
-const sheetClose = document.getElementById('sheetClose');
-const acctCopy = document.getElementById('acctCopy');
-const igLink = document.getElementById('igLink');
-const numCopy = document.getElementById('numCopy');
-const toastEl = document.getElementById('toast');
-const fanScroller = document.getElementById('fanScroller');
-const fanTrack = document.getElementById('fanTrack');
-
-let order = [];      // 그리드 자리별 카드 번호(1~78) — 셔플된 순서
-let picks = [];      // [{n, rev}] 뽑은 순서
-let cards = [];      // .fcard 엘리먼트 (자리 순)
-let baseCx = [];     // 각 카드의 부채 기준 중심 x
-let cardAng = [];    // 현재 기울기(deg)
-let spreadTimer = null;
-let dealing = false;
-let picking = false;
-let gen = 0; // 리셋할 때마다 증가 — 진행 중이던 비행/콜백 무효화
-let tiltRaf = null;
-let toastTimer = null;
-let igFallbackTimer = null;
-let numCopyTimer = null;
-const NUM_COPY_LABEL = '🔢 숫자카드번호 복사하기 (예: 66, 55, 64)';
-
-function cardSrc(n){ return 'cards/' + (n < 10 ? '0' : '') + n + '.webp'; }
-
-// ── 별 배경 ──
-(function makeStars(){
-  const layer = document.getElementById('stars');
-  const frag = document.createDocumentFragment();
-  for(let i=0;i<72;i++){
-    const s = document.createElement('span');
-    s.className = 'star';
-    const size = Math.random() < 0.82 ? 2 : 3;
-    s.style.left = (Math.random()*100).toFixed(2) + '%';
-    s.style.top = (Math.random()*100).toFixed(2) + '%';
-    s.style.width = size + 'px';
-    s.style.height = size + 'px';
-    s.style.opacity = (0.18 + Math.random()*0.55).toFixed(2);
-    s.style.animationDelay = (-Math.random()*5).toFixed(2) + 's';
-    s.style.animationDuration = (2.4 + Math.random()*3.4).toFixed(2) + 's';
-    frag.appendChild(s);
-  }
-  layer.appendChild(frag);
-})();
-
-// ── 셔플 ──
-function shuffledOrder(){
-  const a = Array.from({length:78}, function(_,i){ return i+1; });
-  for(let i=a.length-1;i>0;i--){
-    const j = Math.floor(Math.random()*(i+1));
-    const t = a[i]; a[i] = a[j]; a[j] = t;
-  }
-  return a;
-}
-
-function trackWidth(){
-  return FAN.padX*2 + 77*FAN.spacing + FAN.cardW;
-}
-
-// ── 카드 78장 만들기 ──
-function buildDeck(){
-  fanTrack.innerHTML = '';
-  fanTrack.style.width = trackWidth() + 'px';
-  const frag = document.createDocumentFragment();
-  cards = []; baseCx = []; cardAng = [];
-  order.forEach(function(n, i){
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'fcard';
-    btn.dataset.n = String(n);
-    btn.dataset.idx = String(i);
-    btn.style.left = (FAN.padX + i*FAN.spacing) + 'px';
-    btn.style.top = FAN.top + 'px';
-    btn.style.width = FAN.cardW + 'px';
-    btn.style.height = FAN.cardH + 'px';
-    btn.setAttribute('aria-label', '카드 뽑기 (' + (i+1) + '번째 자리)');
-    btn.innerHTML = '<span class="fcard-inner"><span class="card-back" aria-hidden="true"><svg viewBox="0 0 60 60"><use href="#moonMark"/></svg></span></span>';
-    btn.addEventListener('click', function(){ pickCard(btn); });
-    frag.appendChild(btn);
-    cards.push(btn);
-    baseCx.push(FAN.padX + i*FAN.spacing + FAN.cardW/2);
-    cardAng.push(0);
-  });
-  fanTrack.appendChild(frag);
-}
-
-// ── 스크롤 위치에 따라 부채꼴 기울기 갱신 (화면 가운데 = 0°, 양옆은 부채처럼 기울음) ──
-function applyFanTilt(){
-  const vw = fanScroller.clientWidth || 390;
-  const mid = fanScroller.scrollLeft + vw/2;
-  for(let i=0;i<cards.length;i++){
-    const d = baseCx[i] - mid;
-    const ad = Math.abs(d);
-    let c = d / FAN.tiltRange;
-    if(c > 1) c = 1; else if(c < -1) c = -1;
-    const ang = c * FAN.maxAng;
-    const drop = c*c*FAN.maxDrop;
-    const z = Math.max(20, 500 - Math.round(Math.min(ad, 420)));
-    cards[i].style.transform = 'translate3d(0,' + drop.toFixed(2) + 'px,0) rotate(' + ang.toFixed(2) + 'deg)';
-    cards[i].style.zIndex = String(z);
-    cardAng[i] = ang;
-  }
-}
-
-// ── 스택 → 부채꼴로 촤르르 펼치기 ──
-function spreadDeck(){
-  clearTimeout(spreadTimer);
-  dealing = true;
-  fanScroller.classList.add('dealing');
-  const vw = fanScroller.clientWidth || 390;
-  const tw = trackWidth();
-  const centerScroll = Math.max(0, (tw - vw)/2);
-  fanScroller.scrollLeft = centerScroll;
-  applyFanTilt();
-  const finals = cards.map(function(c){ return c.style.transform; });
-  const finalZ = cards.map(function(c){ return c.style.zIndex; });
-
-  if(REDUCE){
-    dealing = false;
-    fanScroller.classList.remove('dealing');
-    return;
-  }
-
-  const stackCx = centerScroll + vw/2;
-  const stackDy = 34;
-  cards.forEach(function(c, i){
-    const dx = stackCx - baseCx[i];
-    const jx = ((i*7)%5 - 2) * 0.7;
-    const jy = ((i*13)%5 - 2) * 0.5;
-    const rot = ((i*11)%7 - 3) * 1.2;
-    c.style.transition = 'none';
-    c.style.transform = 'translate3d(' + (dx + jx).toFixed(1) + 'px,' + (stackDy + jy).toFixed(1) + 'px,0) rotate(' + rot + 'deg) scale(.93)';
-    c.style.zIndex = String(finalZ[i]);
-  });
-  void fanScroller.offsetWidth;
-
-  const total = 760, stagger = 260;
-  cards.forEach(function(c, i){
-    const dist = Math.abs(i - 38.5) / 38.5;
-    const delay = Math.round(dist * stagger);
-    c.style.transition = 'transform ' + total + 'ms cubic-bezier(.16,.84,.24,1) ' + delay + 'ms';
-    c.style.transform = finals[i];
-  });
-
-  spreadTimer = setTimeout(function(){
-    dealing = false;
-    fanScroller.classList.remove('dealing');
-    cards.forEach(function(c){ c.style.transition = ''; });
-    applyFanTilt();
-  }, total + stagger + 80);
-}
-
-// ── 카드 앞면: 라이더-웨이트 원화 선명하게 + 눈에 띄는 No.N 번호 배지 ──
-// (카드 이름·영문명·정/역방향 텍스트 없이 그림과 번호만. 역방향은 그림만 180° 회전)
-function renderFront(el, n){
-  el.innerHTML =
-    '<img class="sf-art" src="' + cardSrc(n) + '" alt="타로 카드 No.' + n + '" draggable="false">' +
-    '<span class="sf-num">No.' + n + '</span>';
-}
-
-// ── 카드 뽑기: 살짝 솟음 → 슬롯으로 날아가 3D 뒤집기 ──
-function pickCard(btn){
-  if(picking || dealing) return;
-  if(picks.length >= 3) return;
-  if(btn.classList.contains('picked') || btn.classList.contains('picking')) return;
-
-  const n = Number(btn.dataset.n);
-  const card = DECK[n-1];
-  if(!card) return;
-  const rev = Math.random() < REVERSE_RATE;
-  const idx = picks.length;
-  const ang = cardAng[Number(btn.dataset.idx)] || 0;
-  const slot = slots[idx];
-  const myGen = gen;
-  picks.push({ n: n, rev: rev });
-  picking = true;
-
-  btn.classList.add('picking');
-
-  function finish(){
-    if(myGen !== gen) return;
-    btn.classList.add('picked');
-    slot.classList.add('filled');
-    slot.classList.toggle('rev', rev);
-    renderFront(slot.querySelector('.slot-front'), n);
-    slot.setAttribute('aria-label', POS[idx] + ' 자리: No.' + n);
-    updateUI();
-    picking = false;
-    requestAnimationFrame(function(){
-      requestAnimationFrame(function(){ slot.classList.add('revealed'); });
-    });
-    if(picks.length === 3){
-      copyBtn.classList.remove('ready');
-      void copyBtn.offsetWidth;
-      setTimeout(function(){
-        if(myGen !== gen) return;
-        copyBtn.classList.add('ready'); copyBtn.focus({preventScroll:true});
-      }, 950);
-    }
-  }
-
-  if(REDUCE){ finish(); return; }
-
-  setTimeout(function(){
-    if(myGen !== gen) return;
-    const inner = btn.querySelector('.fcard-inner');
-    const sr = inner.getBoundingClientRect();
-    const dr = slot.querySelector('.slot-card').getBoundingClientRect();
-    const w0 = FAN.cardW * 1.07, h0 = FAN.cardH * 1.07;
-    const cx = sr.left + sr.width/2, cy = sr.top + sr.height/2;
-    const tx = (dr.left + dr.width/2) - cx;
-    const ty = (dr.top + dr.height/2) - cy;
-    const sx = dr.width / w0, sy = dr.height / h0;
-
-    const fly = document.createElement('div');
-    fly.className = 'fly-card';
-    fly.style.left = (cx - w0/2) + 'px';
-    fly.style.top = (cy - h0/2) + 'px';
-    fly.style.width = w0 + 'px';
-    fly.style.height = h0 + 'px';
-    fly.style.transform = 'rotate(' + ang.toFixed(2) + 'deg)';
-    fly.innerHTML = '<span class="card-back" aria-hidden="true"><svg viewBox="0 0 60 60"><use href="#moonMark"/></svg></span>';
-    document.body.appendChild(fly);
-    btn.classList.add('launched');
-
-    const mx = tx*0.55, my = ty*0.52 - 16;
-    let anim;
-    try{
-      anim = fly.animate([
-        { transform: 'translate(0px,0px) rotate(' + ang.toFixed(2) + 'deg) scale(1)' },
-        { transform: 'translate(' + mx.toFixed(1) + 'px,' + my.toFixed(1) + 'px) rotate(' + (ang*0.45).toFixed(2) + 'deg) scale(1.08)', offset: 0.55 },
-        { transform: 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) rotate(0deg) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')' }
-      ], { duration: 560, easing: 'cubic-bezier(.32,.6,.24,1)', fill: 'forwards' });
-    }catch(e){
-      fly.remove();
-      finish();
-      return;
-    }
-    anim.onfinish = function(){ fly.remove(); finish(); };
-    anim.oncancel = function(){ fly.remove(); finish(); };
-  }, 190);
-}
-
-// ── UI 갱신 ──
-function updateUI(){
-  const c = picks.length;
-  if(c === 0){
-    statusEl.classList.remove('done');
-    statusEl.innerHTML = '끌리는 카드를 <b>3장</b> 터치해 주세요 <span class="cnt">0 / 3</span>';
-  } else if(c < 3){
-    statusEl.classList.remove('done');
-    statusEl.innerHTML = '<b>' + POS[c-1] + '</b> 카드 확인 완료! 다음 카드를 터치해 주세요 <span class="cnt">' + c + ' / 3</span>';
-  } else {
-    statusEl.classList.add('done');
-    statusEl.innerHTML = '✨ 3장 모두 뽑았어요! 아래 버튼으로 결과를 복사해 DM 보내주세요';
-  }
-
-  pickedNumsEl.innerHTML = '';
-  if(c > 0){
-    pickedNumsEl.classList.add('show');
-    const label = document.createElement('span');
-    label.className = 'pn-label';
-    label.textContent = '선택 번호';
-    pickedNumsEl.appendChild(label);
-    picks.forEach(function(p, i){
-      const chip = document.createElement('span');
-      chip.className = 'num-chip';
-      chip.textContent = p.n;
-      chip.title = POS[i];
-      pickedNumsEl.appendChild(chip);
-    });
-  } else {
-    pickedNumsEl.classList.remove('show');
-  }
-
-  if(c === 3){
-    copyBtn.disabled = false;
-    copyBtn.textContent = '📋 결과 복사하고 인스타 DM 보내기';
-    copyBtn.setAttribute('aria-label', '결과 복사하고 인스타 DM 보내기');
-  } else {
-    copyBtn.disabled = true;
-    copyBtn.classList.remove('ready');
-    copyBtn.textContent = '카드를 3장 뽑아주세요 (' + c + ' / 3)';
-  }
-}
-
-// ── 리셋 / 셔플 ──
-function resetDeck(opts){
-  opts = opts || {};
-  clearTimeout(spreadTimer);
-  gen++;
-  document.querySelectorAll('.fly-card').forEach(function(f){ f.remove(); });
-  picks = [];
-  picking = false;
-  slots.forEach(function(s){
-    s.classList.remove('filled','revealed','rev');
-    s.removeAttribute('aria-label');
-    s.querySelector('.slot-front').innerHTML = '';
-  });
-  order = shuffledOrder();
-  buildDeck();
-  updateUI();
-  if(opts.scroll){ window.scrollTo({ top: 0, behavior: 'smooth' }); }
-  spreadDeck();
-  if(opts.toast){ showToast(opts.toast); }
-}
-
-// ── 신청 양식 ──
-function buildText(){
-  const nums = picks.map(function(p){ return p.n; }).join(', ');
-  return '🌙 달빛사주방 타로 신청\n선택 번호: ' + nums + '\n① 생년월일·시간: \n② 양/음력: \n③ 성별: \n④ 고민: \n이용 금액: 1회 1,500원 / 3회권 3,000원\n(+1회 무료 = 총 4회)';
-}
-
-function renderSheetCards(){
-  // 미니 카드 3장도 선명한 원화 + No.N 번호 배지만 (이름·방향 텍스트 없음, 역방향은 그림만 180° 회전)
-  sheetCards.innerHTML = picks.map(function(p, i){
-    return '<div class="sc-card">' +
-      '<span class="sc-pos">' + POS[i] + '</span>' +
-      '<span class="sc-art' + (p.rev ? ' rev' : '') + '">' +
-        '<img src="' + cardSrc(p.n) + '" alt="타로 카드 No.' + p.n + '" draggable="false">' +
-        '<span class="sc-no">No.' + p.n + '</span>' +
-      '</span>' +
-      '</div>';
-  }).join('');
-}
-
-function fallbackCopy(text){
-  try{
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.top = '0';
-    ta.style.left = '-9999px';
-    ta.style.fontSize = '16px';
-    document.body.appendChild(ta);
-    ta.focus();
-    ta.select();
-    ta.setSelectionRange(0, ta.value.length);
-    let ok = false;
-    try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
-    document.body.removeChild(ta);
-    return ok;
-  }catch(e){ return false; }
-}
-
-async function copyText(text){
-  if(navigator.clipboard && window.isSecureContext){
-    try{ await navigator.clipboard.writeText(text); return true; }catch(e){ /* fall through */ }
-  }
-  return fallbackCopy(text);
-}
-
-function openSheet(text, copied){
-  renderSheetCards();
-  sheetText.value = text;
-  sheetText.style.height = 'auto';
-  if(sheetText.scrollHeight > 0){ sheetText.style.height = Math.min(sheetText.scrollHeight + 4, Math.round(window.innerHeight * 0.34)) + 'px'; }
-  if(copied){
-    sheetTitle.textContent = '📋 신청 양식이 복사됐어요!';
-    sheetSub.innerHTML = '인스타 DM에 붙여넣고 <b>①~④</b>만 채워서 보내주세요.<br>선택 번호도 이미 들어가 있어요 🌙';
-  } else {
-    sheetTitle.textContent = '아래 양식을 복사해 주세요';
-    sheetSub.innerHTML = '양식 상자를 <b>길게 눌러 전체 선택 → 복사</b>한 뒤,<br>인스타 DM에 붙여넣어 주세요.';
-  }
-  scrim.classList.add('show');
-  scrim.setAttribute('aria-hidden', 'false');
-  igLink.href = IS_MOBILE ? IG_APP_URL : IG_WEB_URL;
-  document.body.style.overflow = 'hidden';
-  if(!copied){
-    setTimeout(function(){
-      try{ sheetText.focus(); sheetText.select(); sheetText.setSelectionRange(0, sheetText.value.length); }catch(e){}
-    }, 360);
-  }
-}
-
-function closeSheet(){
-  scrim.classList.remove('show');
-  scrim.setAttribute('aria-hidden', 'true');
-  document.body.style.overflow = '';
-  sheetText.blur();
-}
-
-function showToast(msg, ms){
-  toastEl.textContent = msg;
-  toastEl.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, ms || 1900);
-}
-
-// ── 부채 스크롤: 기울기 갱신 + 데스크톱 마우스 드래그 스크롤 ──
-fanScroller.addEventListener('scroll', function(){
-  if(dealing) return;
-  if(tiltRaf) return;
-  tiltRaf = requestAnimationFrame(function(){ tiltRaf = null; applyFanTilt(); });
-}, { passive: true });
-
-let dragState = null;
-let suppressClick = false;
-fanScroller.addEventListener('pointerdown', function(e){
-  if(e.pointerType !== 'mouse') return;
-  dragState = { x: e.clientX, left: fanScroller.scrollLeft, moved: false };
-  fanScroller.classList.add('dragging');
-});
-window.addEventListener('pointermove', function(e){
-  if(!dragState) return;
-  const dx = e.clientX - dragState.x;
-  if(Math.abs(dx) > 5) dragState.moved = true;
-  fanScroller.scrollLeft = dragState.left - dx;
-});
-window.addEventListener('pointerup', function(){
-  if(!dragState) return;
-  if(dragState.moved){
-    suppressClick = true;
-    setTimeout(function(){ suppressClick = false; }, 80);
-  }
-  dragState = null;
-  fanScroller.classList.remove('dragging');
-});
-fanScroller.addEventListener('click', function(e){
-  if(suppressClick){ e.preventDefault(); e.stopPropagation(); }
-}, true);
-
-window.addEventListener('resize', function(){
-  if(!dealing && !picking) applyFanTilt();
-});
-
-// ── 이벤트 ──
-copyBtn.addEventListener('click', async function(){
-  if(picks.length < 3) return;
-  const text = buildText();
-  const ok = await copyText(text);
-  clearTimeout(toastTimer);
-  toastEl.classList.remove('show');
-  openSheet(text, ok);
-});
-
-resetBtn.addEventListener('click', function(){
-  resetDeck({ scroll: true, toast: '🌙 카드를 새로 섞었어요' });
-});
-
-shuffleBtn.addEventListener('click', function(){
-  resetDeck({ scroll: false, toast: '🔀 카드를 다시 섞었어요' });
-});
-
-sheetClose.addEventListener('click', closeSheet);
-scrim.addEventListener('click', function(e){ if(e.target === scrim) closeSheet(); });
-document.addEventListener('keydown', function(e){
-  if(e.key === 'Escape' && scrim.classList.contains('show')) closeSheet();
-});
-igLink.addEventListener('click', function(e){
-  if(!IS_MOBILE) return; // 데스크톱은 일반 링크로 이동
-  e.preventDefault();
-  clearTimeout(igFallbackTimer);
-  let leftPage = false;
-  const onVisibility = function(){ if(document.hidden){ leftPage = true; clearTimeout(igFallbackTimer); document.removeEventListener('visibilitychange', onVisibility); } };
-  document.addEventListener('visibilitychange', onVisibility);
-  window.addEventListener('pagehide', function(){ leftPage = true; clearTimeout(igFallbackTimer); }, { once: true });
-  // 1) 인스타 앱 바로 실행 시도 (웹 로그인 화면 없음)
-  window.location.href = IG_APP_URL;
-  showToast('📩 인스타 앱으로 이동 중…', 1500);
-  // 2) 앱이 안 깔려 1.5초 안에 앱 전환(백그라운드)이 없으면 웹 프로필로 폴백
-  igFallbackTimer = setTimeout(function(){
-    document.removeEventListener('visibilitychange', onVisibility);
-    if(leftPage || document.hidden) return;
-    window.location.href = IG_WEB_URL;
-  }, IG_APP_FALLBACK_MS);
-});
-acctCopy.addEventListener('click', async function(){
-  const ok = await copyText(ACCT_NUM);
-  if(ok){
-    showToast('계좌번호 복사됨! 1,500원 또는 3,000원 입금 후 캡처를 DM에 보내주세요', 2600);
-  } else {
-    showToast('계좌번호: ' + ACCT_NUM + ' — 길게 눌러 복사해 주세요', 2600);
-  }
-});
-numCopy.addEventListener('click', async function(){
-  if(picks.length < 3) return;
-  const nums = picks.map(function(p){ return p.n; }).join(', ');
-  const ok = await copyText(nums);
-  if(ok){
-    showToast('숫자 복사됨! (' + nums + ') DM에 붙여넣기 해 주세요', 2600);
-    numCopy.classList.add('copied');
-    numCopy.textContent = '✅ 복사됨! (' + nums + ')';
-    clearTimeout(numCopyTimer);
-    numCopyTimer = setTimeout(function(){
-      numCopy.classList.remove('copied');
-      numCopy.textContent = NUM_COPY_LABEL;
-    }, 1600);
-  } else {
-    showToast('숫자: ' + nums + ' — 길게 눌러 복사해 주세요', 2600);
-  }
-});
-
-// ── 시작 ──
-order = shuffledOrder();
-buildDeck();
-updateUI();
-spreadDeck();
-
-// 테스트/디버그용 (외부에서 읽지 않음)
-window.__dalbit = { DECK: DECK, FAN: FAN, getPicks: function(){ return picks.slice(); } };
-})();
-</script>
+<script src="js/saju.js"></script>
+<script src="js/sajucard.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
