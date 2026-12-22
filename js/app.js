@@ -37,7 +37,11 @@
   var LS_RECENT = 'dalbit_recent_v1';
   var LS_PHONE = 'dalbit_phone_v1';
   var LS_VOICE = 'dalbit_voice_v1';
+  var LS_INTRO_SEEN = 'dalbit_intro_seen_v1';
   var RECENT_MAX = 10;
+  var INTRO_SCENE_MS = 2600;
+  var CUSTOM_CONCERN_REPLY = '말씀하신 이야기, 세 장의 카드로 함께 비춰 보겠습니다.';
+  var CUSTOM_TOPICS = ['연애운', '재물운', '진로운', '종합운', '궁합', '신년운세', '재회운', '합격·직장운', '오늘의 운세'];
   /* 운세별 꼬마도령 맞춤 반응 대사 (웰컴 말풍선 즉시 교체 + 컷신 브리지) */
   var FORTUNE_REPLY = {
     '연애운': '설레는 인연의 결이 느껴집니다. 카드로 비춰 볼게요.',
@@ -181,6 +185,14 @@
       if (!enabled) { stopAll(); return; }
       if (state.step === 0) welcome();
     }
+    function setEnabled(on) {
+      on = !!on;
+      if (enabled === on) return;
+      enabled = on;
+      save();
+      paint();
+      if (!enabled) stopAll();
+    }
     function unlockOnce() {
       if (unlocked) return;
       unlocked = true;
@@ -189,13 +201,166 @@
     paint();
     return {
       play: play, stopAll: stopAll, welcome: welcome, scene: scene, resetScenes: resetScenes,
-      toggle: toggle, unlockOnce: unlockOnce,
+      toggle: toggle, setEnabled: setEnabled, unlockOnce: unlockOnce,
       isEnabled: function () { return enabled; },
       getCurrent: function () { return current; },
       hasWelcomePlayed: function () { return welcomePlayed; },
       _els: function () { return els; }
     };
   })();
+
+  /* ── v6 · 첫 진입 사주·타로 소개 오프닝 컷신 (#introStory) ──
+     · 기존 scholar-welcome.mp4를 다크 비네팅 배경으로 재활용 (추가 영상 생성 0)
+     · Song Myung 금빛 자막 3장면(각 2.6초) · intro.mp3 자동 재생(차단 시 첫 탭) · 건너뛰기 ›
+     · localStorage('dalbit_intro_seen_v1')로 재방문 스킵 · ?orderId= / ?phone= 진입 시 완전 생략 ── */
+  var introEl = $('introStory');
+  var introVideoEl = $('introVideo');
+  var introAudio = null;
+  (function () {
+    try { introAudio = new Audio('assets/voice/intro.mp3'); introAudio.preload = 'auto'; } catch (e) { introAudio = null; }
+  })();
+  var introState = { active: false, scene: 0, timers: [], pendingResume: false, autoBlocked: false, userPaused: false, shownCount: 0 };
+
+  function introSeen() {
+    try { return localStorage.getItem(LS_INTRO_SEEN) === '1'; } catch (e) { return false; }
+  }
+  function markIntroSeen() {
+    try { localStorage.setItem(LS_INTRO_SEEN, '1'); } catch (e) { /* ignore */ }
+  }
+  function urlSkipIntro() {
+    try {
+      var params = new URLSearchParams(location.search || '');
+      return !!(params.get('orderId') || params.get('order') || params.get('phone'));
+    } catch (e) { return false; }
+  }
+  function shouldShowIntro() { return !introSeen() && !urlSkipIntro(); }
+
+  function paintIntroScene(i) {
+    introState.scene = i;
+    if (!introEl) return;
+    var scenes = introEl.querySelectorAll('.intro-scene');
+    Array.prototype.forEach.call(scenes, function (s, k) { s.classList.toggle('on', k === i); });
+    var dots = introEl.querySelectorAll('.intro-progress i');
+    Array.prototype.forEach.call(dots, function (d, k) {
+      d.classList.toggle('on', k === i);
+      d.classList.toggle('done', k < i);
+    });
+  }
+  function paintIntroVoiceBtn() {
+    var btn = $('introVoiceBtn');
+    if (!btn) return;
+    var playing = !!(introAudio && !introAudio.paused && !introAudio.ended);
+    var enabled = Voice.isEnabled();
+    btn.classList.toggle('playing', playing);
+    btn.classList.toggle('muted', !enabled);
+    btn.setAttribute('aria-pressed', String(playing));
+    if (!enabled) btn.textContent = '🔇 음성으로 듣기';
+    else if (playing) btn.textContent = '🔊 음성 재생 중';
+    else btn.textContent = '🔊 음성으로 듣기';
+  }
+  function playIntroAudio() {
+    if (!introAudio) return;
+    try {
+      if (introAudio.ended) introAudio.currentTime = 0;
+      var p = introAudio.play();
+      if (p && p.then) {
+        p.then(function () { introState.autoBlocked = false; paintIntroVoiceBtn(); })
+         .catch(function () { introState.autoBlocked = true; paintIntroVoiceBtn(); });
+      }
+    } catch (e) { introState.autoBlocked = true; }
+    paintIntroVoiceBtn();
+  }
+  function startIntroAudioAuto() {
+    introState.autoBlocked = false;
+    introState.userPaused = false;
+    if (!Voice.isEnabled()) { paintIntroVoiceBtn(); return; }
+    if (!introAudio) return;
+    try { introAudio.pause(); introAudio.currentTime = 0; } catch (e) { /* ignore */ }
+    playIntroAudio();
+  }
+  function toggleIntroVoice() {
+    if (!introEl || !introEl.classList.contains('show')) return;
+    if (!Voice.isEnabled()) { Voice.setEnabled(true); }
+    if (!introAudio) return;
+    if (introAudio.paused || introAudio.ended) {
+      introState.userPaused = false;
+      playIntroAudio();
+    } else {
+      introState.userPaused = true;
+      try { introAudio.pause(); } catch (e) { /* ignore */ }
+      paintIntroVoiceBtn();
+    }
+  }
+  if (introAudio) {
+    ['play', 'playing', 'pause', 'ended'].forEach(function (ev) {
+      try { introAudio.addEventListener(ev, paintIntroVoiceBtn); } catch (e) { /* ignore */ }
+    });
+  }
+  function clearIntroTimers() {
+    introState.timers.forEach(function (id) { clearTimeout(id); });
+    introState.timers = [];
+  }
+  function showIntro(opts) {
+    opts = opts || {};
+    if (!introEl || introState.active) return;
+    clearIntroTimers();
+    var scrim = $('resumeScrim');
+    if (scrim && scrim.classList.contains('show')) hideResumePrompt();
+    introState.active = true;
+    introState.shownCount++;
+    introState.scene = 0;
+    introState.autoBlocked = false;
+    introState.userPaused = false;
+    if (!opts.replay) introState.pendingResume = introState.pendingResume || false;
+    introEl.classList.add('show');
+    introEl.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('intro-open');
+    pages.forEach(function (p) { p.classList.remove('active'); });
+    clearSpeechTimers();
+    paintIntroScene(0);
+    try { if (introVideoEl) { introVideoEl.currentTime = 0; var vp = introVideoEl.play(); if (vp && vp.catch) vp.catch(function () {}); } } catch (e) { /* ignore */ }
+    startIntroAudioAuto();
+    introState.timers.push(setTimeout(function () { if (introState.active) paintIntroScene(1); }, INTRO_SCENE_MS));
+    introState.timers.push(setTimeout(function () { if (introState.active) paintIntroScene(2); }, INTRO_SCENE_MS * 2));
+    introState.timers.push(setTimeout(function () { introFinishCheck(); }, INTRO_SCENE_MS * 3 + 260));
+    introState.timers.push(setTimeout(function () { finishIntro(false); }, INTRO_SCENE_MS * 3 + 4200));
+  }
+  function introFinishCheck() {
+    if (!introState.active) return;
+    if (introAudio && !introAudio.paused && !introAudio.ended && !introAudio.error) return; // 내레이션 끝까지 대기
+    finishIntro(false);
+  }
+  if (introAudio) {
+    try { introAudio.addEventListener('ended', function () { if (introState.active) introFinishCheck(); }); } catch (e) { /* ignore */ }
+  }
+  function finishIntro(skipped) {
+    if (!introState.active) return;
+    introState.active = false;
+    clearIntroTimers();
+    if (introAudio) { try { introAudio.pause(); introAudio.currentTime = 0; } catch (e) { /* ignore */ } }
+    if (introVideoEl) { try { introVideoEl.pause(); } catch (e) { /* ignore */ } }
+    introState.autoBlocked = false;
+    paintIntroVoiceBtn();
+    if (introEl) { introEl.classList.remove('show'); introEl.setAttribute('aria-hidden', 'true'); }
+    document.body.classList.remove('intro-open');
+    markIntroSeen();
+    goStep(0, { noSave: true });
+    if (introState.pendingResume && resumeCandidate) {
+      introState.pendingResume = false;
+      showResumePrompt(resumeCandidate);
+    }
+  }
+  function replayIntro() {
+    if (!introEl || introState.active) return;
+    showIntro({ replay: true });
+  }
+  function startIntroWhenReady() {
+    var started = false;
+    function go() { if (started || !introEl) return; started = true; showIntro({ replay: false }); }
+    if (document.readyState === 'complete') { go(); return; }
+    try { window.addEventListener('load', go, { once: true }); } catch (e) { /* ignore */ }
+    setTimeout(go, 1600); // 폰트·리소스가 늦게 끝나도 1.6초 뒤 바로 시작
+  }
 
   /* ── 별 배경 + 금빛 등불·향연기 입자 ── */
   (function makeStars() {
@@ -236,7 +401,8 @@
   })();
 
   /* ────────── 화면 전환 ────────── */
-  function goStep(n) {
+  function goStep(n, opts) {
+    opts = opts || {};
     state.step = n;
     hideCutscene();
     pages.forEach(function (p) { p.classList.toggle('active', Number(p.dataset.step) === n); });
@@ -244,7 +410,7 @@
     if (n === 1) renderConcernUI();
     if (n === 2) { renderPickedStrip(2); renderConcernUI(); updatePreview(); }
     if (n === 3) renderStep3();
-    if (n <= 3) saveProgress();
+    if (n <= 3 && !opts.noSave) saveProgress();
     window.scrollTo(0, 0);
   }
   function showState(which) {
@@ -434,12 +600,15 @@
     setCalendar(f.calendar === 'lunar' ? 'lunar' : 'solar');
     if (f.calendar === 'lunar' && f.leap) { leapEl.checked = true; leapLbl.classList.add('on'); }
     setGender(f.gender || '');
-    setTopic(f.topic || '');
+    var customTxt = typeof f.customConcern === 'string' ? f.customConcern.trim() : '';
+    if (customTxt) setTopic(customTxt, { custom: true, baseTopic: f.topic || '', autoQuestion: false });
+    else setTopic(f.topic || '');
     var prod = String(f.product) === '3000' ? '3000' : '1500';
     setProduct(prod);
     var radio = document.querySelector('input[name="product"][value="' + prod + '"]');
     if (radio) radio.checked = true;
     questionEl.value = f.question || '';
+    formState.autoQuestion = (customTxt && (f.question || '').trim() === customTxt) ? customTxt : '';
     updatePreview();
 
     var target = p.step || 1;
@@ -715,24 +884,48 @@
   var leapRow = $('leapRow'), leapEl = $('leap'), leapLbl = $('leapLbl');
   var genderSeg = $('genderSeg'), topicGrid = $('topicGrid'), questionEl = $('question');
   var fortuneGrid = $('fortuneGrid');
+  var customConcernBox = $('customConcernBox'), customConcernInput = $('customConcernInput');
+  var customConcernBtn = $('customConcernBtn'), customConcernMsg = $('customConcernMsg');
 
   /* 웰컴 화면 — 꼬마도령 말풍선 타이핑 · 운세 선택 */
   var fortuneBusy = false;
   var speechTimers = [];
   function fortuneIco(t) { return (FORTUNE_META[t] && FORTUNE_META[t].ico) || '🔮'; }
+  function customBaseTopic(text) {
+    var s = String(text || '');
+    if (/궁합|두 사람|짝꿍|인연의 결/.test(s)) return '궁합';
+    if (/재회|전남친|전여친|헤어|이별|다시 만|[ ]?만날 수/.test(s)) return '재회운';
+    if (/시험|공부|합격|입시|수능|자격증|취업|이직|직장|회사|사업|창업|승진|면접|진학|유학/.test(s)) return '합격·직장운';
+    if (/연애|사랑|썸|고백|결혼|배우자|커플|남자친구|여자친구|이성|인연/.test(s)) return '연애운';
+    if (/돈|재물|금전|투자|월급|수입|부업|로또|주식|코인|빚|대출/.test(s)) return '재물운';
+    if (/진로|앞날|방향|미래|선택|목표|꿈/.test(s)) return '진로운';
+    if (/신년|새해|한 해|내년|올해/.test(s)) return '신년운세';
+    if (/오늘|하루/.test(s)) return '오늘의 운세';
+    return '종합운';
+  }
+  function concernSummary(t) {
+    var s = String(t || '').replace(/\s+/g, ' ').trim();
+    return s.length > 26 ? s.slice(0, 26) + '…' : s;
+  }
   function renderConcernUI() {
     var t = formState.topic || '';
+    var custom = formState.custom || '';
     if (fortuneGrid) {
       Array.prototype.forEach.call(fortuneGrid.querySelectorAll('.fortune-btn'), function (b) {
-        var on = b.dataset.topic === t;
+        var on = !custom && b.dataset.topic === t;
         b.classList.toggle('on', on);
         b.setAttribute('aria-pressed', String(on));
       });
     }
     var bar = $('step1ConcernBar'), badge = $('step1ConcernBadge');
     if (bar && badge) {
-      if (t) {
+      if (custom) {
+        badge.innerHTML = '<span class="cb-ico" aria-hidden="true">✍️</span><span class="cb-label">' + esc(custom) + '</span>';
+        badge.setAttribute('title', custom);
+        bar.hidden = false;
+      } else if (t) {
         badge.innerHTML = '<span class="cb-ico" aria-hidden="true">' + fortuneIco(t) + '</span><span class="cb-label">' + esc(t) + '</span>';
+        badge.removeAttribute('title');
         bar.hidden = false;
       } else {
         bar.hidden = true;
@@ -740,7 +933,10 @@
     }
     var picked = $('concernPicked');
     if (picked) {
-      if (t) {
+      if (custom) {
+        picked.innerHTML = '✍️ 직접 쓰신 고민 · <b>' + esc(custom) + '</b>' + (t ? ' <span class="cp-base">(' + esc(t) + ' 흐름으로 풀이)</span>' : '');
+        picked.hidden = false;
+      } else if (t) {
         picked.innerHTML = '✨ 웰컴에서 고른 고민 · <span aria-hidden="true">' + fortuneIco(t) + '</span> <b>' + esc(t) + '</b>';
         picked.hidden = false;
       } else {
@@ -748,14 +944,49 @@
       }
     }
   }
+  function showCustomMessage(msg) {
+    if (!customConcernMsg) return;
+    customConcernMsg.textContent = msg || '';
+    customConcernMsg.hidden = !msg;
+  }
+  function submitCustomConcern() {
+    if (fortuneBusy) return;
+    var raw = customConcernInput ? String(customConcernInput.value || '').replace(/\s+/g, ' ').trim() : '';
+    if (!raw) {
+      showCustomMessage('어떤 고민인지 한 줄 적어 주세요.');
+      if (customConcernInput) customConcernInput.classList.add('invalid');
+      if (customConcernBox) {
+        customConcernBox.classList.remove('shake');
+        void customConcernBox.offsetWidth;
+        customConcernBox.classList.add('shake');
+      }
+      try { if (customConcernInput) customConcernInput.focus(); } catch (e) { /* ignore */ }
+      return;
+    }
+    if (raw.length > 120) raw = raw.slice(0, 120);
+    showCustomMessage('');
+    if (customConcernInput) { customConcernInput.classList.remove('invalid'); customConcernInput.value = raw; }
+    if (customConcernBox) customConcernBox.classList.remove('shake');
+    fortuneBusy = true;
+    setTopic(raw, { custom: true });
+    Voice.unlockOnce();
+    speechReaction(raw, { custom: true });
+    showCutscene(raw, { custom: true });
+    setTimeout(function () {
+      hideCutscene();
+      fortuneBusy = false;
+      goStep(1);
+    }, REDUCE ? 120 : CUTSCENE_MS);
+  }
   /* ── 운세 선택 컷신 브리지 (비주얼노벨 전환) + 도령 맞춤 반응 대사 ── */
   var CUTSCENE_MS = 1000;
-  function speechReaction(topic) {
+  function speechReaction(topic, opts) {
+    opts = opts || {};
     var line = $('speechLine1'), l2 = $('speechLine2');
     if (!line || !l2) return;
     clearSpeechTimers();
     line.classList.remove('typing'); l2.classList.remove('typing');
-    line.textContent = FORTUNE_REPLY[topic] || ('말씀하신 ' + topic + '의 결을 비춰 볼게요.');
+    line.textContent = opts.custom ? CUSTOM_CONCERN_REPLY : (FORTUNE_REPLY[topic] || ('말씀하신 ' + topic + '의 결을 비춰 볼게요.'));
     l2.textContent = '';
     var bub = $('welcomeSpeech');
     if (bub) {
@@ -763,11 +994,21 @@
       bub.setAttribute('aria-label', line.textContent);
     }
   }
-  function showCutscene(topic) {
+  function showCutscene(topic, opts) {
+    opts = opts || {};
     var c = $('cutscene'); if (!c) return;
-    var lineEl = $('cutsceneLine'), kick = $('cutsceneKicker');
-    if (lineEl) lineEl.textContent = FORTUNE_REPLY[topic] || ('말씀하신 ' + topic + '의 결을 비춰 볼게요.');
-    if (kick) kick.textContent = topic + ' · 月下 辭說房';
+    var lineEl = $('cutsceneLine'), kick = $('cutsceneKicker'), subEl = $('cutsceneSub');
+    if (lineEl) lineEl.textContent = opts.custom ? CUSTOM_CONCERN_REPLY : (FORTUNE_REPLY[topic] || ('말씀하신 ' + topic + '의 결을 비춰 볼게요.'));
+    if (kick) kick.textContent = opts.custom ? '✍️ 직접 고민 · 月下 辭說房' : (topic + ' · 月下 辭說房');
+    if (subEl) {
+      if (opts.custom) {
+        subEl.textContent = '“' + concernSummary(topic) + '”';
+        subEl.hidden = false;
+      } else {
+        subEl.textContent = '';
+        subEl.hidden = true;
+      }
+    }
     c.classList.add('show'); c.setAttribute('aria-hidden', 'false');
     var st = document.querySelector('.doryeong-stage');
     if (st) st.classList.add('reacting');
@@ -833,7 +1074,7 @@
     });
   }
   var sajuPreviewEl = $('sajuPreview'), pvDayEl = $('pvDay'), pvGridEl = $('pvGrid'), pvFootEl = $('pvFoot');
-  var formState = { calendar: 'solar', gender: '', topic: '', product: '1500' };
+  var formState = { calendar: 'solar', gender: '', topic: '', custom: '', autoQuestion: '', product: '1500' };
 
   function setCalendar(cal) {
     formState.calendar = cal;
@@ -854,10 +1095,27 @@
     });
     schedulePreview();
   }
-  function setTopic(t) {
-    formState.topic = t;
+  function setTopic(t, opts) {
+    opts = opts || {};
+    if (opts.custom) {
+      var raw = String(t || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+      formState.custom = raw;
+      formState.topic = (opts.baseTopic && CUSTOM_TOPICS.indexOf(opts.baseTopic) >= 0) ? opts.baseTopic : customBaseTopic(raw);
+      if (opts.autoQuestion !== false && questionEl && raw) {
+        questionEl.value = raw;
+        questionEl.classList.remove('invalid');
+        formState.autoQuestion = raw;
+      }
+    } else {
+      if (formState.autoQuestion && questionEl && questionEl.value.trim() === formState.autoQuestion) {
+        questionEl.value = '';
+      }
+      formState.custom = '';
+      formState.autoQuestion = '';
+      formState.topic = t || '';
+    }
     Array.prototype.forEach.call(topicGrid.querySelectorAll('.topic-chip'), function (b) {
-      b.classList.toggle('on', b.dataset.topic === t);
+      b.classList.toggle('on', b.dataset.topic === formState.topic);
     });
     renderConcernUI();
     schedulePreview();
@@ -892,6 +1150,7 @@
       time: time,
       gender: formState.gender,
       topic: formState.topic,
+      customConcern: formState.custom || '',
       question: (questionEl.value || '').trim(),
       product: formState.product,
       phone: phoneEl ? (phoneEl.value || '').trim() : ''
@@ -983,6 +1242,11 @@
       toast('고민 주제를 하나 골라주세요'); return null;
     }
     topicGrid.closest('.form-card').classList.remove('attention');
+    if (info.customConcern && !info.question) {
+      info.question = info.customConcern;
+      questionEl.value = info.customConcern;
+      formState.autoQuestion = info.customConcern;
+    }
     if (info.question.length > 200) info.question = info.question.slice(0, 200);
     if (phoneD.length >= 10) safeSet(LS_PHONE, phoneD);
     state.info = info;
@@ -1011,7 +1275,7 @@
     chips.push('<span class="sum-chip">' + calTxt + '</span>');
     chips.push('<span class="sum-chip">시간 <b>' + (info.time ? info.time : '모름') + '</b></span>');
     chips.push('<span class="sum-chip">' + (info.gender || '-') + '</span>');
-    chips.push('<span class="sum-chip gold">고민 · <b>' + esc(info.topic) + '</b></span>');
+    chips.push('<span class="sum-chip gold">고민 · <b>' + esc(info.customConcern || info.topic) + '</b></span>');
     chips.push('<span class="sum-chip">일간 <b>' + saju.day_han + saju.day_kr + ' ' + saju.day_oh + '</b></span>');
     $('sumInfo').innerHTML = chips.join('');
     var pd = PRODUCTS[info.product] || PRODUCTS['1500'];
@@ -1905,9 +2169,35 @@
   /* 보이스 토글 + 첫 사용자 터치 시 웰컴 인사 보이스 자연스럽게 1회 재생 */
   if (voiceToggle) voiceToggle.addEventListener('click', function () { Voice.toggle(); });
   document.addEventListener('click', function (e) {
+    if (introState.active) return;
     if (e.target && e.target.closest && e.target.closest('#voiceToggle')) return;
     if (state.step === 0) Voice.unlockOnce();
   }, true);
+  /* v6 · 오프닝 컷신 — 건너뛰기 · 음성 버튼 · 첫 탭 재생 · 이야기 다시 보기 */
+  if (introEl) {
+    introEl.addEventListener('click', function (e) {
+      if (!introState.active) return;
+      if (e.target && e.target.closest && (e.target.closest('#introSkip') || e.target.closest('#introVoiceBtn'))) return;
+      if (introState.autoBlocked && Voice.isEnabled() && introAudio && introAudio.paused && !introState.userPaused) {
+        introState.autoBlocked = false;
+        playIntroAudio();
+      }
+    }, true);
+  }
+  if ($('introSkip')) $('introSkip').addEventListener('click', function (e) { e.stopPropagation(); finishIntro(true); });
+  if ($('introVoiceBtn')) $('introVoiceBtn').addEventListener('click', function (e) { e.stopPropagation(); toggleIntroVoice(); });
+  if ($('introReplayBtn')) $('introReplayBtn').addEventListener('click', function () { replayIntro(); });
+  /* v6 · 직접 고민 입력 */
+  if (customConcernBtn) customConcernBtn.addEventListener('click', submitCustomConcern);
+  if (customConcernInput) {
+    customConcernInput.addEventListener('input', function () {
+      customConcernInput.classList.remove('invalid');
+      showCustomMessage('');
+    });
+    customConcernInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submitCustomConcern(); }
+    });
+  }
   $('backToWelcome').addEventListener('click', function () { goStep(0); });
   $('welcomePhoneLookup').addEventListener('click', function () { openLookup('', 'phone'); });
   $('welcomeOrderLookup').addEventListener('click', function () { openLookup('', 'order'); });
@@ -2035,6 +2325,9 @@
     setTimeUnknown(true);
     setCalendar('solar');
     setGender(''); setTopic(''); setProduct('1500');
+    if (customConcernInput) customConcernInput.value = '';
+    showCustomMessage('');
+    if (customConcernBox) customConcernBox.classList.remove('shake');
     document.querySelector('input[name="product"][value="1500"]').checked = true;
     genderSeg.closest('.form-card').classList.remove('attention');
     topicGrid.closest('.form-card').classList.remove('attention');
@@ -2078,14 +2371,23 @@
   spreadDeck();
   setProduct('1500');
 
-  /* 기억해 둔 휴대폰 번호 복원 · 최근 본 풀이 배너 · 이어하기 확인 */
+  /* 기억해 둔 휴대폰 번호 복원 · 최근 본 풀이 배너 · 이어하기 확인 · v6 첫 진입 오프닝 */
   if (savedPhone() && phoneEl) phoneEl.value = formatPhone(savedPhone());
   renderConcernUI();
-  startSpeechTyping();
-  renderRecentBanner();
   resumeCandidate = loadProgress();
   var urlHandled = handleUrlEntry();
-  if (resumeCandidate && !urlHandled) showResumePrompt(resumeCandidate);
+  if (urlHandled) {
+    startSpeechTyping();
+    renderRecentBanner();
+  } else if (shouldShowIntro()) {
+    introState.pendingResume = !!resumeCandidate;
+    renderRecentBanner();
+    startIntroWhenReady();
+  } else {
+    startSpeechTyping();
+    renderRecentBanner();
+    if (resumeCandidate) showResumePrompt(resumeCandidate);
+  }
 
   /* URL 로 바로 복귀: ?orderId=DB-XXXX / ?phone=01012345678 → 웰컴을 건너뛰고 바로 조회·결과로 */
   function handleUrlEntry() {
@@ -2132,8 +2434,24 @@
     renderConcernUI: renderConcernUI,
     startSpeechTyping: startSpeechTyping,
     showOracleLine: showOracleLine,
+    stopLoadingSim: stopLoadingSim,
     paintOracleScene: paintOracleScene,
     voice: Voice,
-    FORTUNE_REPLY: FORTUNE_REPLY
+    FORTUNE_REPLY: FORTUNE_REPLY,
+    submitCustomConcern: submitCustomConcern,
+    mapCustomTopic: customBaseTopic,
+    intro: {
+      show: showIntro,
+      replay: replayIntro,
+      skip: function () { finishIntro(true); },
+      isActive: function () { return introState.active; },
+      getScene: function () { return introState.scene; },
+      getShownCount: function () { return introState.shownCount; },
+      shouldShow: shouldShowIntro,
+      isSeen: introSeen,
+      audio: function () { return introAudio; },
+      video: function () { return introVideoEl; },
+      state: function () { return introState; }
+    }
   };
 })();

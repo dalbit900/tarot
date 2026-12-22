@@ -48,6 +48,41 @@
 <div id="hanji" aria-hidden="true"></div>
 <div id="skyAura" aria-hidden="true"></div>
 
+<!-- ═══════════════════ v6 · 첫 진입 사주·타로 소개 오프닝 컷신 ═══════════════════ -->
+<section class="intro-story" id="introStory" aria-hidden="true" aria-label="달빛사주방 이야기">
+  <video class="intro-video" id="introVideo" muted loop playsinline preload="auto" poster="assets/scholar/scholar-welcome.webp" aria-hidden="true">
+    <source src="assets/scholar/scholar-welcome.mp4" type="video/mp4">
+    <img src="assets/scholar/scholar-welcome.webp" alt="">
+  </video>
+  <span class="intro-vignette" aria-hidden="true"></span>
+  <span class="intro-grain" aria-hidden="true"></span>
+  <span class="intro-glow" aria-hidden="true"></span>
+  <div class="intro-brand" aria-hidden="true">月 下 辭 說 房</div>
+  <div class="intro-scenes" id="introScenes">
+    <div class="intro-scene" data-scene="1">
+      <span class="intro-kicker" aria-hidden="true">第 一 · 四柱</span>
+      <h2 class="intro-title">사주(四柱)</h2>
+      <span class="intro-rule" aria-hidden="true"></span>
+      <p class="intro-sub">태어난 순간의 하늘과 땅이 새긴, 당신만의 계절입니다.</p>
+    </div>
+    <div class="intro-scene" data-scene="2">
+      <span class="intro-kicker" aria-hidden="true">第 二 · 塔羅</span>
+      <h2 class="intro-title">타로(Tarot)</h2>
+      <span class="intro-rule" aria-hidden="true"></span>
+      <p class="intro-sub">지금 이 순간 당신의 마음이 꺼내 든, 세 장의 거울이죠.</p>
+    </div>
+    <div class="intro-scene" data-scene="3">
+      <span class="intro-kicker" aria-hidden="true">第 三 · 月下辭說房</span>
+      <h2 class="intro-title">달빛사주방</h2>
+      <span class="intro-rule" aria-hidden="true"></span>
+      <p class="intro-sub">두 지혜가 만나는 곳, 달빛사주방에 오신 것을 환영합니다.</p>
+    </div>
+  </div>
+  <div class="intro-progress" id="introProgress" aria-hidden="true"><i></i><i></i><i></i></div>
+  <button type="button" class="intro-voice-btn" id="introVoiceBtn" aria-pressed="false">🔊 음성으로 듣기</button>
+  <button type="button" class="intro-skip" id="introSkip" aria-label="오프닝 건너뛰고 바로 시작하기">건너뛰기 <span aria-hidden="true">›</span></button>
+</section>
+
 <!-- ═══════════════════ 0단계 · 꼬마도령 웰컴 인트로 ═══════════════════ -->
 <section class="page active" id="stepWelcome" data-step="0" aria-label="달빛사주방 웰컴">
 
@@ -74,6 +109,7 @@
       <div class="wb-kicker" aria-hidden="true">月 下 辭 說 房</div>
       <h1 class="wb-title">달빛사주방</h1>
       <div class="wb-sub">타로 三枝 × 四柱 命理</div>
+      <button type="button" class="intro-replay" id="introReplayBtn" aria-label="사주·타로 소개 이야기 다시 보기">↻ 이야기 다시 보기</button>
     </header>
 
     <!-- 꼬마도령 + 말풍선 -->
@@ -115,6 +151,20 @@
       <button type="button" class="fortune-btn" data-topic="종합운" aria-pressed="false"><span class="fb-ico" aria-hidden="true">🌟</span><span class="fb-txt"><span class="fb-name">종합운</span><span class="fb-sub">전체 흐름 한눈에</span></span><span class="fb-shine" aria-hidden="true"></span></button>
       <button type="button" class="fortune-btn" data-topic="신년운세" aria-pressed="false"><span class="fb-ico" aria-hidden="true">🌙</span><span class="fb-txt"><span class="fb-name">신년운세</span><span class="fb-sub">새해의 달빛 길</span></span><span class="fb-shine" aria-hidden="true"></span></button>
       <button type="button" class="fortune-btn" data-topic="재회운" aria-pressed="false"><span class="fb-ico" aria-hidden="true">🔮</span><span class="fb-txt"><span class="fb-name">재회운</span><span class="fb-sub">다시 이어질 인연</span></span><span class="fb-shine" aria-hidden="true"></span></button>
+    </div>
+
+    <!-- ✍️ 직접 고민 입력 (운세 그리드 아래 · 휴대폰 조회 위) -->
+    <div class="custom-concern" id="customConcernBox">
+      <div class="cc-head">
+        <span class="cc-ico" aria-hidden="true">✍️</span>
+        <div class="cc-head-txt">
+          <div class="cc-kicker" aria-hidden="true">問 — 직접 묻기</div>
+          <label class="cc-title" for="customConcernInput">다른 고민도 직접 적어 보세요</label>
+        </div>
+      </div>
+      <textarea class="cc-input" id="customConcernInput" rows="2" maxlength="120" autocomplete="off" placeholder="다른 고민이 있으신가요? (궁합·시험·이사·이직·건강·사업 등)" aria-label="직접 고민 입력"></textarea>
+      <p class="cc-msg" id="customConcernMsg" role="alert" aria-live="polite" hidden></p>
+      <button type="button" class="cc-btn" id="customConcernBtn"><span>이 고민으로 시작하기</span><span class="cc-arrow" aria-hidden="true">→</span></button>
     </div>
 
     <!-- 하단 보조 버튼 -->
@@ -653,6 +703,7 @@
   <span class="cutscene-glow" aria-hidden="true"></span>
   <span class="cutscene-kicker" id="cutsceneKicker">月下 辭說房</span>
   <p class="cutscene-line" id="cutsceneLine"></p>
+  <span class="cutscene-sub" id="cutsceneSub" hidden></span>
   <span class="cutscene-rule" aria-hidden="true"></span>
 </div>
 
